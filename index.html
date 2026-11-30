@@ -249,13 +249,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[]}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -281,8 +281,8 @@ function siteCounts(siteId){const a=state.actions.filter(x=>x.site===siteId);ret
 let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub'}[view]||view)?'page':'false'));
-  ({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,permits:vPermits,permit:vPermit,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}
+function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',epilist:'hub',epi:'hub'}[view]||view)?'page':'false'));
+  ({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,permits:vPermits,permit:vPermit,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}
 
 function vHub(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -1343,7 +1343,7 @@ const MENU=[
  ['Terrain',[['home','Visites sécurité','visit'],['controls','Contrôles internes','ctl'],['reqs','Demandes terrain','req'],['sigs','Signalements','sig']]],
  ['Autorisations',[['permits','Permis feu','fire'],['soon:travail'],['soon:consignation']]],
  ['Animation',[['soon:causeries'],['soon:accueils'],['soon:lmra']]],
- ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['soon:epi'],['soon:consignes']]],
+ ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['soon:consignes']]],
  ['Suivi',[['actions',"Plan d'actions",'act'],['soon:echeances'],['soon:evac'],['export','Exporter','exp']]],
  [null,[['settings','Réglages','set']]]];
 function drawerHTML(){return `<div class="dr-head"><span class="dr-logo">${APP_MARK}</span><div><b>Prévention 360</b><span>Outil de terrain · prévention</span></div></div>`+MENU.map(([t,items])=>`${t?`<div class="dr-t">${t}</div>`:'<div class="dr-sep"></div>'}`+items.map(([k,l,ic])=>{if(k.startsWith('soon:')){const s=SOON[k.slice(5)];return `<button class="dr-i soon" data-drawer="${k}">${ico(s.ic)}<span class="grow">${s.t}</span><em>Bientôt</em></button>`}
@@ -1431,7 +1431,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
    <button class="btn danger" data-act="sgdel" data-id="${r.id}">Supprimer ce signalement</button></div>`;loadThumbs()}
 
 async function p360Click(act,b){
-  if(await pfClick(act,b))return true;if(await fdsClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1457,7 +1457,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(pfInput(t)||fdsChange(t)||fdsInput(t))return true;
+  if(pfInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -1793,6 +1793,51 @@ function buildPermitSheet(){const L=state.permits;const S=XS('Permis feu',[10,13
   for(const p of L.slice().sort((a,b)=>b.num-a.num)){const st=pfStatus(p);S.row([{v:pfLabel(p),s:X.num},{v:p.site?site(p.site).name:'',s:X.txt},{v:getP(p,'int.company')||'',s:X.txt},{v:p.loc||'',s:X.txt},{v:pfTypes(p),s:X.txt},p.start?{v:p.start,d:1,s:X.date}:{v:'',s:X.txt},p.end?{v:p.end,d:1,s:X.date}:{v:'',s:X.txt},{v:st,s:st==='Clôturé'?X.green:st==='Expiré'?X.red:st==='Actif'?X.yellow:X.blue},{v:getP(p,'do.name')||'',s:X.txt},{v:p.watch||'',s:X.txt},getP(p,'inspEnd.date')&&st==='Clôturé'?{v:p.inspEnd.date,d:1,s:X.date}:{v:'',s:X.txt}])}
   if(!L.length)S.note('Aucun permis feu pour le moment.');S.sh.freeze={row:h+1};if(L.length)S.sh.filter=`A${h+1}:K${S.r}`;return S.sh}
 
+
+/* ===================== FICHES EPI PAR PROFIL DE POSTE ===================== */
+const epiImgCache={};
+async function epiImg(h){if(!h)return null;if(!epiImgCache[h]){try{epiImgCache[h]=await kvGet('epiimg:'+h)}catch(e){}}return epiImgCache[h]||null}
+async function fillEpiImgs(){for(const el of document.querySelectorAll('img[data-epiimg]')){const d=await epiImg(el.dataset.epiimg);if(d)el.src=d;else el.style.visibility='hidden'}}
+function epiCur(){return state.epiSheets.find(x=>x.id===viewArg)}
+function epiFilter(){const q=(sessionFilter.epiq||'').toLowerCase();return state.epiSheets.filter(s=>!q||(s.code+' '+s.title+' '+s.oblig.join(' ')+' '+s.option.join(' ')).toLowerCase().includes(q))}
+function epiListHTML(list){return list.length?list.map(s=>`<button class="site" data-act="epiopen" data-id="${s.id}"><img data-epiimg="${s.char||''}" alt="" style="width:52px;height:64px;object-fit:contain;flex:none"><div class="grow"><div class="meta"><b>${esc(s.code)}</b></div><div class="nm">${esc(s.title)}</div><div class="meta">${s.oblig.length} EPI obligatoire(s)${s.option.length?' · '+s.option.length+' optionnel(s)':''}</div></div></button>`).join(''):'<div class="empty">Aucune fiche.</div>'}
+function vEpiList(){setHeader('Fiches EPI',state.epiSheets.length+' profil(s) de poste');
+  $('#app').innerHTML=state.epiSheets.length?`<div class="stack"><input type="text" data-epiq="1" value="${esc(sessionFilter.epiq||'')}" placeholder="Rechercher un poste ou un EPI (ex. soudure, FFP3)" aria-label="Rechercher"><div id="epi-list" class="stack">${epiListHTML(epiFilter())}</div></div>`
+   :`<div class="card stack"><b>Fiches EPI non chargées</b><span class="hint">Importe le fichier Reprise_fiches_EPI.json (Réglages > Importer).</span><button class="btn primary" data-act="import">Importer</button></div>`;fillEpiImgs()}
+function vEpi(){const s=epiCur();if(!s)return go('epilist');setHeader('Fiche EPI '+s.code,'');
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack" style="gap:6px;border-top:4px solid var(--brand)"><span class="lbl">Fiche EPI · ${esc(s.code)}</span><b style="font-size:20px">${esc(s.title)}</b></div>
+   <div class="card" style="display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:start">
+    <img data-epiimg="${s.char||''}" alt="Équipement du poste" style="width:100%;object-fit:contain;position:sticky;top:70px">
+    <div class="stack" style="gap:8px">${s.items.map(it=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;background:#fff;color:#1A1A1A"><img data-epiimg="${it.img}" alt="" style="width:100%;max-height:90px;object-fit:contain">${it.lines.length?`<div style="font-size:12px;font-weight:700">${esc(it.lines[0])}</div>${it.lines.slice(1).map(l=>`<div style="font-size:12px">${esc(l)}</div>`).join('')}`:''}</div>`).join('')}</div></div>
+   <div class="row" style="align-items:stretch">
+    <div class="card grow stack" style="gap:4px;border-top:4px solid var(--ok)"><span class="lbl">Obligatoire</span>${s.oblig.map(x=>`<div>✓ ${esc(x)}</div>`).join('')}</div>
+    <div class="card grow stack" style="gap:4px;border-top:4px solid var(--na)"><span class="lbl">Optionnel</span>${s.option.length?s.option.map(x=>`<div>○ ${esc(x)}</div>`).join(''):'<span class="hint">—</span>'}</div></div>
+   ${s.note?`<div class="card" style="border-left:4px solid var(--warn);background:var(--warn-soft)"><b>${esc(s.note)}</b></div>`:''}
+   <button class="btn primary big" data-act="epipdf" data-id="${s.id}">Fiche EPI (PDF)</button><div class="hint" id="dl-msg"></div>
+   <button class="btn" data-nav="epilist">Toutes les fiches EPI</button></div>`;fillEpiImgs()}
+async function buildEpiPdf(s){const pdf=new PDF();const W=pdf.W,M=40,CW=W-2*M;let y;pdf.page();
+  const add=async(h,max)=>{const d=await epiImg(h);if(!d)return null;const im=await dataUrlToJpeg(d,max);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}};
+  const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);if(L){try{const im=await dataUrlToJpeg(L,600);const id=pdf.addJpeg(im.bytes,im.w,im.h);const h=36,w=Math.min(130,im.w*h/im.h);pdf.image(id,M,26,w,w*im.h/im.w)}catch(e){}}
+  pdf.text('FICHE EPI',W/2,84,{size:12,align:'center',color:'#1A1A1A'});pdf.wrap(s.title,13,true,CW-40).forEach((l,i)=>pdf.text(l,W/2,104+i*16,{size:13,bold:true,align:'center',color:'#1A1A1A'}));
+  y=104+pdf.wrap(s.title,13,true,CW-40).length*16;pdf.line(M,y-6,M+CW,y-6,'#1A1A1A',0.8);pdf.text(s.code,W-M,y-10,{size:8,color:'#7F7F7F',align:'right'});y+=8;
+  const ch=await add(s.char,900);const colW=120,area=CW-colW-16,maxH=430;
+  if(ch){const k=Math.min(area/ch.w,maxH/ch.h);pdf.image(ch.id,M+(area-ch.w*k)/2,y,ch.w*k,ch.h*k)}
+  const cellH=Math.min(110,maxH/Math.max(1,s.items.length));let yy=y;const x=M+CW-colW;
+  for(const it of s.items){pdf.rect(x,yy,colW,cellH,null,'#1A1A1A',0.6);const im=await add(it.img,400);const capH=it.lines.length*9+4;if(im){const k=Math.min((colW-10)/im.w,(cellH-capH-8)/im.h);pdf.image(im.id,x+(colW-im.w*k)/2,yy+4,im.w*k,im.h*k)}
+    it.lines.forEach((l,i)=>pdf.text(l,x+colW/2,yy+cellH-capH+7+i*9,{size:7,bold:i===0,align:'center',color:'#1A1A1A'}));yy+=cellH}
+  y+=maxH+16;const half=CW/2;pdf.rect(M,y,CW,16,'#D9D9D9');pdf.rect(M,y,CW,16,null,'#1A1A1A',0.6);pdf.line(M+half,y,M+half,y+16,'#1A1A1A',0.6);
+  pdf.text('OBLIGATOIRE',M+half/2,y+12,{size:10,bold:true,align:'center',color:'#1A1A1A'});pdf.text('OPTIONNEL',M+half+half/2,y+12,{size:10,bold:true,align:'center',color:'#1A1A1A'});y+=16;
+  const n=Math.max(s.oblig.length,s.option.length);for(let i=0;i<n;i++){pdf.rect(M,y,CW,14,null,'#1A1A1A',0.6);pdf.line(M+half,y,M+half,y+14,'#1A1A1A',0.6);pdf.text(s.oblig[i]||'',M+half/2,y+10,{size:9,align:'center',color:'#1A1A1A'});pdf.text(s.option[i]||'',M+half+half/2,y+10,{size:9,align:'center',color:'#1A1A1A'});y+=14}
+  if(s.note){y+=12;pdf.wrap(s.note,9,true,CW).forEach((l,i)=>pdf.text(l,M,y+i*12,{size:9,bold:true,color:'#C41E24'}))}
+  pdf.text((state.settings.company||'')+' · Fiche EPI '+s.code,M,pdf.H-18,{size:7,color:'#7F7F7F'});return pdf.output()}
+async function epiClick(act,b){switch(act){
+  case 'epiopen':go('epi',b.dataset.id);return true;
+  case 'epipdf':{const s=state.epiSheets.find(x=>x.id===b.dataset.id);try{const bytes=await buildEpiPdf(s);const file=new File([bytes],`Fiche EPI ${s.code} ${safeName(s.title)}.pdf`,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Fiche EPI '+s.title});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("La fiche n'a pas pu être créée.")}return true}
+ }return false}
+function epiInput(t){if(!t.dataset.epiq)return false;sessionFilter.epiq=t.value;const el=$('#epi-list');if(el){el.innerHTML=epiListHTML(epiFilter());fillEpiImgs()}return true}
+
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 function xRef(sh,c1,r1,c2,r2){return `'${String(sh).replace(/'/g,"''")}'!$${colL(c1)}$${r1+1}:$${colL(c2)}$${r2+1}`}
@@ -1838,7 +1883,7 @@ async function doImport(file){try{let obj;const buf=await file.arrayBuffer();con
   if(u8[0]===0x50&&u8[1]===0x4B){try{obj=await readBackupFromXlsx(buf)}catch(e){toast("Cet Excel n'a pas été exporté par l'appli (il ne contient pas de sauvegarde).");return}}
   else obj=JSON.parse(new TextDecoder().decode(u8));
   if(!obj||obj.format!=='visites-securite'||!obj.data)throw new Error('format');
-  if(obj.merge){for(const [k,v] of Object.entries(obj.data)){if(k==='settings')Object.assign(state.settings,v);else if(k==='plans'){for(const [pk,pv] of Object.entries(v))await kvSet('plan:'+pk,pv)}else if(k==='fireEquip'){const sites=new Set(v.map(e=>e.site));state.fireEquip=state.fireEquip.filter(e=>!sites.has(e.site)).concat(v)}else if(k==='kv'){for(const [kk,vv] of Object.entries(v))await kvSet(kk,vv)}else if(k==='fds'){const ids=new Set(v.map(x=>x.id));state.fds=state.fds.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='beltEquip'){const sites=new Set(v.map(e=>e.site));state.beltEquip=state.beltEquip.filter(e=>!sites.has(e.site)).concat(v)}else state[k]=v}state=normalize(state);await kvSet('state',JSON.parse(JSON.stringify(state)));toast(obj.data.fds?`Fiches de sécurité ajoutées : ${obj.data.fds.length}`:obj.data.beltEquip?`Bandes transporteuses ajoutées : ${obj.data.beltEquip.length} équipements`:obj.data.fireEquip?`Moyens d'extinction ajoutés : ${obj.data.fireEquip.length} points`:obj.data.boxes?`Boîtes de secours ajoutées : ${state.boxes.length} boîtes, ${state.firstAid.length} articles`:'Données ajoutées');go('hub');return}
+  if(obj.merge){for(const [k,v] of Object.entries(obj.data)){if(k==='settings')Object.assign(state.settings,v);else if(k==='plans'){for(const [pk,pv] of Object.entries(v))await kvSet('plan:'+pk,pv)}else if(k==='fireEquip'){const sites=new Set(v.map(e=>e.site));state.fireEquip=state.fireEquip.filter(e=>!sites.has(e.site)).concat(v)}else if(k==='kv'){for(const [kk,vv] of Object.entries(v))await kvSet(kk,vv)}else if(k==='epiSheets'){const ids=new Set(v.map(x=>x.id));state.epiSheets=state.epiSheets.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='fds'){const ids=new Set(v.map(x=>x.id));state.fds=state.fds.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='beltEquip'){const sites=new Set(v.map(e=>e.site));state.beltEquip=state.beltEquip.filter(e=>!sites.has(e.site)).concat(v)}else state[k]=v}state=normalize(state);await kvSet('state',JSON.parse(JSON.stringify(state)));toast(obj.data.epiSheets?`Fiches EPI ajoutées : ${obj.data.epiSheets.length}`:obj.data.fds?`Fiches de sécurité ajoutées : ${obj.data.fds.length}`:obj.data.beltEquip?`Bandes transporteuses ajoutées : ${obj.data.beltEquip.length} équipements`:obj.data.fireEquip?`Moyens d'extinction ajoutés : ${obj.data.fireEquip.length} points`:obj.data.boxes?`Boîtes de secours ajoutées : ${state.boxes.length} boîtes, ${state.firstAid.length} articles`:'Données ajoutées');go('hub');return}
   const has=state.actions.length||state.visits.length;
   if(has&&!await confirmBox(`Remplacer toutes les données de l'appli par celles du fichier (${obj.data.actions?.length||0} actions) ?`,'Remplacer'))return;
   state=normalize(obj.data);await kvSet('state',JSON.parse(JSON.stringify(state)));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
