@@ -91,6 +91,27 @@ textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+/* Accueil 360 */
+.searchbar{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:15px;text-align:left}
+.searchbar svg{width:18px;height:18px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-align:left}
+.tile b{font-family:var(--f-display);font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;font-weight:600}
+.tile small{font-size:12px;color:var(--muted)}
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.mod{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--mc);border-radius:12px;text-align:left;min-height:112px}
+.mod-ic{width:40px;height:40px;border-radius:10px;background:var(--mc);color:#fff;display:flex;align-items:center;justify-content:center}
+.mod-t{font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1.1}
+.mod-s{font-size:12.5px;color:var(--muted)}
+.todo{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px;color:var(--fg)}
+.todo:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--na)}
+.dot.late{background:var(--nok)}.dot.soon{background:var(--warn)}.dot.ok{background:var(--ok)}.dot.todo{background:var(--na)}
+nav.bottom .plus{color:var(--accent-fg)}
+nav.bottom .plus span{width:52px;height:52px;margin-top:-18px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+nav.bottom .plus svg{width:28px;height:28px}
 /* Menu latéral */
 .mbtn{flex:none;background:transparent;border:0;color:inherit;padding:6px;margin-left:-6px;border-radius:8px;display:flex}
 .mbtn svg{width:26px;height:26px}
@@ -181,10 +202,10 @@ details.cfg>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
 <main class="wrap" id="app"><div class="empty">Chargement…</div></main>
 <nav class="bottom" aria-label="Navigation"><div class="in">
   <button data-nav="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
-  <button data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8.5 12l2 2 4-4"/></svg>Visites</button>
+  <button data-nav="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Sites</button>
+  <button class="plus" id="plusBtn" aria-label="Créer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button data-nav="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Actions</button>
   <button data-nav="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Exporter</button>
-  <button data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</button>
 </div></nav>
 <input type="file" id="photoInput" class="photo-in" accept="image/*" capture="environment">
 <input type="file" id="galInput" class="photo-in" accept="image/*">
@@ -249,13 +270,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[]}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -281,10 +302,10 @@ function siteCounts(siteId){const a=state.actions.filter(x=>x.site===siteId);ret
 let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',epilist:'hub',epi:'hub'}[view]||view)?'page':'false'));
-  ({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,permits:vPermits,permit:vPermit,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}
+function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',welcomes:'hub',welcome:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',settings:'hub'}[view]||view)?'page':'false'));
+  ({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,welcomes:vWelcomes,welcome:vWelcome,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}
 
-function vHub(){setHeader('Prévention 360',fmt(today()));
+function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
   const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);
   const ctl=[['Moyens d\'extinction','Extincteurs, RIA, bornes'],['Boîtes de secours','Contenu, péremptions'],['Bandes transporteuses','Arrêts d’urgence, carters'],['Échelles','État, stabilité, identification'],['Compresseurs','État, sécurités, contrôles']];
@@ -396,6 +417,7 @@ function vActions(){setHeader('Actions',state.actions.length+' au total');
 
 function vExport(){setHeader('Exporter');const done=state.visits.filter(v=>v.status==='done').sort((a,b)=>a.date<b.date?1:-1);
   $('#app').innerHTML=`<div class="stack"><div class="card stack"><b>Fichier Excel de suivi</b><span class="hint">Tableau de bord par site, plan d'actions complet, visites et écarts. Il sert aussi de sauvegarde de l'appli.</span><button class="btn primary big" data-act="sendxlsx">Envoyer le suivi (Excel)</button><button class="btn small" data-act="savexlsx">Télécharger l'Excel</button><div class="hint" id="dl-msg"></div></div>
+   <div class="card stack"><b>Sauvegarde complète</b><span class="hint">Filet de sécurité : tout, y compris les photos, plans, fiches EPI et FDS jointes (que l'Excel ne contient pas). Une fois par mois et avant de changer d'appareil. Pour restaurer : Réglages > Importer.</span><button class="btn" data-act="fullbackup">Créer la sauvegarde complète</button></div>
    <h2>Rapports des visites</h2>${done.length?done.map(v=>`<div class="act"><div class="m"><b>${esc(site(v.site).name)}</b><span>${fmt(v.date)}</span>${v.historic?'<span class="pill na">Avant l\'appli</span>':`<span class="pill ${v.score>=90?'closed':v.score>=75?'warn':'late'}">${v.score==null?'—':v.score+' %'}</span>`}</div><div class="row"><button ${v.historic?"hidden ":""}class="btn small" data-act="sendpdf" data-visit="${v.id}">Envoyer le PDF</button><button ${v.historic?"hidden ":""}class="btn small" data-act="savepdf" data-visit="${v.id}">Télécharger</button><button class="btn small danger" data-act="delvisit" data-visit="${v.id}">Supprimer</button></div></div>`).join(''):`<div class="empty">Aucune visite réalisée avec l'appli pour l'instant.</div>`}</div>`}
 
 function vSettings(){setHeader('Réglages');const S=state.settings;
@@ -1120,7 +1142,7 @@ function buildDash(){const T=today(),Y=+T.slice(0,4);const A=state.actions;const
   /* accès rapide */
   const defs=ctlDefs();
   S.row([{v:'Pilotage et visites',s:X.linkLbl},{v:'Synthèse des contrôles',s:X.link,span:2,link:SHEET.syn},{v:"Plan d'actions",s:X.link,span:2,link:SHEET.plan},{v:'Visites',s:X.link,span:2,link:SHEET.vis},{v:'Écarts constatés',s:X.link,span:2,link:SHEET.ec},{v:'Demandes terrain',s:X.link,span:2,link:SHEET.rq},{v:'Signalements',s:X.link,span:2,link:SHEET.sg}],22);
-  S.row([{v:'Autorisations et documents',s:X.linkLbl},{v:'Permis feu',s:X.link,span:2,link:'Permis feu'},{v:'Fiches de sécurité (FDS)',s:X.link,span:2,link:'FDS'}],22);
+  S.row([{v:'Suivi et documents',s:X.linkLbl},{v:'Suivi mensuel',s:X.link,span:2,link:'Suivi mensuel'},{v:'Accueils sécurité',s:X.link,span:2,link:'Accueils sécurité'},{v:'Permis feu',s:X.link,span:2,link:'Permis feu'},{v:'Fiches de sécurité (FDS)',s:X.link,span:2,link:'FDS'}],22);
   if(defs.length)S.row([{v:'Contrôles internes',s:X.linkLbl},...defs.map(d=>({v:d.name,s:X.link,span:2,link:d.sheet}))],22);
   S.row([{v:"Plans d'actions par site",s:X.linkLbl},...state.sites.map(s=>({v:s.name,s:X.link,link:paName(s)}))],22);
   /* KPI actions */
@@ -1300,7 +1322,7 @@ function buildBeltSheet(d){const Y=+today().slice(0,4);const S=XS(SHEET.tp,XGRID
 function buildWorkbook(){xlStyles();const defs=ctlDefs();
   const json=JSON.stringify({format:'visites-securite',version:1,exported:new Date().toISOString(),data:state});const SB=[[{v:"Sauvegarde de l'appli Visites sécurité – ne pas modifier"}]];for(let i=0;i<json.length;i+=30000)SB.push([{v:json.slice(i,i+30000)}]);
   const ctl=defs.map(d=>d.key==='bx'?buildBoxSheet(d):d.key==='fx'?buildFireSheet(d):buildBeltSheet(d));
-  return workbookZip([buildDash(),...(defs.length?[buildCtlSynth()]:[]),buildPlanSheet(),...buildSitePlans(),...buildVisitSheets(),buildReqSheet(),buildSigSheet(),...ctl,buildPermitSheet(),buildFdsSheet(),{name:'_sauvegarde',rows:SB,hidden:true}])}
+  return workbookZip([buildDash(),...(defs.length?[buildCtlSynth()]:[]),buildMonthlySheet(),buildPlanSheet(),...buildSitePlans(),...buildVisitSheets(),buildReqSheet(),buildSigSheet(),buildWelcomeSheet(),...ctl,buildPermitSheet(),buildFdsSheet(),{name:'_sauvegarde',rows:SB,hidden:true}])}
 
 
 /* ===================== PRÉVENTION 360 · MENU, DEMANDES, SIGNALEMENTS ===================== */
@@ -1342,9 +1364,9 @@ const MENU=[
  [null,[['hub','Accueil','home']]],
  ['Terrain',[['home','Visites sécurité','visit'],['controls','Contrôles internes','ctl'],['reqs','Demandes terrain','req'],['sigs','Signalements','sig']]],
  ['Autorisations',[['permits','Permis feu','fire'],['soon:travail'],['soon:consignation']]],
- ['Animation',[['soon:causeries'],['soon:accueils'],['soon:lmra']]],
+ ['Animation',[['soon:causeries'],['welcomes','Accueils sécurité','hello'],['soon:lmra']]],
  ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['soon:consignes']]],
- ['Suivi',[['actions',"Plan d'actions",'act'],['soon:echeances'],['soon:evac'],['export','Exporter','exp']]],
+ ['Suivi',[['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['soon:echeances'],['soon:evac'],['export','Exporter','exp']]],
  [null,[['settings','Réglages','set']]]];
 function drawerHTML(){return `<div class="dr-head"><span class="dr-logo">${APP_MARK}</span><div><b>Prévention 360</b><span>Outil de terrain · prévention</span></div></div>`+MENU.map(([t,items])=>`${t?`<div class="dr-t">${t}</div>`:'<div class="dr-sep"></div>'}`+items.map(([k,l,ic])=>{if(k.startsWith('soon:')){const s=SOON[k.slice(5)];return `<button class="dr-i soon" data-drawer="${k}">${ico(s.ic)}<span class="grow">${s.t}</span><em>Bientôt</em></button>`}
    return `<button class="dr-i" data-drawer="${k}" ${view===k?'aria-current="page"':''}>${ico(ic)}<span class="grow">${l}</span></button>`}).join('')).join('')}
@@ -1431,7 +1453,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
    <button class="btn danger" data-act="sgdel" data-id="${r.id}">Supprimer ce signalement</button></div>`;loadThumbs()}
 
 async function p360Click(act,b){
-  if(await pfClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await wClick(act,b))return true;if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1457,7 +1479,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(pfInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t))return true;
+  if(pfInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -1838,6 +1860,336 @@ async function epiClick(act,b){switch(act){
  }return false}
 function epiInput(t){if(!t.dataset.epiq)return false;sessionFilter.epiq=t.value;const el=$('#epi-list');if(el){el.innerHTML=epiListHTML(epiFilter());fillEpiImgs()}return true}
 
+
+/* ===================== PRÉVENTION 360 · ACCUEIL, SITES 360°, RECHERCHE, RAPPORT CPPT, SAUVEGARDE ===================== */
+const FAMC={terrain:'#262626',auto:'#D9732B',doc:'#B7791F',suivi:'#C41E24'};
+function todoList(){const out=[];const m=ym(today());const A=state.actions;
+  const late=A.filter(a=>situation(a)==='En retard').length;if(late)out.push({t:'late',txt:`${late} action(s) en retard`,nav:'actions',act:'fsit',v:'late'});
+  for(const d of ctlDefs()){const n=d.sites.filter(s=>!['ok','inc'].includes(d.status(s.id,m).state)).length;if(n)out.push({t:'todo',txt:`${d.name} : ${n} site(s) à contrôler ce mois`,nav:d.key==='bx'?'boxes':d.key==='fx'?'fire':'belts'})}
+  for(const x of ctlDeadlines().slice(0,6))out.push({t:x.st==='soon'?'soon':'late',txt:`${x.site} · ${x.obj}${x.st==='enc'?'':' · '+(x.st==='soon'?'avant ':'échue ')+x.disp}`,nav:x.ctl==='Boîtes de secours'?'boxes':x.ctl==='Bandes transporteuses'?'belts':'fire'});
+  const exp=state.permits.filter(p=>pfStatus(p)==='Expiré').length;if(exp)out.push({t:'late',txt:`${exp} permis feu expiré(s) à clôturer`,nav:'permits'});
+  const urg=state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length;if(urg)out.push({t:'late',txt:`${urg} demande(s) urgente(s) en attente`,nav:'reqs'});
+  const so=state.signals.filter(s=>s.status!=='Clôturé').length;if(so)out.push({t:'soon',txt:`${so} signalement(s) ouvert(s)`,nav:'sigs'});
+  return out}
+function homeTiles(){const m=ym(today());const defs=ctlDefs();const tot=defs.reduce((a,d)=>a+d.sites.length,0),done=defs.reduce((a,d)=>a+d.sites.filter(s=>['ok','inc'].includes(d.status(s.id,m).state)).length,0);
+  const late=state.actions.filter(a=>situation(a)==='En retard').length,open=state.actions.filter(a=>a.status!=='Clôturée').length;const dl=ctlDeadlines();const past=dl.filter(x=>x.st!=='soon').length;
+  return [{n:late,l:'actions en retard',s:open+' ouvertes',c:late?'var(--nok)':'var(--ok)',nav:'actions'},{n:`${done}/${tot}`,l:'contrôles du mois',s:monthLabel(m),c:done===tot?'var(--ok)':'var(--warn)',nav:'controls'},
+   {n:state.requests.filter(rqOpen).length,l:'demandes en attente',s:state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length+' urgente(s)',c:'var(--fg)',nav:'reqs'},{n:dl.length,l:'échéances',s:past+' dépassée(s)',c:past?'var(--nok)':dl.length?'var(--warn)':'var(--ok)',nav:'controls'}]}
+function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);const todo=todoList();
+  const mod=(nav,ic,t,sub,col)=>`<button class="mod" data-nav="${nav}" style="--mc:${col}"><span class="mod-ic">${ico(ic,24)}</span><span class="mod-t">${t}</span><span class="mod-s">${sub}</span></button>`;
+  const Y=today().slice(0,4);
+  $('#app').innerHTML=`<div class="stack">
+   ${!state.actions.length&&!state.visits.length?`<div class="card stack"><b>Première utilisation</b><span class="hint">Importe le fichier de reprise ou ta dernière sauvegarde.</span><button class="btn primary" data-act="import">Importer des données</button></div>`:''}
+   <button class="searchbar" data-nav="search">${ico('search',18)}<span>Rechercher une action, un équipement, une FDS…</span></button>
+   <div class="tiles">${homeTiles().map(t=>`<button class="tile" data-nav="${t.nav}"><b style="color:${t.c}">${t.n}</b><span>${t.l}</span><small>${esc(t.s)}</small></button>`).join('')}</div>
+   ${draft?`<button class="card row" data-act="resume" style="border-color:var(--brand);text-align:left"><b class="grow">Visite en cours : ${esc(site(draft.site).name)}</b><span class="pill warn">Reprendre</span></button>`:''}
+   ${state.fireDraftId||state.ctlDraftId||state.beltDraftId?`<button class="card row" data-nav="controls" style="border-color:var(--brand);text-align:left"><b class="grow">Contrôle interne en cours</b><span class="pill warn">Reprendre</span></button>`:''}
+   <div class="quick"><button class="btn primary" data-act="rqnew">${ico('req')}Nouvelle demande</button><button class="btn primary" data-act="sgnew" style="background:var(--brand);border-color:var(--brand)">${ico('sig')}Signaler</button></div>
+   <div class="card stack" style="gap:2px"><div class="row"><b class="grow">À faire</b><span class="hint">${todo.length?todo.length+' point(s)':''}</span></div>
+    ${todo.length?todo.slice(0,8).map(x=>`<button class="todo" data-nav="${x.nav}" ${x.act?`data-fsit="${x.v}"`:''}><span class="dot ${x.t}"></span><span class="grow">${esc(x.txt)}</span><span aria-hidden="true">›</span></button>`).join('')+(todo.length>8?`<span class="hint">… et ${todo.length-8} autre(s)</span>`:''):'<span class="hint" style="padding:6px 0">Rien en attente. Tout est à jour.</span>'}</div>
+   <div class="lbl" style="margin-top:6px">Terrain</div>
+   <div class="mods">${mod('home','visit','Visites sécurité',`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} en ${Y}`,FAMC.terrain)}${mod('controls','ctl','Contrôles internes',ctlDefs().map(d=>d.name.split(' ')[0]).join(' · '),FAMC.terrain)}${mod('reqs','req','Demandes terrain',`${state.requests.filter(rqOpen).length} en attente`,FAMC.terrain)}${mod('sigs','sig','Signalements',`${state.signals.filter(s=>s.status!=='Clôturé').length} ouvert(s)`,FAMC.terrain)}</div>
+   <div class="lbl">Accueils, autorisations et documentation</div>
+   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
+   <div class="lbl">Suivi</div>
+   <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF mensuel',FAMC.suivi)}${mod('export','exp','Exporter','Excel et sauvegarde',FAMC.suivi)}</div>
+  </div>`}
+
+/* ---------- bouton + ---------- */
+function plusSheet(){const m=modal(`<b>Créer</b><div class="stack" style="gap:8px">
+  ${[['home','visit','Une visite sécurité'],['controls','ctl','Un contrôle interne'],['rqnew','req','Une demande terrain'],['sgnew','sig','Un signalement'],['wnew','hello','Un accueil sécurité'],['pfnew','fire','Un permis feu']].map(([k,ic,l])=>`<button class="btn block" data-plus="${k}" style="justify-content:flex-start;gap:12px">${ico(ic,22)} ${l}</button>`).join('')}
+  <button class="btn block" data-plus="">Annuler</button></div>`);
+  m.addEventListener('click',async e=>{const b=e.target.closest('[data-plus]');if(!b)return;m.remove();const k=b.dataset.plus;if(!k)return;
+    if(k==='home'||k==='controls')go(k);else await p360Click(k,{dataset:{}})})}
+document.addEventListener('click',e=>{if(e.target.closest('#plusBtn')){e.stopPropagation();plusSheet();return}
+  const t=e.target.closest('[data-fsit]');if(t){filt.sit=t.dataset.fsit}},true);
+
+/* ---------- sites 360° ---------- */
+function siteData(sid){const m=ym(today()),T=today();const as=state.actions.filter(a=>a.site===sid);
+  const late=as.filter(a=>situation(a)==='En retard'),open=as.filter(a=>a.status!=='Clôturée');
+  const lv=lastVisitDate(sid),sc=lastScore(sid);
+  const ctl=ctlDefs().filter(d=>d.sites.some(s=>s.id===sid)).map(d=>{const st=d.status(sid,m);return{d,st,txt:ctlStatusTxt(d,st)}});
+  const dl=ctlDeadlines().filter(x=>x.site===site(sid).name);
+  return{as,late,open,lv,days:lv?daysBetween(lv,T):null,sc,ctl,dl,permits:state.permits.filter(p=>p.site===sid&&['Actif','Expiré'].includes(pfStatus(p))),reqs:state.requests.filter(r=>r.site===sid&&rqOpen(r)),sigs:state.signals.filter(x=>x.site===sid&&x.status!=='Clôturé'),fds:state.fds.filter(f=>(f.sites||[]).includes(sid))}}
+function vSites(){setHeader('Sites 360°',state.sites.length+' sites');
+  $('#app').innerHTML=`<div class="stack"><button class="btn primary" data-act="sitespdf">Toutes les fiches sites (PDF)</button><div class="hint" id="dl-msg"></div>
+   ${state.sites.map(s=>{const d=siteData(s.id);const ctlBad=d.ctl.filter(c=>!['ok','inc'].includes(c.st.state)).length;return `<button class="site" data-act="siteopen" data-id="${esc(s.id)}"><div class="grow"><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.resp||'')}${d.lv?' · visite '+fmt(d.lv):''}${d.sc!=null?' · score '+d.sc+' %':''}</div>
+     <div class="row" style="gap:6px;margin-top:6px">${d.late.length?`<span class="pill late">${d.late.length} en retard</span>`:''}<span class="pill open">${d.open.length} action(s)</span>${ctlBad?`<span class="pill warn">${ctlBad} contrôle(s) à faire</span>`:d.ctl.length?'<span class="pill closed">Contrôles à jour</span>':''}${d.dl.length?`<span class="pill late">${d.dl.length} échéance(s)</span>`:''}</div></div><span aria-hidden="true">›</span></button>`}).join('')}</div>`}
+function vSite360(){const s=site(viewArg);if(!s||!s.id)return go('sites');const d=siteData(s.id);setHeader(s.name,'Site 360°');
+  const sec=(t,b,nav)=>`<div class="card stack" style="gap:6px"><div class="row"><span class="lbl grow">${t}</span>${nav?`<button class="btn small" data-nav="${nav}">Voir</button>`:''}</div>${b}</div>`;
+  const tile=(n,l,c)=>`<div class="tile" style="cursor:default"><b style="color:${c}">${n}</b><span>${l}</span></div>`;
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack" style="gap:4px;border-top:4px solid var(--brand)"><b style="font-size:22px;font-family:var(--f-display)">${esc(s.name)}</b><span class="hint">Responsable : ${esc(s.resp||'—')} · situation au ${fmt(today())}</span></div>
+   <div class="tiles">${tile(d.sc==null?'—':d.sc+' %','dernier score',d.sc==null?'var(--fg)':d.sc>=90?'var(--ok)':d.sc>=75?'var(--warn)':'var(--nok)')}${tile(d.days==null?'—':d.days+' j','depuis la visite',d.days!=null&&d.days>state.settings.alertDays?'var(--nok)':'var(--fg)')}${tile(d.open.length,'actions ouvertes','var(--fg)')}${tile(d.late.length,'en retard',d.late.length?'var(--nok)':'var(--ok)')}</div>
+   <button class="btn primary" data-act="newvisit" data-site="${esc(s.id)}">${ico('visit',20)} Nouvelle visite à ${esc(s.name)}</button>
+   ${sec('Actions à traiter',d.open.length?d.open.sort((a,b)=>(situation(a)==='En retard'?0:1)-(situation(b)==='En retard'?0:1)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,8).map(a=>`<button class="todo" data-act="editaction" data-id="${a.id}"><span class="dot ${situation(a)==='En retard'?'late':'todo'}"></span><span class="grow">N° ${a.num} · ${esc(a.text.slice(0,80))}</span><small class="hint">${a.due?fmt(a.due).slice(0,5):''}</small></button>`).join('')+(d.open.length>8?`<span class="hint">… et ${d.open.length-8} autre(s)</span>`:''):'<span class="hint">Aucune action ouverte.</span>')}
+   ${d.ctl.length?sec(`Contrôles internes · ${monthLabel(ym(today()))}`,d.ctl.map(c=>`<button class="todo" data-nav="${c.d.key==='bx'?'boxes':c.d.key==='fx'?'fire':'belts'}"><span class="dot ${c.st.state==='ok'?'ok':c.st.state==='inc'?'soon':c.st.state==='late'?'late':'todo'}"></span><span class="grow">${esc(c.d.name)}</span><small class="hint">${esc(c.txt)}</small></button>`).join('')):''}
+   ${d.dl.length?sec('Échéances',d.dl.map(x=>`<div class="todo"><span class="dot ${x.st==='soon'?'soon':'late'}"></span><span class="grow">${esc(x.obj)}</span><small class="hint">${esc(x.disp)}</small></div>`).join('')):''}
+   ${d.permits.length||d.reqs.length||d.sigs.length?sec('Terrain',[...d.permits.map(p=>`<button class="todo" data-act="pfopen" data-id="${p.id}"><span class="dot ${pfStatus(p)==='Expiré'?'late':'soon'}"></span><span class="grow">Permis feu ${pfLabel(p)} · ${esc((p.int&&p.int.company)||'')}</span><small class="hint">${pfStatus(p)}</small></button>`),...d.reqs.map(r=>`<button class="todo" data-act="rqopen" data-id="${r.id}"><span class="dot ${r.urg==='Urgente'?'late':'todo'}"></span><span class="grow">Demande ${rqLabel(r)} · ${esc((r.text||'').slice(0,60))}</span></button>`),...d.sigs.map(x=>`<button class="todo" data-act="sgopen" data-id="${x.id}"><span class="dot ${x.kind==='Presque-accident'?'late':'soon'}"></span><span class="grow">Signalement ${sgLabel(x)} · ${esc((x.text||'').slice(0,60))}</span></button>`)].join('')):''}
+   ${d.fds.length?sec('Produits (FDS)',d.fds.map(f=>`<button class="todo" data-act="fdsopen" data-id="${f.id}"><span class="dot todo"></span><span class="grow">${esc(f.name)}</span></button>`).join('')):''}
+   <button class="btn" data-act="sitepdf" data-id="${esc(s.id)}">Fiche site (PDF)</button><div class="hint" id="dl-msg"></div></div>`}
+async function buildSitesPdf(ids){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
+  for(const sid of ids){const s=site(sid),d=siteData(sid);pdf.page();let y=30;
+    if(logo){const h=30,w=Math.min(110,logo.w*h/logo.h);pdf.image(logo.id,W-M-w,22,w,w*logo.h/logo.w)}
+    pdf.text('FICHE SITE 360°',M,36,{size:9,bold:true,color:C.brand,spacing:1.2});pdf.text(s.name,M,62,{size:24,bold:true,color:C.navy});pdf.text(`Responsable : ${s.resp||'—'}  ·  situation au ${fmt(today())}`,M,78,{size:9.5,color:C.muted});pdf.rect(M,88,CW,2.5,C.brand);y=104;
+    const cards=[[d.sc==null?'—':d.sc+' %','dernier score de visite',d.sc==null?C.ink:d.sc>=90?C.ok:d.sc>=75?C.warn:C.nok],[d.days==null?'—':d.days+' j','depuis la dernière visite',d.days!=null&&d.days>state.settings.alertDays?C.nok:C.ink],[String(d.open.length),'actions ouvertes',C.navy],[String(d.late.length),'actions en retard',d.late.length?C.nok:C.ok]];
+    const cw=(CW-24)/4;cards.forEach(([n,l,col],i)=>{const x=M+i*(cw+8);pdf.rrect(x,y,cw,62,6,C.soft);pdf.text(n,x+cw/2,y+34,{size:22,bold:true,color:col,align:'center'});pdf.text(l,x+cw/2,y+50,{size:8,color:C.muted,align:'center'})});y+=82;
+    const head=t=>{pdf.text(t.toUpperCase(),M,y,{size:9.5,bold:true,color:C.navy,spacing:0.8});pdf.line(M,y+5,M+CW,y+5,C.brand,1);y+=18};
+    const line=(t,right,col)=>{if(y>pdf.H-50)return;const ls=pdf.wrap(t,9,false,CW-110);ls.slice(0,2).forEach((l,i)=>pdf.text(l,M+10,y+i*11,{size:9,color:C.ink}));pdf.rect(M,y-6,4,4,col||C.muted);if(right)pdf.text(right,M+CW,y,{size:8.5,bold:true,color:col||C.muted,align:'right'});y+=Math.min(2,ls.length)*11+3};
+    head(`Actions à traiter (${d.open.length})`);if(!d.open.length)line('Aucune action ouverte.');
+    for(const a of d.open.sort((a,b)=>(situation(a)==='En retard'?0:1)-(situation(b)==='En retard'?0:1)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,14))line(`N° ${a.num} · ${a.text}${a.resp?' ('+a.resp+')':''}`,(situation(a)==='En retard'?'en retard · ':'')+(a.due?fmt(a.due):''),situation(a)==='En retard'?C.nok:C.muted);
+    if(d.open.length>14)line(`… et ${d.open.length-14} autre(s) : voir l'onglet PA ${s.name} de l'Excel.`);y+=6;
+    if(d.ctl.length){head(`Contrôles internes · ${monthLabel(ym(today()))}`);for(const c of d.ctl)line(c.d.name,c.txt,c.st.state==='ok'?C.ok:c.st.state==='inc'?C.warn:c.st.state==='late'?C.nok:C.muted);y+=6}
+    if(d.dl.length){head('Échéances');for(const x of d.dl.slice(0,8))line(x.ctl+' · '+x.obj,x.disp,x.st==='soon'?C.warn:C.nok);y+=6}
+    const terr=[...d.permits.map(p=>['Permis feu '+pfLabel(p)+' · '+((p.int&&p.int.company)||''),pfStatus(p),pfStatus(p)==='Expiré'?C.nok:C.warn]),...d.reqs.map(r=>['Demande '+rqLabel(r)+' · '+(r.text||''),r.status,r.urg==='Urgente'?C.nok:C.muted]),...d.sigs.map(x=>['Signalement '+sgLabel(x)+' · '+(x.text||''),x.kind||'',x.kind==='Presque-accident'?C.nok:C.warn])];
+    if(terr.length){head('Terrain');for(const [t,r,c] of terr.slice(0,8))line(t,r,c)}
+    pdf.text((state.settings.company||'')+' · Fiche site 360° – '+s.name+' – '+fmt(today()),M,pdf.H-20,{size:7.5,color:C.muted})}
+  return pdf.output()}
+
+/* ---------- recherche ---------- */
+function vSearch(){setHeader('Rechercher','');$('#app').innerHTML=`<div class="stack"><input type="text" id="q" data-gsearch="1" value="${esc(sessionFilter.gq||'')}" placeholder="ex. extincteur 12, broyeur, white spirit, Benoit" aria-label="Rechercher" autofocus><div id="sres" class="stack"></div></div>`;
+  gSearch(sessionFilter.gq||'');setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
+function gSearch(q){const el=$('#sres');if(!el)return;q=q.trim().toLowerCase();if(q.length<2){el.innerHTML='<span class="hint">Tape au moins 2 caractères. La recherche couvre les actions, équipements, FDS, fiches EPI, demandes, signalements, accueils, permis feu et sites.</span>';return}
+  const words=q.split(/\s+/);const hit=t=>{t=String(t||'').toLowerCase();return words.every(w=>t.includes(w))};const G=[];
+  const add=(title,items)=>{if(items.length)G.push(`<div class="lbl">${title} (${items.length})</div>`+items.slice(0,12).join(''))};
+  add('Sites',state.sites.filter(s=>hit(s.name+' '+(s.resp||''))).map(s=>`<button class="todo" data-act="siteopen" data-id="${esc(s.id)}"><span class="dot todo"></span><span class="grow">${esc(s.name)}</span><small class="hint">${esc(s.resp||'')}</small></button>`));
+  add('Actions',state.actions.filter(a=>hit(`n° ${a.num} ${a.num} ${a.text} ${a.resp||''} ${site(a.site).name} ${a.origin||''}`)).sort((a,b)=>b.num-a.num).map(a=>`<button class="todo" data-act="editaction" data-id="${a.id}"><span class="dot ${situation(a)==='En retard'?'late':situation(a)==='Clôturée'?'ok':'todo'}"></span><span class="grow">N° ${a.num} · ${esc(site(a.site).name)} · ${esc(a.text.slice(0,70))}</span></button>`));
+  add('Moyens d’extinction',state.fireEquip.filter(e=>hit(`extincteur ${e.ria?'ria':''} ${site(e.site).name} ${e.zone} ${e.num} ${e.loc} ${e.label}`)).map(e=>`<button class="todo" data-nav="fire"><span class="dot todo"></span><span class="grow">${esc(site(e.site).name)} · ${esc((e.zone?e.zone+' ':'')+e.num)} · ${esc(e.loc)}</span><small class="hint">${esc(e.label||'')}</small></button>`));
+  add('Bandes transporteuses',state.beltEquip.filter(e=>hit(`bande ${site(e.site).name} ${e.name} ${e.grp}`)).map(e=>`<button class="todo" data-nav="belts"><span class="dot todo"></span><span class="grow">${esc(site(e.site).name)} · ${esc(e.name)}</span><small class="hint">${esc(e.grp||'')}</small></button>`));
+  add('Boîtes de secours',state.boxes.filter(b=>hit(`boîte boite secours ${site(b.site).name} ${b.loc}`)).map(b=>`<button class="todo" data-nav="boxes"><span class="dot todo"></span><span class="grow">${esc(site(b.site).name)} · ${esc(b.loc)}</span></button>`));
+  add('Fiches de sécurité',state.fds.filter(f=>hit(`fds ${f.name} ${f.supplier||''} ${fdsSites(f)} ${(f.h||[]).join(' ')}`)).map(f=>`<button class="todo" data-act="fdsopen" data-id="${f.id}"><span class="dot todo"></span><span class="grow">${esc(f.name)}</span><small class="hint">${esc(fdsSites(f))}</small></button>`));
+  add('Fiches EPI',state.epiSheets.filter(s=>hit(`epi ${s.code} ${s.title} ${s.oblig.join(' ')} ${s.option.join(' ')}`)).map(s=>`<button class="todo" data-act="epiopen" data-id="${s.id}"><span class="dot todo"></span><span class="grow">${esc(s.code)} · ${esc(s.title)}</span></button>`));
+  add('Demandes terrain',state.requests.filter(r=>hit(`demande ${rqLabel(r)} ${r.text} ${r.who} ${r.type} ${r.site?site(r.site).name:''}`)).map(r=>`<button class="todo" data-act="rqopen" data-id="${r.id}"><span class="dot ${rqOpen(r)?'todo':'ok'}"></span><span class="grow">${rqLabel(r)} · ${esc((r.text||'').slice(0,70))}</span></button>`));
+  add('Signalements',state.signals.filter(r=>hit(`signalement ${sgLabel(r)} ${r.text} ${r.place} ${r.kind} ${r.site?site(r.site).name:''}`)).map(r=>`<button class="todo" data-act="sgopen" data-id="${r.id}"><span class="dot ${r.status==='Clôturé'?'ok':'late'}"></span><span class="grow">${sgLabel(r)} · ${esc((r.text||'').slice(0,70))}</span></button>`));
+  add('Accueils sécurité',state.welcomes.filter(w=>hit(`accueil ${wLabel(w)} ${w.name} ${w.company} ${w.job} ${w.status} ${w.site?site(w.site).name:''}`)).map(w=>`<button class="todo" data-act="wopen" data-id="${w.id}"><span class="dot todo"></span><span class="grow">${wLabel(w)} · ${esc(w.name||'')} · ${esc(w.site?site(w.site).name:'')}</span></button>`));
+  add('Permis feu',state.permits.filter(p=>hit(`permis feu ${pfLabel(p)} ${p.loc} ${p.desc} ${getP(p,'int.company')} ${p.site?site(p.site).name:''}`)).map(p=>`<button class="todo" data-act="pfopen" data-id="${p.id}"><span class="dot todo"></span><span class="grow">${pfLabel(p)} · ${esc(getP(p,'int.company')||'')} · ${esc(p.loc||'')}</span></button>`));
+  el.innerHTML=G.length?G.join(''):'<div class="empty">Aucun résultat.</div>'}
+
+/* ---------- rapport CPPT mensuel ---------- */
+function monthStats(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const last=iso(d0);const inM=d=>d&&d.slice(0,7)===m;const A=state.actions;
+  const visits=state.visits.filter(v=>v.status==='done'&&inM(v.date));const hist=state.visitHistory.filter(h=>h.month===m).reduce((a,h)=>a+h.count,0);
+  const sc=visits.filter(v=>v.score!=null).map(v=>v.score);
+  const created=A.filter(a=>inM(a.created)),closed=A.filter(a=>a.status==='Clôturée'&&inM(a.closed));
+  const lateEnd=A.filter(a=>a.created&&a.created<=last&&a.due&&a.due<=last&&!(a.status==='Clôturée'&&a.closed&&a.closed<=last)&&!(a.status==='Clôturée'&&!a.closed));
+  const openEnd=A.filter(a=>a.created&&a.created<=last&&!(a.status==='Clôturée'&&(!a.closed||a.closed<=last)));
+  const ctl=ctlDefs().map(d=>{const done=d.sites.filter(s=>d.checks.some(c=>c.status==='done'&&c.site===s.id&&inM(c.date)));const nok=d.sites.reduce((n,s)=>{const c=d.checks.filter(c=>c.status==='done'&&c.site===s.id&&inM(c.date)).sort((a,b)=>a.date<b.date?1:-1)[0];return n+(c?d.nok(c):0)},0);return{name:d.name,done:done.length,n:d.sites.length,nok}});
+  return{m,last,visits,nVisits:visits.length+hist,score:sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null,created,closed,lateEnd,openEnd,ctl,
+   reqIn:state.requests.filter(r=>inM(r.date)),reqDone:state.requests.filter(r=>inM(r.closed)),sigs:state.signals.filter(s=>inM(s.date)),permits:state.permits.filter(p=>inM(p.start)),welcomes:state.welcomes.filter(w=>inM(w.date))}}
+function vCppt(){setHeader('Rapport CPPT','PDF mensuel');const months=[];let m=ym(today());for(let i=0;i<12;i++){months.push(m);m=addMonths(m+'-01',-1).slice(0,7)}const sel=sessionFilter.cppt||months[0];const st=monthStats(sel);
+  $('#app').innerHTML=`<div class="stack"><div class="field"><label for="cm">Mois</label><select id="cm" data-cpptm="1">${months.map(x=>`<option value="${x}" ${x===sel?'selected':''}>${monthLabel(x)}</option>`).join('')}</select></div>
+   <div class="tiles"><div class="tile"><b>${st.nVisits}</b><span>visite(s)</span></div><div class="tile"><b>${st.created.length}</b><span>actions créées</span></div><div class="tile"><b style="color:var(--ok)">${st.closed.length}</b><span>actions clôturées</span></div><div class="tile"><b style="color:${st.lateEnd.length?'var(--nok)':'var(--ok)'}">${st.lateEnd.length}</b><span>en retard fin de mois</span></div></div>
+   <div class="card hint">Le PDF reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu) et les échéances à venir. Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
+   <button class="btn primary big" data-act="cpptpdf">Rapport CPPT de ${monthLabel(sel)} (PDF)</button><div class="hint" id="dl-msg"></div></div>`}
+async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;let y;const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
+  const page=()=>{pdf.page();if(logo){const h=30,w=Math.min(110,logo.w*h/logo.h);pdf.image(logo.id,W-M-w,22,w,w*logo.h/logo.w)}y=40};
+  const head=t=>{if(y>pdf.H-90)page();pdf.text(t.toUpperCase(),M,y,{size:9.5,bold:true,color:C.navy,spacing:0.8});pdf.line(M,y+5,M+CW,y+5,C.brand,1);y+=18};
+  const line=(t,r,col)=>{if(y>pdf.H-50)page();const ls=pdf.wrap(t,8.8,false,CW-120);ls.slice(0,2).forEach((l,i)=>pdf.text(l,M+10,y+i*10.5,{size:8.8,color:C.ink}));pdf.rect(M,y-6,4,4,col||C.muted);if(r)pdf.text(r,M+CW,y,{size:8.3,bold:true,color:col||C.muted,align:'right'});y+=Math.min(2,ls.length)*10.5+3};
+  page();pdf.text('RAPPORT MENSUEL PRÉVENTION · CPPT',M,36,{size:9,bold:true,color:C.brand,spacing:1.2});pdf.text(monthLabel(m),M,64,{size:26,bold:true,color:C.navy});pdf.text(`${state.settings.company||''} · ${state.sites.length} sites · établi le ${fmt(today())} par ${state.settings.author||''}`,M,80,{size:9.5,color:C.muted});pdf.rect(M,90,CW,2.5,C.brand);y=106;
+  const card=(row,items)=>{const cw=(CW-8*(items.length-1))/items.length;items.forEach(([n,l,col],i)=>{const x=M+i*(cw+8);pdf.rrect(x,row,cw,58,6,C.soft);pdf.text(String(n),x+cw/2,row+32,{size:20,bold:true,color:col||C.navy,align:'center'});pdf.wrap(l,7.8,false,cw-8).slice(0,2).forEach((t,k)=>pdf.text(t,x+cw/2,row+45+k*8.5,{size:7.8,color:C.muted,align:'center'}))})};
+  card(y,[[st.nVisits,'visite(s) sécurité'],[st.score==null?'—':st.score+' %','score moyen',st.score==null?C.navy:st.score>=90?C.ok:st.score>=75?C.warn:C.nok],[st.created.length,'actions créées'],[st.closed.length,'actions clôturées',C.ok],[st.lateEnd.length,'en retard en fin de mois',st.lateEnd.length?C.nok:C.ok]]);y+=66;
+  card(y,[[st.openEnd.length,'actions ouvertes en fin de mois'],[st.reqIn.length,'demandes reçues'],[st.reqDone.length,'demandes traitées',C.ok],[st.sigs.length,'signalements',st.sigs.length?C.warn:C.navy],[st.sigs.filter(s=>s.kind==='Presque-accident').length,'presque-accidents',st.sigs.some(s=>s.kind==='Presque-accident')?C.nok:C.ok]]);y+=80;
+  if(st.ctl.length){head('Contrôles internes');for(const c of st.ctl)line(c.name,`${c.done}/${c.n} site(s) contrôlé(s)${c.nok?' · '+c.nok+' NOK':''}`,c.done===c.n?C.ok:C.warn);y+=6}
+  if(st.visits.length){head(`Visites réalisées (${st.visits.length})`);for(const v of st.visits.sort((a,b)=>a.date<b.date?-1:1))line(`${fmt(v.date)} · ${site(v.site).name}`,v.score==null?'':v.score+' %',v.score>=90?C.ok:v.score>=75?C.warn:C.nok);y+=6}
+  head(`Actions créées ce mois (${st.created.length})`);if(!st.created.length)line('Aucune.');for(const a of st.created.slice(0,15))line(`N° ${a.num} · ${site(a.site).name} · ${a.text}`,[a.prio,a.resp].filter(Boolean).join(' · '),a.prio?C[a.prio]:C.muted);if(st.created.length>15)line(`… et ${st.created.length-15} autre(s) (voir l'Excel).`);y+=6;
+  head(`Actions clôturées ce mois (${st.closed.length})`);if(!st.closed.length)line('Aucune.');for(const a of st.closed.slice(0,12))line(`N° ${a.num} · ${site(a.site).name} · ${a.text}`,fmt(a.closed),C.ok);y+=6;
+  head(`Actions en retard en fin de mois (${st.lateEnd.length})`);if(!st.lateEnd.length)line('Aucune.');for(const a of st.lateEnd.sort((a,b)=>a.due<b.due?-1:1).slice(0,15))line(`N° ${a.num} · ${site(a.site).name} · ${a.text}${a.resp?' ('+a.resp+')':''}`,'échéance '+fmt(a.due),C.nok);if(st.lateEnd.length>15)line(`… et ${st.lateEnd.length-15} autre(s) (voir l'Excel).`);y+=6;
+  if(st.sigs.length){head(`Signalements (${st.sigs.length})`);for(const s of st.sigs)line(`${sgLabel(s)} · ${s.site?site(s.site).name:''} · ${s.text||''}`,s.kind||'',s.kind==='Presque-accident'?C.nok:C.warn);y+=6}
+  if(st.reqIn.length){head(`Demandes terrain reçues (${st.reqIn.length})`);for(const r of st.reqIn)line(`${rqLabel(r)} · ${r.site?site(r.site).name:''} · ${r.text||''}`,r.status,r.status==='Traitée'?C.ok:C.muted);y+=6}
+  if(st.welcomes.length){head(`Accueils sécurité (${st.welcomes.length})`);for(const w of st.welcomes.sort((a,b)=>a.date<b.date?-1:1)){const b=wBest(w)||wLast(w);line(`${wLabel(w)} · ${fmt(w.date)} · ${w.site?site(w.site).name:''} · ${w.status||''}${w.job?' · '+w.job:''}`,(b?'test '+b.score+'/10 · ':'')+wStatus(w),wStatus(w)==='Validé'?C.ok:C.warn)}y+=6}
+  if(st.permits.length){head(`Permis feu (${st.permits.length})`);for(const p of st.permits)line(`${pfLabel(p)} · ${p.site?site(p.site).name:''} · ${getP(p,'int.company')||''} · ${pfTypes(p)}`,pfStatus(p),pfStatus(p)==='Clôturé'?C.ok:C.warn);y+=6}
+  const dl=ctlDeadlines();if(dl.length){head('Échéances à surveiller (situation actuelle)');for(const x of dl.slice(0,12))line(`${x.site} · ${x.ctl} · ${x.obj}`,x.st==='soon'?'avant '+x.disp:x.st==='enc'?'à encoder':'échue '+x.disp,x.st==='soon'?C.warn:C.nok)}
+  const n=pdf.pages.length;pdf.pages.forEach((cc,i)=>{pdf.c=cc;pdf.line(M,pdf.H-34,M+CW,pdf.H-34,C.line,0.5);pdf.text(`${state.settings.company||''} · Rapport mensuel prévention · ${monthLabel(m)}`,M,pdf.H-22,{size:8,color:C.muted});pdf.text('Page '+(i+1)+' / '+n,W-M,pdf.H-22,{size:8,color:C.muted,align:'right'})});
+  return pdf.output()}
+function buildMonthlySheet(){const S=XS('Suivi mensuel',[16,10,10,11,11,12,12,11,11,13,11,10,10,...ctlDefs().map(()=>10)],FAM.pilot);S.banner('Suivi mensuel','Une ligne par mois : les chiffres du rapport CPPT, pour suivre l’évolution');
+  S.row([{v:'Retour',s:X.linkLbl},{v:'Tableau de bord',s:X.link,span:2,link:SHEET.dash}],22);S.skip();
+  const defs=ctlDefs();const h=S.head(['Mois','Visites','Score moyen','Actions créées','Actions clôturées','Ouvertes fin de mois','En retard fin de mois','Demandes reçues','Demandes traitées','Signalements','Presque-accidents','Permis feu','Accueils',...defs.map(d=>d.name.split(' ')[0]+' (sites)')],44);
+  const months=[];let m=ym(today());const first=[state.settings.ctlStart,...state.actions.map(a=>(a.created||'').slice(0,7)).filter(Boolean)].sort()[0]||m;const lim=addMonths(m+'-01',-23).slice(0,7);const start=first<lim?lim:first;while(m>=start){months.push(m);m=addMonths(m+'-01',-1).slice(0,7)}
+  for(const mm of months){const st=monthStats(mm);S.row([{v:monthLabel(mm),s:X.bold},{v:st.nVisits,s:X.num},st.score==null?{v:'—',s:X.num}:{v:st.score/100,s:st.score>=90?X.greenc:st.score>=75?X.yellowc:X.redc},{v:st.created.length,s:X.num},{v:st.closed.length,s:X.num},{v:st.openEnd.length,s:X.num},{v:st.lateEnd.length,s:st.lateEnd.length?X.red:X.num},{v:st.reqIn.length,s:X.num},{v:st.reqDone.length,s:X.num},{v:st.sigs.length,s:X.num},{v:st.sigs.filter(s=>s.kind==='Presque-accident').length,s:X.num},{v:st.permits.length,s:X.num},{v:st.welcomes.length,s:X.num},...st.ctl.map(c=>({v:`${c.done}/${c.n}`,s:c.done===c.n?X.green:X.num}))])}
+  S.note('« En retard fin de mois » : actions dont l’échéance était dépassée au dernier jour du mois et qui n’étaient pas clôturées à cette date. Les actions reprises sans date de clôture ne sont pas comptées.');
+  S.sh.freeze={row:h+1};return S.sh}
+
+/* ---------- sauvegarde complète ---------- */
+async function kvAll(){const db=await idb();return await new Promise((res,rej)=>{const out={};const t=db.transaction('kv');const st=t.objectStore('kv');const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.key!=='state')out[c.key]=c.value;c.continue()}else res(out)};q.onerror=()=>rej(q.error)})}
+async function fullBackup(){const m=$('#dl-msg');if(m)m.textContent='Préparation de la sauvegarde…';try{const kv=await kvAll();const obj={format:'visites-securite',version:1,full:true,exported:new Date().toISOString(),data:state,kv};
+  const file=new File([JSON.stringify(obj)],`Sauvegarde complete Prevention 360 ${today()}.json`,{type:'application/json'});const mb=(file.size/1048576).toFixed(1);
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sauvegarde complète Prévention 360'});if(m)m.textContent=`Sauvegarde transmise (${mb} Mo).`;return}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='Envoi annulé.';return}}}
+  download(file.name,file);if(m)m.textContent=`Sauvegarde téléchargée (${mb} Mo).`}catch(e){console.error(e);if(m)m.textContent="La sauvegarde n'a pas pu être créée."}}
+
+async function p360bClick(act,b){switch(act){
+  case 'siteopen':go('site360',b.dataset.id);return true;
+  case 'sitepdf':case 'sitespdf':{const m=$('#dl-msg');try{const ids=act==='sitepdf'?[b.dataset.id]:state.sites.map(s=>s.id);const bytes=await buildSitesPdf(ids);const file=new File([bytes],act==='sitepdf'?`Fiche site ${safeName(site(ids[0]).name)} ${today()}.pdf`:`Fiches sites 360 ${today()}.pdf`,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
+  case 'cpptpdf':{const mm=sessionFilter.cppt||ym(today());const m=$('#dl-msg');try{const bytes=await buildCpptPdf(mm);const file=new File([bytes],`Rapport CPPT ${mm}.pdf`,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Rapport CPPT '+monthLabel(mm)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le rapport n'a pas pu être créé.")}return true}
+  case 'fullbackup':fullBackup();return true;
+ }return false}
+function p360bInput(t){if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
+
+IC.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
+/* Banque de questions · tirée uniquement du livret d'accueil sécurité GRH-02-F-05 V01. La 1re réponse est la bonne (mélangée à l'affichage). */
+const WQ=[
+ {id:'q01',p:1,t:'Généralités',q:'Vous constatez une situation dangereuse. Que faites-vous ?',o:['Je mets tout en œuvre pour la faire cesser et je la signale à mon responsable','Je continue mon travail, ce n’est pas mon poste','J’attends la prochaine visite sécurité pour en parler'],e:'La sécurité, c’est l’affaire de tous : faire cesser la situation et la signaler à son responsable.'},
+ {id:'q02',p:5,t:'Chutes',q:'Est-il permis de courir sur nos sites ?',o:['Non, il est interdit de courir sur nos sites','Oui, si l’on est pressé','Oui, mais uniquement sur les parkings'],e:'Il est interdit de courir sur nos sites. Regardez où vous marchez.'},
+ {id:'q03',p:5,t:'Chutes',q:'Où s’accroche un harnais ?',o:['Uniquement à un point d’ancrage prévu à cet effet','À n’importe quelle structure solide','À un garde-corps ou à une échelle'],e:'Un harnais ne s’accroche qu’à un point d’ancrage prévu à cet effet.'},
+ {id:'q04',p:5,t:'Chutes',q:'Un grappin manipule une charge. Que devez-vous faire ?',o:['Ne jamais passer sous les charges du grappin','Passer rapidement sous la charge','Passer sous la charge si le grutier m’a vu'],e:'Ne passez jamais sous les charges du grappin.'},
+ {id:'q05',p:6,t:'Manutentions',q:'Pour soulever une charge à la main, comment protéger votre dos ?',o:['Je plie les genoux','Je garde les jambes tendues et je plie le dos','Je soulève le plus vite possible'],e:'Attention à votre dos, pliez les genoux ! Les manutentions mécaniques sont à privilégier.'},
+ {id:'q06',p:7,t:'Élingues',q:'Une élingue est détériorée. Que faut-il en faire ?',o:['Ne plus l’utiliser : elle doit être détruite','L’utiliser pour des charges légères','La réparer avec du fil de fer'],e:'Les élingues détériorées ne doivent plus être utilisées ; elles doivent être détruites.'},
+ {id:'q07',p:8,t:'Chalumeau',q:'Comment allumez-vous un chalumeau ?',o:['Avec un allume-chalumeau','Avec un briquet','Avec une allumette'],e:'Briquet interdit. Utilisez un allume-chalumeau.'},
+ {id:'q08',p:8,t:'Chalumeau',q:'Oxygène + graisse, cela donne :',o:['Une explosion (« BOUM »)','Une meilleure flamme','Rien de particulier'],e:'Oxygène + graisse = BOUM. Ne pas utiliser de graisse.'},
+ {id:'q09',p:8,t:'Chalumeau',q:'De quoi votre chalumeau doit-il être équipé ?',o:['De clapets anti-retour','D’un briquet intégré','D’aucun équipement particulier'],e:'Il est obligatoire de disposer d’un chalumeau équipé de clapets anti-retour.'},
+ {id:'q10',p:8,t:'Explosion',q:'Lequel de ces objets ne doit jamais être découpé ?',o:['Une citerne non dégazée','Une poutrelle en acier','Une tôle plate'],e:'Ne jamais découper les bouteilles de gaz, réservoirs, cuves d’air, munitions, corps creux, citernes non dégazées, cuves avec résidus chimiques ou pétroliers.'},
+ {id:'q11',p:9,t:'Explosion',q:'Vous découvrez du matériel militaire dans un lot. Que faites-vous ?',o:['Je ne touche à rien et je préviens mon responsable','Je le mets de côté moi-même','Je le découpe pour le recycler'],e:'En cas de découverte de matériel militaire, ne rien toucher et prévenir votre responsable.'},
+ {id:'q12',p:10,t:'Conduite',q:'Que faut-il pour conduire un engin ?',o:['Être formé, apte médicalement et avoir une autorisation de conduite de l’employeur','Avoir le permis voiture','Avoir vu un collègue le faire'],e:'Pour conduire un engin : être formé, être apte médicalement et disposer d’une autorisation de conduite délivrée par l’employeur.'},
+ {id:'q13',p:11,t:'Circulation',q:'À quelle allure roule-t-on sur les voies de circulation du site ?',o:['Au pas','À 30 km/h','Comme sur la voie publique'],e:'Roulez au pas sur les voies de circulation et respectez le plan de circulation.'},
+ {id:'q14',p:12,t:'Stationnement',q:'Où et comment stationner un véhicule ou un engin ?',o:['Aux emplacements prévus, si possible en marche arrière, sans bloquer l’accès aux moyens incendie','Au plus près de mon poste de travail','Devant les extincteurs, c’est plus pratique'],e:'Stationnez aux emplacements prévus, si possible en marche arrière, sans bloquer les voies ni l’accès aux moyens de lutte contre l’incendie.'},
+ {id:'q15',p:13,t:'Chargement',q:'Pendant le chargement de votre camion par le grutier, où vous placez-vous ?',o:['Devant le camion, à la vue du grutier','Sur la benne pour répartir la charge','Derrière le camion'],e:'Positionnez-vous devant le camion à la vue du grutier. Ne montez jamais dans ni sur la benne durant le chargement.'},
+ {id:'q16',p:14,t:'Déchargement',q:'Un camion est en train de benner. Où ne devez-vous jamais vous trouver ?',o:['Derrière ou à côté du camion','Dans la cabine d’un autre véhicule','À l’accueil'],e:'Ne restez jamais derrière ou à côté d’un camion qui benne.'},
+ {id:'q17',p:14,t:'Déchargement',q:'Vous ouvrez les portes arrière d’un camion. Quelle est la bonne pratique ?',o:['Ne jamais rester face aux portes et faire le tour par l’avant pour ouvrir la deuxième','Me placer bien en face pour voir le chargement','Ouvrir les deux portes en même temps en passant par l’arrière'],e:'Attention aux chutes de charges : ne restez jamais face aux portes, faites le tour par l’avant du camion pour ouvrir la deuxième porte.'},
+ {id:'q18',p:18,t:'Bandes transporteuses',q:'Peut-on intervenir sur un convoyeur en fonctionnement ?',o:['Jamais','Oui, si c’est rapide','Oui, avec des gants'],e:'N’intervenez jamais sur un convoyeur en fonctionnement. Il est aussi interdit de passer dessous.'},
+ {id:'q19',p:18,t:'Bandes transporteuses',q:'Après une maintenance sur un convoyeur, avant de le redémarrer :',o:['Je replace les carters de protection','Je redémarre et je remettrai les carters plus tard','Je laisse les carters de côté pour la prochaine fois'],e:'Après une maintenance, replacez les carters de protection avant tout démarrage.'},
+ {id:'q20',p:19,t:'Produits chimiques',q:'Où trouver les risques d’un produit chimique ?',o:['Sur l’étiquette et dans la fiche de données de sécurité (FDS)','Je le sens pour savoir','Je demande à un collègue au hasard'],e:'Assurez-vous que les produits sont étiquetés, lisez les étiquettes et référez-vous à la FDS.'},
+ {id:'q21',p:19,t:'Produits chimiques',q:'Vous devez transvaser un produit dangereux dans un autre bidon. Que faites-vous ?',o:['Je l’évite ; sinon le nouveau bidon doit être ré-étiqueté','Je le mets dans une bouteille d’eau vide','Je le transvase sans étiquette, je sais ce que c’est'],e:'Évitez de transvaser dans un autre récipient que celui d’origine. Sinon, chaque bidon doit être ré-étiqueté.'},
+ {id:'q22',p:24,t:'Incendie',q:'Feu de métaux (aluminium, magnésium) ou de batteries au lithium : avec quoi l’éteindre ?',o:['Du sable ou du ciment sec, jamais d’eau','De l’eau en grande quantité','Une couverture mouillée'],e:'Jamais d’eau, vous ne feriez qu’aggraver les choses ! Utilisez du sable ou du ciment sec.'},
+ {id:'q23',p:24,t:'Incendie',q:'Quel numéro appeler pour les secours (pompiers, ambulance) ?',o:['112','100','911'],e:'Appelez le 112.'},
+ {id:'q24',p:25,t:'Électricité',q:'Qui peut accéder aux locaux électriques et faire des travaux électriques ?',o:['Uniquement les personnes habilitées','Tout le monde, s’il y a une panne','N’importe qui avec des gants'],e:'Accès et travaux électriques limités aux personnes habilitées. Les locaux électriques sont fermés à clé et ne servent pas de stockage.'},
+ {id:'q25',p:28,t:'Alcool et drogues',q:'L’alcool et la drogue sur le lieu de travail :',o:['Interdits : ni introduire, ni distribuer, ni consommer','Autorisés pendant la pause de midi','Autorisés en petite quantité'],e:'Il est interdit d’introduire, de distribuer et de consommer des boissons alcoolisées et de la drogue sur le lieu de travail.'},
+ {id:'q26',p:28,t:'Médicaments',q:'Vous suivez un traitement qui peut provoquer des somnolences. Que faites-vous ?',o:['Je le signale à mon responsable','Je n’en parle à personne','J’arrête le traitement'],e:'Si un médicament peut provoquer des somnolences, signalez-le à votre responsable.'},
+ {id:'q27',p:29,t:'Accident',q:'Vous vous blessez légèrement (accident bénin). Que faites-vous ?',o:['Je préviens mon responsable : tout accident, même bénin, est signalé et soigné','Je ne dis rien, ce n’est pas grave','Je rentre chez moi'],e:'Prévenez votre responsable. Tous les accidents, même bénins, doivent être signalés et soignés.'},
+ {id:'q28',p:29,t:'Accident',q:'Vous êtes blessé et devez aller à l’hôpital. Comment y aller ?',o:['Jamais seul ni emmené par un collègue : les secouristes et les secours me prennent en charge','En voiture avec un collègue','Seul, avec mon véhicule'],e:'Ne jamais quitter le site seul pour aller à l’hôpital, ni se faire emmener par un collègue : les sauveteurs secouristes du travail et les secours vous prennent en charge.'},
+ {id:'q29',p:29,t:'Accident',q:'Je ne suis pas secouriste et je découvre une personne accidentée. Je dois :',o:['Alerter un secouriste et mon chef, protéger, ne pas la déplacer ni la faire boire','La déplacer à l’abri et lui donner à boire','Attendre la fin de mon poste pour prévenir'],e:'Non-secouriste : alerter un secouriste et son chef de service, protéger la victime et les autres, ne pas la déplacer et ne pas la faire boire.'},
+ {id:'q30',p:30,t:'Accident',q:'Pendant l’appel au 112, quand raccrocher ?',o:['Jamais de moi-même : j’attends qu’on me le demande','Dès que j’ai donné l’adresse','Après 30 secondes'],e:'Ne jamais raccrocher le téléphone, attendez qu’on vous le demande. Indiquez le lieu, le nombre de victimes et la nature des lésions.'}
+];
+const WDOCS=['Fiche nouvel intérimaire','Fiche individuelle','Accusé de réception : fiche de poste de travail','Accusé de réception : badge','Jours fériés 2026','Feuille demande de congés','Numéros utiles','Exemple de 1/4 d’H sécurité','Activation du compte My Protime','Livret sécurité','Validation des compétences'];
+
+/* ===================== ACCUEILS SÉCURITÉ ===================== */
+const WSTAT=['Intérimaire','Salarié','Étudiant','Autre'];
+const wLabel=w=>'AS-'+String(w.num).padStart(3,'0');
+const wPass=()=>+(state.settings.welcomePass||8);
+function wCur(){return state.welcomes.find(x=>x.id===viewArg)}
+function wLast(w){const t=(w.tries||[]).filter(x=>x.score!=null);return t.length?t[t.length-1]:null}
+function wPassed(w){return (w.tries||[]).some(t=>t.score!=null&&t.score>=wPass())}
+function wBest(w){return (w.tries||[]).filter(t=>t.score!=null&&t.score>=wPass())[0]||null}
+function wDocsN(w){return WDOCS.filter((_,i)=>(w.docs||{})[i]).length}
+function wFails(w){return (w.tries||[]).filter(t=>t.score!=null&&t.score<wPass()).length}
+const W_MAXTRY=3;
+function wStopped(w){return !wPassed(w)&&wFails(w)>=W_MAXTRY}
+function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))return w.sigW&&w.sigH&&wDocsN(w)===WDOCS.length?'Validé':'À finaliser';const l=wLast(w);if(l)return 'Test à refaire';return 'En cours'}
+function wPill(w){const s=wStatus(w);return `<span class="pill ${s==='Validé'?'closed':s==='Test à refaire'||s==='Échec définitif'?'late':s==='À finaliser'?'warn':'open'}">${s}</span>`}
+function wQ(id){return WQ.find(q=>q.id===id)}
+function wShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function wDraw(){return wShuffle(WQ).slice(0,10).map(q=>({id:q.id,ord:wShuffle(q.o.map((_,i)=>i)),a:null}))}
+
+function vWelcomes(){const Y=today().slice(0,4);const L=state.welcomes.slice().sort((a,b)=>b.num-a.num);
+  setHeader('Accueils sécurité',state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length+' en '+Y);
+  $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="wnew">${ico('hello',22)} Nouvel accueil</button>
+   <div class="card hint">Check-list des ${WDOCS.length} documents remis, test de 10 questions tirées au hasard parmi ${WQ.length} (livret d’accueil sécurité), signatures et attestation PDF. Réussite : ${wPass()}/10, ${W_MAXTRY} tentatives maximum.</div>
+   ${L.length?L.map(w=>{const l=wLast(w);return `<button class="site" data-act="wopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(w.name||'(nom à compléter)')}</div><div class="meta">${wLabel(w)} · ${w.date?fmt(w.date):'—'} · ${esc(w.site?site(w.site).name:'site ?')}${w.status?' · '+esc(w.status):''}</div><div class="meta" style="color:var(--fg)">Documents ${wDocsN(w)}/${WDOCS.length}${l?` · test ${l.score}/10`:''}</div></div>${wPill(w)}</button>`}).join(''):'<div class="empty">Aucun accueil enregistré.</div>'}</div>`}
+
+function wIn(k,label,val,ph,type){return `<div class="field"><label>${label}</label><input type="${type||'text'}" data-wf="${k}" value="${esc(val||'')}" placeholder="${ph||''}"></div>`}
+function wSig(k,label,val){return `<div class="row" style="gap:8px;align-items:center">${val?`<img src="${val}" alt="Signature" style="height:44px;max-width:160px;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}<button type="button" class="btn small" data-act="wsign" data-k="${k}">${val?'Refaire la signature':'Signer : '+label}</button></div>`}
+function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accueil '+wLabel(w),wStatus(w));
+  const n=wDocsN(w),pass=wPassed(w),best=wBest(w),tries=(w.tries||[]).filter(t=>t.score!=null);
+  const step=(i,t,ok)=>`<div class="row" style="gap:10px;align-items:center;margin-top:8px"><span style="flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:${ok?'var(--ok)':'var(--line)'};color:${ok?'#fff':'var(--fg)'}">${ok?'✓':i}</span><h2 style="margin:0">${t}</h2></div>`;
+  $('#app').innerHTML=`<div class="stack">
+   ${step(1,'La personne accueillie',w.name&&w.site)}
+   <div class="card stack">
+    ${wIn('name','Nom et prénom (pour l’attestation)',w.name,'NOM Prénom')}
+    <div class="field"><span class="lbl">Statut</span><div class="chips">${WSTAT.map(s=>`<button type="button" class="chip" data-act="wset" data-k="status" data-v="${s}" aria-pressed="${w.status===s}">${s}</button>`).join('')}</div></div>
+    <div class="row">${wIn('company','Entreprise / agence',w.company,'ex. agence d’intérim')}${wIn('job','Poste',w.job,'ex. trieur')}</div>
+    <div class="field"><span class="lbl">Site</span>${siteChips('wset',w.id,w.site)}</div>
+    <div class="row">${wIn('date','Date de l’accueil',w.date,'','date')}${wIn('host','Accueillant (nom et qualité)',w.host,'')}</div></div>
+   ${step(2,'Documents remis',n===WDOCS.length)}
+   <div class="card stack" style="gap:0"><div class="row" style="padding-bottom:6px"><span class="grow hint">${n}/${WDOCS.length} remis</span><button class="btn small" data-act="wall">${n===WDOCS.length?'Tout décocher':'Tout cocher'}</button></div>
+    ${WDOCS.map((d,i)=>`<label class="toggle" style="border-top:1px solid var(--line)"><input type="checkbox" data-act="wdoc" data-i="${i}" ${(w.docs||{})[i]?'checked':''}> <span class="hint" style="width:22px">${i+1}.</span> ${esc(d)}</label>`).join('')}</div>
+   ${step(3,'Test de connaissances',pass)}
+   <div class="card stack">
+    ${tries.length?tries.map((t,i)=>`<div class="row"><span class="grow">Tentative ${i+1} · ${fmt(t.date)}</span><b style="color:${t.score>=wPass()?'var(--ok)':'var(--nok)'}">${t.score}/10</b><button class="btn small" data-act="wres" data-i="${(w.tries||[]).indexOf(t)}">Voir</button></div>`).join(''):`<span class="hint">10 questions tirées au hasard parmi ${WQ.length}. Tends la tablette à la personne : une question par écran, correction à la fin.</span>`}
+    ${pass?`<div class="pill closed" style="align-self:flex-start">Réussi : ${best.score}/10${tries.indexOf(best)>0?' · à la '+(tries.indexOf(best)+1)+'e tentative':''}</div>`:wStopped(w)?`<div class="card" style="border-left:4px solid var(--nok);background:var(--nok-soft,#FBE9E9)"><b>Échec définitif : ${W_MAXTRY} tests non réussis.</b><br><span class="hint">La personne ne peut pas être retenue pour travailler sur site.</span></div>`:`<button class="btn primary big" data-act="wquiz">${tries.length?`Nouveau test (tentative ${tries.length+1} sur ${W_MAXTRY})`:'Commencer le test'}</button>${tries.length?'':`<span class="hint">${W_MAXTRY} tentatives maximum. Au 3e échec, la personne n’est pas retenue.</span>`}`}</div>
+   ${step(4,'Signatures',w.sigW&&w.sigH)}
+   <div class="card stack"><span class="hint">La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.</span>
+    <span class="lbl">Personne accueillie</span>${wSig('sigW','personne accueillie',w.sigW)}<span class="lbl">Accueillant</span>${wSig('sigH','accueillant',w.sigH)}</div>
+   ${pass?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Attestation d’accueil (PDF)</button>`:`<div class="card hint">L’attestation est disponible quand le test est réussi (${wPass()}/10 minimum).</div>`}
+   <div class="hint" id="dl-msg"></div>
+   <button class="btn" data-nav="welcomes">Revenir à la liste</button>
+   <button class="btn danger" data-act="wdel" data-id="${w.id}">Supprimer cet accueil</button></div>`}
+
+/* ---------- test : une question par écran ---------- */
+function vWQuiz(){const w=wCur();if(!w)return go('welcomes');const t=w.tries[w.tries.length-1];const i=t.qs.findIndex(x=>x.a==null);
+  if(i<0)return go('wres',w.id);const x=t.qs[i],q=wQ(x.id);setHeader('Test · '+(w.name||'accueil'),`Question ${i+1} sur 10`);
+  $('#app').innerHTML=`<div class="stack" style="gap:16px">
+   <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div style="height:100%;width:${i*10}%;background:var(--brand)"></div></div>
+   <div class="lbl">Question ${i+1} / 10 · ${esc(q.t)}</div>
+   <h2 style="font-size:22px;line-height:1.3;margin:0">${esc(q.q)}</h2>
+   ${x.ord.map((oi,k)=>`<button class="btn block" data-act="wans" data-o="${oi}" style="justify-content:flex-start;text-align:left;min-height:64px;font-size:17px;gap:14px;white-space:normal"><span style="flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800">${'ABC'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}
+   <button class="btn small" data-act="wquit" style="align-self:center;margin-top:12px">Interrompre le test</button></div>`}
+function vWRes(){const w=wCur();if(!w)return go('welcomes');const ti=sessionFilter.wtry!=null&&w.tries[sessionFilter.wtry]?sessionFilter.wtry:w.tries.length-1;const t=w.tries[ti];
+  const ok=t.score>=wPass();const wrong=t.qs.filter(x=>x.a!==0);setHeader('Résultat · '+(w.name||'accueil'),fmt(t.date));
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack" style="align-items:center;gap:6px;border-top:6px solid ${ok?'var(--ok)':'var(--nok)'}"><span class="lbl">Score</span><b style="font-size:56px;line-height:1;color:${ok?'var(--ok)':'var(--nok)'}">${t.score}/10</b><b>${ok?'Test réussi':'Test non réussi'}</b><span class="hint">Seuil de réussite : ${wPass()}/10</span></div>
+   ${wrong.length?`<h2>Correction (${wrong.length} erreur${wrong.length>1?'s':''})</h2>`+wrong.map(x=>{const q=wQ(x.id);return `<div class="card stack" style="gap:6px;border-left:4px solid var(--nok)"><b>${esc(q.q)}</b><div style="color:var(--nok)">✗ ${esc(q.o[x.a])}</div><div style="color:var(--ok);font-weight:700">✓ ${esc(q.o[0])}</div><div class="hint">${esc(q.e)} (livret p. ${q.p})</div></div>`}).join(''):'<div class="card" style="text-align:center"><b>Aucune erreur. Bravo !</b></div>'}
+   ${ok?'':wStopped(w)?`<div class="card" style="border-left:4px solid var(--nok)"><b>3e échec : échec définitif.</b><br><span class="hint">La personne ne peut pas être retenue pour travailler sur site.</span></div>`:`<div class="card hint">Tentative ${wFails(w)} sur ${W_MAXTRY}. Reprends avec la personne les points ci-dessus, puis lance un nouveau test : 10 nouvelles questions sont tirées.</div>`}
+   <button class="btn primary big" data-act="wopen" data-id="${w.id}">Revenir à l’accueil</button></div>`}
+
+async function wClick(act,b){const w=state.welcomes.find(x=>x.id===(b.dataset.id||viewArg));
+  switch(act){
+   case 'wnew':{const n={id:uid(),num:state.settings.nextWelcome||1,date:today(),site:'',name:'',status:'Intérimaire',company:'',job:'',host:[state.settings.author,state.settings.role].filter(Boolean).join(', '),docs:{},tries:[],created:today()};
+     state.settings.nextWelcome=n.num+1;state.welcomes.push(n);save();go('welcome',n.id);return true}
+   case 'wopen':sessionFilter.wtry=null;go('welcome',b.dataset.id);return true;
+   case 'wset':{w[b.dataset.k]=w[b.dataset.k]===b.dataset.v&&b.dataset.k!=='site'?'':b.dataset.v;save();keepScroll(vWelcome);return true}
+   case 'wdoc':{w.docs=w.docs||{};w.docs[b.dataset.i]=b.checked;save();keepScroll(vWelcome);return true}
+   case 'wall':{const all=wDocsN(w)===WDOCS.length;w.docs={};if(!all)WDOCS.forEach((_,i)=>w.docs[i]=true);save();keepScroll(vWelcome);return true}
+   case 'wquiz':{if(wStopped(w)||wPassed(w))return true;if(!w.name){toast('Indique d’abord le nom de la personne.');return true}w.tries=(w.tries||[]).filter(t=>t.score!=null);w.tries.push({date:today(),qs:wDraw(),score:null});save();go('wquiz',w.id);return true}
+   case 'wans':{const t=w.tries[w.tries.length-1];const x=t.qs.find(x=>x.a==null);if(!x)return true;x.a=+b.dataset.o;
+     if(t.qs.every(x=>x.a!=null)){t.score=t.qs.filter(x=>x.a===0).length;sessionFilter.wtry=null;save();go('wres',w.id)}else{save();go('wquiz',w.id)}return true}
+   case 'wquit':{if(await confirmBox('Interrompre le test ? Les réponses données seront perdues.','Interrompre')){w.tries=w.tries.filter(t=>t.score!=null);save();go('welcome',w.id)}return true}
+   case 'wres':{sessionFilter.wtry=+b.dataset.i;go('wres',w.id);return true}
+   case 'wsign':{const s=await signPad(b.dataset.k==='sigW'?'personne accueillie':'accueillant');if(s){w[b.dataset.k]=s;save();keepScroll(vWelcome)}return true}
+   case 'wpdf':{try{const bytes=await buildWelcomePdf(w);const file=new File([bytes],`Attestation accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`,{type:'application/pdf'});
+       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Attestation '+wLabel(w)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("L'attestation n'a pas pu être créée.")}return true}
+   case 'wdel':{if(await confirmBox('Supprimer cet accueil ?','Supprimer')){state.welcomes=state.welcomes.filter(x=>x!==w);save();toast('Accueil supprimé');go('welcomes')}return true}
+  }return false}
+function wInput(t){if(!t.dataset.wf)return false;const w=wCur();if(!w)return true;w[t.dataset.wf]=t.value;save();return true}
+
+/* ---------- attestation PDF ---------- */
+async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*M,INK='#1A1A1A',RED='#C41E24',GREEN='#2E7D4F',GREY='#7F7F7F';let y;
+  const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
+  const sig=async d=>{if(!d)return null;const im=await dataUrlToJpeg(d,300);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}};
+  const tries=(w.tries||[]).filter(t=>t.score!=null);const best=wBest(w)||tries[tries.length-1];const k=tries.indexOf(best);const sn=w.site?site(w.site).name:'';
+  const head=(t)=>{pdf.page();if(logo){const h=34,ww=Math.min(130,logo.w*h/logo.h);pdf.image(logo.id,M,28,ww,ww*logo.h/logo.w)}pdf.text(wLabel(w),W-M,42,{size:9,color:GREY,align:'right'});
+    pdf.text(t,W/2,104,{size:17,bold:true,align:'center',color:INK});pdf.line(M+120,116,W-M-120,116,RED,1.5);y=146};
+  const foot=()=>pdf.text((state.settings.company||'')+' · Accueil sécurité · livret GRH-02-F-05',M,pdf.H-24,{size:7,color:GREY});
+  head('ATTESTATION D’ACCUEIL SÉCURITÉ');
+  const para=(s,size,bold,col)=>{pdf.wrap(s,size||10.5,bold,CW).forEach(l=>{pdf.text(l,M,y,{size:size||10.5,bold,color:col||INK});y+=(size||10.5)*1.45})};
+  para(`Le présent document atteste que ${w.name||'…'}${w.status?', '+w.status.toLowerCase():''}${w.company?' ('+w.company+')':''}${w.job?', poste : '+w.job:''}, a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}, et a réalisé l’évaluation de connaissances portant sur le livret d’accueil sécurité.`);
+  y+=10;const bx=M+CW/2-110;pdf.rrect(bx,y,220,84,8,best&&best.score>=wPass()?'#E7F3EC':'#FBE9E9');
+  pdf.text('Score obtenu',W/2,y+20,{size:9,bold:true,align:'center',color:GREY});pdf.text(best?best.score+'/10':'—',W/2,y+56,{size:34,bold:true,align:'center',color:best&&best.score>=wPass()?GREEN:RED});
+  pdf.text(`Réussi (seuil ${wPass()}/10)${k>0?' · '+(k+1)+'e tentative':''}${best?' · '+fmt(best.date):''}`,W/2,y+75,{size:8.5,align:'center',color:INK});y+=110;
+  pdf.text('Documents remis',M,y,{size:11,bold:true,color:INK});pdf.text(`${wDocsN(w)}/${WDOCS.length}`,W-M,y,{size:10,bold:true,align:'right',color:wDocsN(w)===WDOCS.length?GREEN:RED});y+=8;
+  WDOCS.forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,17,'#F4F4F4');pdf.rect(M+6,y+4,9,9,on?INK:null,INK,0.7);if(on){pdf.line(M+7.5,y+8.5,M+10,y+11.5,'#FFFFFF',1.4);pdf.line(M+10,y+11.5,M+14,y+5.5,'#FFFFFF',1.4)}
+    pdf.text(`${i+1}. ${d}`,M+22,y+12,{size:9.5,color:on?INK:GREY});y+=17});
+  y+=18;para('La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.',9.5);
+  y+=6;const half=(CW-16)/2;const sbox=async(x,t,name,d)=>{pdf.rect(x,y,half,96,null,INK,0.6);pdf.text(t,x+8,y+14,{size:8.5,bold:true,color:INK});if(name)pdf.text(name,x+8,y+27,{size:8.5,color:INK});
+    const s=await sig(d);if(s){const h=52,ww=Math.min(half-20,s.w*h/s.h);pdf.image(s.id,x+(half-ww)/2,y+34,ww,ww*s.h/s.w)}};
+  await sbox(M,'Signature de l’accueillant',w.host,w.sigH);await sbox(M+half+16,'Signature de la personne accueillie',w.name,w.sigW);y+=112;
+  pdf.text(`Fait${sn?' à '+sn:''}, le ${w.date?fmt(w.date):'…'}.`,M,y,{size:9.5,color:INK});y+=16;pdf.text('Document à transmettre au service du personnel.',M,y,{size:8.5,bold:true,color:RED});foot();
+  /* page 2 : détail de l'évaluation */
+  if(best){head('DÉTAIL DE L’ÉVALUATION');pdf.text(`${w.name||''} · ${fmt(best.date)} · ${best.score}/10`,W/2,132,{size:9.5,align:'center',color:GREY});y=160;
+    best.qs.forEach((x,i)=>{const q=wQ(x.id);if(!q)return;const ok=x.a===0;const ql=pdf.wrap(`${i+1}. ${q.q}`,9.5,true,CW-70);const al=pdf.wrap('Réponse : '+q.o[x.a],9,false,CW-70);const cl=ok?[]:pdf.wrap('Bonne réponse : '+q.o[0],9,true,CW-70);
+      const h=(ql.length+al.length+cl.length)*12.5+10;if(i%2===0)pdf.rect(M,y-11,CW,h,'#F7F7F7');ql.forEach(l=>{pdf.text(l,M+6,y,{size:9.5,bold:true,color:INK});y+=12.5});al.forEach(l=>{pdf.text(l,M+16,y,{size:9,color:ok?INK:RED});y+=12.5});cl.forEach(l=>{pdf.text(l,M+16,y,{size:9,bold:true,color:GREEN});y+=12.5});
+      pdf.rrect(W-M-58,y-h+2,52,15,4,ok?'#E7F3EC':'#FBE9E9');pdf.text(ok?'Correct':'Incorrect',W-M-32,y-h+12.5,{size:8,bold:true,align:'center',color:ok?GREEN:RED});y+=10});
+    pdf.text('Questions tirées au hasard dans une banque de '+WQ.length+' questions issues du livret d’accueil sécurité.',M,y+6,{size:8,color:GREY});foot()}
+  return pdf.output()}
+
+/* ---------- onglet Excel ---------- */
+function buildWelcomeSheet(){const L=state.welcomes;const Y=today().slice(0,4);const S=XS('Accueils sécurité',[10,12,26,13,20,16,14,12,10,12,14],FAM.vis);
+  const y=L.filter(w=>(w.date||'').slice(0,4)===Y),val=y.filter(w=>wStatus(w)==='Validé').length,sc=y.map(w=>(wBest(w)||{}).score).filter(x=>x!=null),first=y.filter(w=>{const t=(w.tries||[]).filter(t=>t.score!=null);return t.length&&t[0].score>=wPass()}).length,tested=y.filter(w=>(w.tries||[]).some(t=>t.score!=null)).length;
+  S.banner('Accueils sécurité',`${L.length} accueil(s) · check-list des documents et test de connaissances`);S.row([{v:'Retour',s:X.linkLbl},{v:'Tableau de bord',s:X.link,span:2,link:SHEET.dash}],22);S.skip();
+  S.tiles([{l:`Accueils ${Y}`,v:y.length,cap:'',span:2},{l:'Validés',v:val,tone:'green',cap:'complets et signés',span:2},{l:'Échecs définitifs',v:y.filter(wStopped).length,tone:y.some(wStopped)?'red':'green',cap:'3 tests non réussis',span:2},{l:'Score moyen',v:sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1).replace('.',',')+'/10':'—',cap:'test réussi',span:2},{l:'Réussite 1er essai',v:tested?Math.round(100*first/tested)+' %':'—',cap:`seuil ${wPass()}/10`,span:3}]);S.skip();
+  const h=S.head(['N°','Date','Nom','Statut','Entreprise','Poste','Site','Documents','Score','Tentatives','Statut accueil']);
+  for(const w of L.slice().sort((a,b)=>b.num-a.num)){const st=wStatus(w),b=wBest(w)||wLast(w),n=(w.tries||[]).filter(t=>t.score!=null).length,d=wDocsN(w);
+    S.row([{v:wLabel(w),s:X.num},w.date?{v:w.date,d:1,s:X.date}:{v:'',s:X.txt},{v:w.name||'',s:X.txt},{v:w.status||'',s:X.txt},{v:w.company||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:`${d}/${WDOCS.length}`,s:d===WDOCS.length?X.green:X.yellow},{v:b?b.score+'/10':'',s:b?(b.score>=wPass()?X.green:X.red):X.txt},{v:n||'',s:X.num},{v:st,s:st==='Validé'?X.green:st==='Test à refaire'||st==='Échec définitif'?X.red:st==='À finaliser'?X.yellow:X.blue}])}
+  if(!L.length)S.note('Aucun accueil pour le moment.');S.sh.freeze={row:h+1};if(L.length)S.sh.filter=`A${h+1}:K${S.r}`;return S.sh}
+
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 function xRef(sh,c1,r1,c2,r2){return `'${String(sh).replace(/'/g,"''")}'!$${colL(c1)}$${r1+1}:$${colL(c2)}$${r2+1}`}
@@ -1883,10 +2235,10 @@ async function doImport(file){try{let obj;const buf=await file.arrayBuffer();con
   if(u8[0]===0x50&&u8[1]===0x4B){try{obj=await readBackupFromXlsx(buf)}catch(e){toast("Cet Excel n'a pas été exporté par l'appli (il ne contient pas de sauvegarde).");return}}
   else obj=JSON.parse(new TextDecoder().decode(u8));
   if(!obj||obj.format!=='visites-securite'||!obj.data)throw new Error('format');
-  if(obj.merge){for(const [k,v] of Object.entries(obj.data)){if(k==='settings')Object.assign(state.settings,v);else if(k==='plans'){for(const [pk,pv] of Object.entries(v))await kvSet('plan:'+pk,pv)}else if(k==='fireEquip'){const sites=new Set(v.map(e=>e.site));state.fireEquip=state.fireEquip.filter(e=>!sites.has(e.site)).concat(v)}else if(k==='kv'){for(const [kk,vv] of Object.entries(v))await kvSet(kk,vv)}else if(k==='epiSheets'){const ids=new Set(v.map(x=>x.id));state.epiSheets=state.epiSheets.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='fds'){const ids=new Set(v.map(x=>x.id));state.fds=state.fds.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='beltEquip'){const sites=new Set(v.map(e=>e.site));state.beltEquip=state.beltEquip.filter(e=>!sites.has(e.site)).concat(v)}else state[k]=v}state=normalize(state);await kvSet('state',JSON.parse(JSON.stringify(state)));toast(obj.data.epiSheets?`Fiches EPI ajoutées : ${obj.data.epiSheets.length}`:obj.data.fds?`Fiches de sécurité ajoutées : ${obj.data.fds.length}`:obj.data.beltEquip?`Bandes transporteuses ajoutées : ${obj.data.beltEquip.length} équipements`:obj.data.fireEquip?`Moyens d'extinction ajoutés : ${obj.data.fireEquip.length} points`:obj.data.boxes?`Boîtes de secours ajoutées : ${state.boxes.length} boîtes, ${state.firstAid.length} articles`:'Données ajoutées');go('hub');return}
+  if(obj.merge){for(const [k,v] of Object.entries(obj.data)){if(k==='settings')Object.assign(state.settings,v);else if(k==='plans'){for(const [pk,pv] of Object.entries(v))await kvSet('plan:'+pk,pv)}else if(k==='fireEquip'){const sites=new Set(v.map(e=>e.site));state.fireEquip=state.fireEquip.filter(e=>!sites.has(e.site)).concat(v)}else if(k==='kv'){for(const [kk,vv] of Object.entries(v))await kvSet(kk,vv)}else if(k==='epiSheets'){const ids=new Set(v.map(x=>x.id));state.epiSheets=state.epiSheets.filter(x=>!ids.has(x.id)).concat(v)}else if(k==='fds'||k==='welcomes'){const ids=new Set(v.map(x=>x.id));state[k]=(state[k]||[]).filter(x=>!ids.has(x.id)).concat(v)}else if(k==='beltEquip'){const sites=new Set(v.map(e=>e.site));state.beltEquip=state.beltEquip.filter(e=>!sites.has(e.site)).concat(v)}else state[k]=v}state=normalize(state);await kvSet('state',JSON.parse(JSON.stringify(state)));toast(obj.data.epiSheets?`Fiches EPI ajoutées : ${obj.data.epiSheets.length}`:obj.data.fds?`Fiches de sécurité ajoutées : ${obj.data.fds.length}`:obj.data.beltEquip?`Bandes transporteuses ajoutées : ${obj.data.beltEquip.length} équipements`:obj.data.fireEquip?`Moyens d'extinction ajoutés : ${obj.data.fireEquip.length} points`:obj.data.boxes?`Boîtes de secours ajoutées : ${state.boxes.length} boîtes, ${state.firstAid.length} articles`:'Données ajoutées');go('hub');return}
   const has=state.actions.length||state.visits.length;
   if(has&&!await confirmBox(`Remplacer toutes les données de l'appli par celles du fichier (${obj.data.actions?.length||0} actions) ?`,'Remplacer'))return;
-  state=normalize(obj.data);await kvSet('state',JSON.parse(JSON.stringify(state)));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+  state=normalize(obj.data);await kvSet('state',JSON.parse(JSON.stringify(state)));if(obj.kv){for(const [kk,vv] of Object.entries(obj.kv))await kvSet(kk,vv)}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   toast(`Import réussi : ${state.actions.length} actions, ${state.sites.length} sites`);go('hub')}
   catch(err){toast("Ce fichier n'est pas une sauvegarde de l'appli Visites sécurité.")}}
 
