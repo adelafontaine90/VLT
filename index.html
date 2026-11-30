@@ -303,7 +303,7 @@ let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
 function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',welcomes:'hub',welcome:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',settings:'hub'}[view]||view)?'page':'false'));
-  ({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,welcomes:vWelcomes,welcome:vWelcome,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,welcomes:vWelcomes,welcome:vWelcome,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -1425,7 +1425,8 @@ function vReq(){const r=state.requests.find(x=>x.id===viewArg);if(!r)return go('
    <div class="field"><label for="rq-ans">Réponse / suite</label><textarea id="rq-ans" data-rqf="answer" placeholder="ex. commandé chez le fournisseur, livraison semaine prochaine">${esc(r.answer||'')}</textarea></div>
    ${r.closed?`<span class="hint">Traitée le ${fmt(r.closed)}</span>`:''}
    ${actionBlock('rq',r)}
-   <button class="btn primary big" data-nav="reqs">Enregistrer et revenir à la liste</button>
+   <button class="btn primary big" data-act="tpdfrq" data-id="${r.id}">${ico('doc',20)} Fiche PDF à envoyer</button><div class="hint" id="dl-msg"></div>
+   <button class="btn big" data-nav="reqs">Enregistrer et revenir à la liste</button>
    <button class="btn danger" data-act="rqdel" data-id="${r.id}">Supprimer cette demande</button></div>`;loadThumbs()}
 
 /* ---------- signalements ---------- */
@@ -1449,7 +1450,8 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
    <div class="field"><span class="lbl">Statut</span>${chipRow('sgset',r.id,'status',['Ouvert','Clôturé'],r.status)}</div>
    ${r.closed?`<span class="hint">Clôturé le ${fmt(r.closed)}</span>`:''}
    ${actionBlock('sg',r)}
-   <button class="btn primary big" data-nav="sigs">Enregistrer et revenir à la liste</button>
+   <button class="btn primary big" data-act="tpdfsg" data-id="${r.id}">${ico('doc',20)} Fiche PDF à envoyer</button><div class="hint" id="dl-msg"></div>
+   <button class="btn big" data-nav="sigs">Enregistrer et revenir à la liste</button>
    <button class="btn danger" data-act="sgdel" data-id="${r.id}">Supprimer ce signalement</button></div>`;loadThumbs()}
 
 async function p360Click(act,b){
@@ -1462,6 +1464,8 @@ async function p360Click(act,b){
    case 'rqdel':{if(await confirmBox('Supprimer cette demande ? Une action déjà créée reste dans le plan.','Supprimer')){const r=state.requests.find(x=>x.id===b.dataset.id);for(const p of r.ph||[])await kvDel('photo:'+p);state.requests=state.requests.filter(x=>x!==r);save();toast('Demande supprimée');go('reqs')}return true}
    case 'sgnew':{const r={id:uid(),num:state.settings.nextSig||1,date:today(),site:'',kind:'',place:'',text:'',g:null,immediate:'',who:'',status:'Ouvert',closed:null,ph:[]};state.settings.nextSig=r.num+1;state.signals.push(r);save();go('sig',r.id);return true}
    case 'sgopen':go('sig',b.dataset.id);return true;
+   case 'tpdfsg':await terrainPdfClick('sg',b.dataset.id);return true;
+   case 'tpdfrq':await terrainPdfClick('rq',b.dataset.id);return true;
    case 'sgflt':sessionFilter.sg=b.dataset.v;vSigs();return true;
    case 'sgset':{const r=state.signals.find(x=>x.id===b.dataset.id);const k=b.dataset.k;let v=b.dataset.v;if(k==='g')v=+v;r[k]=v;if(k==='status')r.closed=v==='Clôturé'?(r.closed||today()):null;save();xRefresh('sg:'+r.id);return true}
    case 'sgdel':{if(await confirmBox('Supprimer ce signalement ? Une action déjà créée reste dans le plan.','Supprimer')){const r=state.signals.find(x=>x.id===b.dataset.id);for(const p of r.ph||[])await kvDel('photo:'+p);state.signals=state.signals.filter(x=>x!==r);save();toast('Signalement supprimé');go('sigs')}return true}
@@ -2108,7 +2112,7 @@ function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accuei
    ${step(4,'Signatures',w.sigW&&w.sigH)}
    <div class="card stack"><span class="hint">La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.</span>
     <span class="lbl">Personne accueillie</span>${wSig('sigW','personne accueillie',w.sigW)}<span class="lbl">Accueillant</span>${wSig('sigH','accueillant',w.sigH)}</div>
-   ${pass?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Attestation d’accueil (PDF)</button>`:`<div class="card hint">L’attestation est disponible quand le test est réussi (${wPass()}/10 minimum).</div>`}
+   ${pass?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Attestation d’accueil (PDF)</button>`:wStopped(w)?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Rapport d’évaluation (PDF)</button>`:`<div class="card hint">L’attestation est disponible quand le test est réussi (${wPass()}/10 minimum). Elle reprendra aussi les tests ratés.</div>`}
    <div class="hint" id="dl-msg"></div>
    <button class="btn" data-nav="welcomes">Revenir à la liste</button>
    <button class="btn danger" data-act="wdel" data-id="${w.id}">Supprimer cet accueil</button></div>`}
@@ -2144,7 +2148,7 @@ async function wClick(act,b){const w=state.welcomes.find(x=>x.id===(b.dataset.id
    case 'wquit':{if(await confirmBox('Interrompre le test ? Les réponses données seront perdues.','Interrompre')){w.tries=w.tries.filter(t=>t.score!=null);save();go('welcome',w.id)}return true}
    case 'wres':{sessionFilter.wtry=+b.dataset.i;go('wres',w.id);return true}
    case 'wsign':{const s=await signPad(b.dataset.k==='sigW'?'personne accueillie':'accueillant');if(s){w[b.dataset.k]=s;save();keepScroll(vWelcome)}return true}
-   case 'wpdf':{try{const bytes=await buildWelcomePdf(w);const file=new File([bytes],`Attestation accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`,{type:'application/pdf'});
+   case 'wpdf':{try{const bytes=await buildWelcomePdf(w);const file=new File([bytes],`${wPassed(w)?'Attestation':'Rapport evaluation'} accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`,{type:'application/pdf'});
        if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Attestation '+wLabel(w)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("L'attestation n'a pas pu être créée.")}return true}
    case 'wdel':{if(await confirmBox('Supprimer cet accueil ?','Supprimer')){state.welcomes=state.welcomes.filter(x=>x!==w);save();toast('Accueil supprimé');go('welcomes')}return true}
   }return false}
@@ -2154,30 +2158,40 @@ function wInput(t){if(!t.dataset.wf)return false;const w=wCur();if(!w)return tru
 async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*M,INK='#1A1A1A',RED='#C41E24',GREEN='#2E7D4F',GREY='#7F7F7F';let y;
   const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
   const sig=async d=>{if(!d)return null;const im=await dataUrlToJpeg(d,300);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}};
-  const tries=(w.tries||[]).filter(t=>t.score!=null);const best=wBest(w)||tries[tries.length-1];const k=tries.indexOf(best);const sn=w.site?site(w.site).name:'';
-  const head=(t)=>{pdf.page();if(logo){const h=34,ww=Math.min(130,logo.w*h/logo.h);pdf.image(logo.id,M,28,ww,ww*logo.h/logo.w)}pdf.text(wLabel(w),W-M,42,{size:9,color:GREY,align:'right'});
-    pdf.text(t,W/2,104,{size:17,bold:true,align:'center',color:INK});pdf.line(M+120,116,W-M-120,116,RED,1.5);y=146};
+  const tries=(w.tries||[]).filter(t=>t.score!=null);const pass=wPassed(w),stop=wStopped(w);const best=wBest(w);const sn=w.site?site(w.site).name:'';
+  const head=(t,col)=>{pdf.page();if(logo){const h=34,ww=Math.min(130,logo.w*h/logo.h);pdf.image(logo.id,M,28,ww,ww*logo.h/logo.w)}pdf.text(wLabel(w),W-M,42,{size:9,color:GREY,align:'right'});
+    pdf.text(t,W/2,104,{size:16,bold:true,align:'center',color:col||INK});pdf.line(M+120,116,W-M-120,116,RED,1.5);y=146};
   const foot=()=>pdf.text((state.settings.company||'')+' · Accueil sécurité · livret GRH-02-F-05',M,pdf.H-24,{size:7,color:GREY});
-  head('ATTESTATION D’ACCUEIL SÉCURITÉ');
   const para=(s,size,bold,col)=>{pdf.wrap(s,size||10.5,bold,CW).forEach(l=>{pdf.text(l,M,y,{size:size||10.5,bold,color:col||INK});y+=(size||10.5)*1.45})};
-  para(`Le présent document atteste que ${w.name||'…'}${w.status?', '+w.status.toLowerCase():''}${w.company?' ('+w.company+')':''}${w.job?', poste : '+w.job:''}, a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}, et a réalisé l’évaluation de connaissances portant sur le livret d’accueil sécurité.`);
-  y+=10;const bx=M+CW/2-110;pdf.rrect(bx,y,220,84,8,best&&best.score>=wPass()?'#E7F3EC':'#FBE9E9');
-  pdf.text('Score obtenu',W/2,y+20,{size:9,bold:true,align:'center',color:GREY});pdf.text(best?best.score+'/10':'—',W/2,y+56,{size:34,bold:true,align:'center',color:best&&best.score>=wPass()?GREEN:RED});
-  pdf.text(`Réussi (seuil ${wPass()}/10)${k>0?' · '+(k+1)+'e tentative':''}${best?' · '+fmt(best.date):''}`,W/2,y+75,{size:8.5,align:'center',color:INK});y+=110;
-  pdf.text('Documents remis',M,y,{size:11,bold:true,color:INK});pdf.text(`${wDocsN(w)}/${WDOCS.length}`,W-M,y,{size:10,bold:true,align:'right',color:wDocsN(w)===WDOCS.length?GREEN:RED});y+=8;
-  WDOCS.forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,17,'#F4F4F4');pdf.rect(M+6,y+4,9,9,on?INK:null,INK,0.7);if(on){pdf.line(M+7.5,y+8.5,M+10,y+11.5,'#FFFFFF',1.4);pdf.line(M+10,y+11.5,M+14,y+5.5,'#FFFFFF',1.4)}
-    pdf.text(`${i+1}. ${d}`,M+22,y+12,{size:9.5,color:on?INK:GREY});y+=17});
-  y+=18;para('La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.',9.5);
-  y+=6;const half=(CW-16)/2;const sbox=async(x,t,name,d)=>{pdf.rect(x,y,half,96,null,INK,0.6);pdf.text(t,x+8,y+14,{size:8.5,bold:true,color:INK});if(name)pdf.text(name,x+8,y+27,{size:8.5,color:INK});
-    const s=await sig(d);if(s){const h=52,ww=Math.min(half-20,s.w*h/s.h);pdf.image(s.id,x+(half-ww)/2,y+34,ww,ww*s.h/s.w)}};
-  await sbox(M,'Signature de l’accueillant',w.host,w.sigH);await sbox(M+half+16,'Signature de la personne accueillie',w.name,w.sigW);y+=112;
-  pdf.text(`Fait${sn?' à '+sn:''}, le ${w.date?fmt(w.date):'…'}.`,M,y,{size:9.5,color:INK});y+=16;pdf.text('Document à transmettre au service du personnel.',M,y,{size:8.5,bold:true,color:RED});foot();
-  /* page 2 : détail de l'évaluation */
-  if(best){head('DÉTAIL DE L’ÉVALUATION');pdf.text(`${w.name||''} · ${fmt(best.date)} · ${best.score}/10`,W/2,132,{size:9.5,align:'center',color:GREY});y=160;
-    best.qs.forEach((x,i)=>{const q=wQ(x.id);if(!q)return;const ok=x.a===0;const ql=pdf.wrap(`${i+1}. ${q.q}`,9.5,true,CW-70);const al=pdf.wrap('Réponse : '+q.o[x.a],9,false,CW-70);const cl=ok?[]:pdf.wrap('Bonne réponse : '+q.o[0],9,true,CW-70);
+  const who=`${w.name||'…'}${w.status?', '+w.status.toLowerCase():''}${w.company?' ('+w.company+')':''}${w.job?', poste : '+w.job:''}`;
+  head(stop?'RAPPORT D’ÉVALUATION · ÉCHEC DÉFINITIF':pass?'ATTESTATION D’ACCUEIL SÉCURITÉ':'RAPPORT D’ÉVALUATION · ACCUEIL SÉCURITÉ',stop?RED:INK);
+  if(pass)para(`Le présent document atteste que ${who} a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}, et a réussi l’évaluation de connaissances portant sur le livret d’accueil sécurité.`);
+  else if(stop)para(`${who} a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}. La personne n’a pas réussi l’évaluation de connaissances portant sur le livret d’accueil sécurité après ${W_MAXTRY} tentatives (seuil ${wPass()}/10).`);
+  else para(`${who} a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}. L’évaluation de connaissances n’est pas encore réussie (tentative ${tries.length} sur ${W_MAXTRY}).`);
+  /* score retenu + toutes les tentatives */
+  y+=8;const shown=best||tries[tries.length-1];const ok=!!best;const bx=M+CW/2-110;pdf.rrect(bx,y,220,78,8,ok?'#E7F3EC':'#FBE9E9');
+  pdf.text(ok?'Score obtenu':'Dernier score',W/2,y+19,{size:9,bold:true,align:'center',color:GREY});pdf.text(shown?shown.score+'/10':'—',W/2,y+53,{size:32,bold:true,align:'center',color:ok?GREEN:RED});
+  pdf.text(ok?`Réussi · seuil ${wPass()}/10`:stop?'Échec définitif':`Non réussi · seuil ${wPass()}/10`,W/2,y+70,{size:8.5,bold:true,align:'center',color:ok?GREEN:RED});y+=96;
+  pdf.text('Tentatives',M,y,{size:11,bold:true,color:INK});y+=8;
+  tries.forEach((t,i)=>{const r=t.score>=wPass();if(i%2===0)pdf.rect(M,y,CW,18,'#F4F4F4');pdf.text(`Tentative ${i+1}`,M+8,y+12.5,{size:9.5,bold:true,color:INK});pdf.text(fmt(t.date),M+110,y+12.5,{size:9.5,color:INK});
+    pdf.text(t.score+'/10',M+250,y+12.5,{size:9.5,bold:true,color:r?GREEN:RED});pdf.text(r?'Réussi':'Non réussi',M+300,y+12.5,{size:9.5,color:r?GREEN:RED});pdf.text(`détail page ${i+2}`,W-M-8,y+12.5,{size:8,align:'right',color:GREY});y+=18});
+  y+=16;pdf.text('Documents remis',M,y,{size:11,bold:true,color:INK});pdf.text(`${wDocsN(w)}/${WDOCS.length}`,W-M,y,{size:10,bold:true,align:'right',color:wDocsN(w)===WDOCS.length?GREEN:RED});y+=8;
+  const rh=tries.length>1?15:17;
+  WDOCS.forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,rh,'#F4F4F4');pdf.rect(M+6,y+(rh-9)/2,9,9,on?INK:null,INK,0.7);if(on){const c=y+(rh-9)/2;pdf.line(M+7.5,c+4.5,M+10,c+7.5,'#FFFFFF',1.4);pdf.line(M+10,c+7.5,M+14,c+1.5,'#FFFFFF',1.4)}
+    pdf.text(`${i+1}. ${d}`,M+22,y+rh-4.5,{size:9.5,color:on?INK:GREY});y+=rh});
+  y+=16;
+  if(stop){para('La personne ne peut pas être retenue pour travailler sur site.',10,true,RED);y+=2}
+  else para('La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.',9.5);
+  y+=4;const half=(CW-16)/2,sh=Math.min(92,pdf.H-y-80);const sbox=async(x,t,name,d)=>{pdf.rect(x,y,half,sh,null,INK,0.6);pdf.text(t,x+8,y+14,{size:8.5,bold:true,color:INK});if(name)pdf.text(name,x+8,y+27,{size:8.5,color:INK});
+    const s=await sig(d);if(s){const h=Math.min(50,sh-40),ww=Math.min(half-20,s.w*h/s.h);pdf.image(s.id,x+(half-ww)/2,y+32,ww,ww*s.h/s.w)}};
+  await sbox(M,'Signature de l’accueillant',w.host,w.sigH);await sbox(M+half+16,'Signature de la personne accueillie',w.name,w.sigW);y+=sh+16;
+  pdf.text(`Fait${sn?' à '+sn:''}, le ${w.date?fmt(w.date):'…'}.`,M,y,{size:9.5,color:INK});y+=14;pdf.text('Document à transmettre au service du personnel.',M,y,{size:8.5,bold:true,color:RED});foot();
+  /* une page de détail par tentative */
+  tries.forEach((t,ti)=>{const r=t.score>=wPass();head(`DÉTAIL DE L’ÉVALUATION · TENTATIVE ${ti+1}/${tries.length}`);pdf.text(`${w.name||''} · ${fmt(t.date)} · ${t.score}/10 · ${r?'réussi':'non réussi'}`,W/2,132,{size:9.5,bold:true,align:'center',color:r?GREEN:RED});y=160;
+    t.qs.forEach((x,i)=>{const q=wQ(x.id);if(!q)return;const ok=x.a===0;const ql=pdf.wrap(`${i+1}. ${q.q}`,9.5,true,CW-70);const al=pdf.wrap('Réponse : '+q.o[x.a],9,false,CW-70);const cl=ok?[]:pdf.wrap('Bonne réponse : '+q.o[0],9,true,CW-70);
       const h=(ql.length+al.length+cl.length)*12.5+10;if(i%2===0)pdf.rect(M,y-11,CW,h,'#F7F7F7');ql.forEach(l=>{pdf.text(l,M+6,y,{size:9.5,bold:true,color:INK});y+=12.5});al.forEach(l=>{pdf.text(l,M+16,y,{size:9,color:ok?INK:RED});y+=12.5});cl.forEach(l=>{pdf.text(l,M+16,y,{size:9,bold:true,color:GREEN});y+=12.5});
       pdf.rrect(W-M-58,y-h+2,52,15,4,ok?'#E7F3EC':'#FBE9E9');pdf.text(ok?'Correct':'Incorrect',W-M-32,y-h+12.5,{size:8,bold:true,align:'center',color:ok?GREEN:RED});y+=10});
-    pdf.text('Questions tirées au hasard dans une banque de '+WQ.length+' questions issues du livret d’accueil sécurité.',M,y+6,{size:8,color:GREY});foot()}
+    pdf.text('Questions tirées au hasard dans une banque de '+WQ.length+' questions issues du livret d’accueil sécurité.',M,y+6,{size:8,color:GREY});foot()});
   return pdf.output()}
 
 /* ---------- onglet Excel ---------- */
@@ -2189,6 +2203,49 @@ function buildWelcomeSheet(){const L=state.welcomes;const Y=today().slice(0,4);c
   for(const w of L.slice().sort((a,b)=>b.num-a.num)){const st=wStatus(w),b=wBest(w)||wLast(w),n=(w.tries||[]).filter(t=>t.score!=null).length,d=wDocsN(w);
     S.row([{v:wLabel(w),s:X.num},w.date?{v:w.date,d:1,s:X.date}:{v:'',s:X.txt},{v:w.name||'',s:X.txt},{v:w.status||'',s:X.txt},{v:w.company||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:`${d}/${WDOCS.length}`,s:d===WDOCS.length?X.green:X.yellow},{v:b?b.score+'/10':'',s:b?(b.score>=wPass()?X.green:X.red):X.txt},{v:n||'',s:X.num},{v:st,s:st==='Validé'?X.green:st==='Test à refaire'||st==='Échec définitif'?X.red:st==='À finaliser'?X.yellow:X.blue}])}
   if(!L.length)S.note('Aucun accueil pour le moment.');S.sh.freeze={row:h+1};if(L.length)S.sh.filter=`A${h+1}:K${S.r}`;return S.sh}
+
+
+/* ===================== FICHES PDF : DEMANDE TERRAIN / SIGNALEMENT ===================== */
+async function buildTerrainPdf(kind,r){const pdf=new PDF();const W=pdf.W,M=42,CW=W-2*M,INK='#1A1A1A',GREY='#7F7F7F',LINE='#BFBFBF';let y;pdf.page();
+  const isSig=kind==='sg';const s=r.site?site(r.site):null;
+  const band=isSig?(r.kind==='Presque-accident'?'#C41E24':'#D9822B'):'#2F6FB0';
+  const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);if(L){try{const im=await dataUrlToJpeg(L,600);const id=pdf.addJpeg(im.bytes,im.w,im.h);const h=34,w=Math.min(130,im.w*h/im.h);pdf.image(id,M,26,w,w*im.h/im.w)}catch(e){}}
+  pdf.text(isSig?sgLabel(r):rqLabel(r),W-M,40,{size:15,bold:true,align:'right',color:INK});pdf.text(r.date?fmt(r.date):'',W-M,56,{size:9,align:'right',color:GREY});
+  y=84;pdf.rect(M,y,CW,34,band);pdf.text(isSig?'FICHE SIGNALEMENT':'FICHE DEMANDE TERRAIN',M+14,y+15,{size:9,bold:true,color:'#FFFFFF',spacing:1});
+  pdf.text(isSig?(r.kind||'Signalement à qualifier').toUpperCase():(r.type?'Demande · '+r.type:'Demande').toUpperCase(),M+14,y+28,{size:13,bold:true,color:'#FFFFFF'});
+  const st=r.status||'';pdf.rrect(W-M-104,y+9,92,16,4,'#FFFFFF');pdf.text(st,W-M-58,y+20.5,{size:8.5,bold:true,align:'center',color:band});y+=48;
+  /* grille d'informations */
+  const cells=isSig?[['Site',s?s.name:'—'],['Date',r.date?fmt(r.date):'—'],['Lieu / poste',r.place||'—'],['Gravité potentielle',r.g?r.g+' · '+G_LABELS[r.g-1]:'—'],['Signalé par',r.who||'—'],['Clôturé le',r.closed?fmt(r.closed):'—']]
+    :[['Site',s?s.name:'—'],['Date',r.date?fmt(r.date):'—'],['Demandeur',r.who||'—'],['Fonction',r.role||'—'],['Urgence',r.urg||'Normale'],['Traitée le',r.closed?fmt(r.closed):'—']];
+  const cw=CW/3,ch=36;cells.forEach(([l,v],i)=>{const x=M+(i%3)*cw,yy=y+Math.floor(i/3)*ch;pdf.rect(x,yy,cw,ch,null,LINE,0.6);pdf.text(l.toUpperCase(),x+8,yy+12,{size:7,bold:true,color:GREY,spacing:0.5});
+    const vl=pdf.wrap(String(v),10,true,cw-16);pdf.text(vl[0]+(vl.length>1?'…':''),x+8,yy+27,{size:10,bold:true,color:l==='Gravité potentielle'&&r.g>=3?'#C41E24':l==='Urgence'&&v==='Urgente'?'#C41E24':INK})});y+=ch*2+18;
+  const block=(t,txt,minH,col)=>{pdf.text(t,M,y,{size:10.5,bold:true,color:col||INK});y+=6;const lines=pdf.wrap(txt||'—',10,false,CW-20);const h=Math.max(minH||40,lines.length*13.5+14);
+    pdf.rect(M,y,CW,h,'#F7F7F7');pdf.rect(M,y,3,h,col||band);lines.forEach((l,i)=>pdf.text(l,M+12,y+16+i*13.5,{size:10,color:txt?INK:GREY}));y+=h+16};
+  if(isSig){block('Ce qui a été observé',r.text,60);block('Mesure immédiate prise',r.immediate,34,'#2E7D4F')}
+  else{block('La demande',r.text,60);block('Réponse / suite donnée',r.answer,34,'#2E7D4F')}
+  /* photos */
+  const ph=[];for(const id of (r.ph||[]).slice(0,4)){const d=await kvGet('photo:'+id);if(d)try{ph.push(await dataUrlToJpeg(d,900))}catch(e){}}
+  if(ph.length){pdf.text('Photos',M,y,{size:10.5,bold:true,color:INK});y+=8;const n=ph.length,gap=10,pw=n===1?CW*0.6:(CW-gap)/2,maxH=n<=2?200:150;let x=M,rowH=0;
+    ph.forEach((im,i)=>{const k=Math.min(pw/im.w,maxH/im.h);const id=pdf.addJpeg(im.bytes,im.w,im.h);if(n>1&&i===2){y+=rowH+gap;x=M;rowH=0}pdf.image(id,x,y,im.w*k,im.h*k);rowH=Math.max(rowH,im.h*k);x+=pw+gap});y+=rowH+18}
+  /* action */
+  const ac=r.actionId&&state.actions.find(a=>a.id===r.actionId);
+  pdf.text('Action dans le plan d’actions',M,y,{size:10.5,bold:true,color:INK});y+=6;
+  if(ac){const tl=pdf.wrap(`N° ${ac.num} · ${ac.text}`,10,true,CW-130);const h=Math.max(46,tl.length*13+24);pdf.rect(M,y,CW,h,null,LINE,0.6);tl.forEach((l,i)=>pdf.text(l,M+10,y+16+i*13,{size:10,bold:true,color:INK}));
+    pdf.text(`Responsable : ${ac.resp||'—'} · échéance ${fmt(ac.due)} · ${ac.status}${ac.closed?' le '+fmt(ac.closed):''}`,M+10,y+h-9,{size:8.5,color:GREY});
+    const pc={P1:'#C41E24',P2:'#D9822B',P3:'#F2C94C',P4:'#7F7F7F'}[ac.prio]||GREY;pdf.rrect(W-M-70,y+10,60,20,5,pc);pdf.text(ac.prio||'',W-M-40,y+24,{size:10,bold:true,align:'center',color:ac.prio==='P3'?INK:'#FFFFFF'});y+=h+16}
+  else{pdf.text('Aucune action créée.',M+10,y+14,{size:9.5,color:GREY});y+=30}
+  /* destinataires */
+  if(y<pdf.H-90){pdf.line(M,y,M+CW,y,LINE,0.6);y+=16;pdf.text('Pour information',M,y,{size:8.5,bold:true,color:GREY});
+    pdf.text(`Responsable du site${s&&s.name?' de '+s.name:''} : ${s&&s.resp?s.resp:'—'}`,M+100,y,{size:9,color:INK});
+    pdf.text(`Établi par : ${[state.settings.author,state.settings.role].filter(Boolean).join(', ')||'—'}`,M+100,y+14,{size:9,color:INK})}
+  pdf.text(`${state.settings.company||''} · ${isSig?'Fiche signalement':'Fiche demande terrain'} ${isSig?sgLabel(r):rqLabel(r)} · éditée le ${fmt(today())}`,M,pdf.H-22,{size:7,color:GREY});
+  return pdf.output()}
+async function terrainPdfClick(kind,id){const r=(kind==='sg'?state.signals:state.requests).find(x=>x.id===id);if(!r)return;
+  if(!r.site){toast('Choisis d’abord le site.');return}
+  try{const bytes=await buildTerrainPdf(kind,r);const lab=kind==='sg'?sgLabel(r):rqLabel(r);
+    const file=new File([bytes],`${kind==='sg'?'Signalement':'Demande terrain'} ${lab} ${safeName(site(r.site).name)} ${r.date||''}.pdf`,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:(kind==='sg'?'Signalement ':'Demande ')+lab});return}catch(e){if(e&&e.name==='AbortError')return}}
+    download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("La fiche n'a pas pu être créée.")}}
 
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
