@@ -233,8 +233,8 @@ const MODULES={
  camions:{theme:'camions',name:'Camions',items:['État général','Chargement sécurisé','Déchargement sécurisé','Filets / bâches']},
 };
 const THEME_NAMES=Object.fromEntries(THEMES.map(t=>[t.id,t.name]));
-Object.assign(THEME_NAMES,{machines:'Machines',vhu:'VHU',camions:'Camions'});
-const THEME_ORDER=[...THEMES.map(t=>t.id),'machines','vhu','camions'];
+Object.assign(THEME_NAMES,{machines:'Machines',vhu:'VHU',camions:'Camions',divers:'Divers'});
+const THEME_ORDER=[...THEMES.map(t=>t.id),'machines','vhu','camions','divers'];
 const SITE_NAMES=['Bruxelles','Charleroi','Eupen','Gent','Ghlin','Liège','Namur','QDR','Stavelot'];
 const G_LABELS=['Légère','Moyenne','Grave','Très grave'];
 const P_LABELS=['Improbable','Possible','Probable','Très probable'];
@@ -288,7 +288,8 @@ const site=id=>state.sites.find(s=>s.id===id)||{id,name:id,modules:[]};
 /* ===================== CALCULS ===================== */
 function sectionsFor(siteId){const s=site(siteId);
   return [...THEMES.map(t=>({key:t.id,name:t.name,theme:t.id,items:t.items})),
-    ...(s.modules||[]).map(m=>({key:m.key,name:m.label,theme:MODULES[m.type].theme,items:MODULES[m.type].items}))]}
+    ...(s.modules||[]).map(m=>({key:m.key,name:m.label,theme:MODULES[m.type].theme,items:MODULES[m.type].items})),
+    {key:'divers',name:'Divers',theme:'divers',items:[],divers:true}]}
 function itemsOf(v){const out=[];for(const sec of sectionsFor(v.site)){sec.items.forEach((lab,i)=>out.push({sec,key:sec.key+'|'+i,label:lab}));
   (v.extras||[]).filter(x=>x.sec===sec.key).forEach(x=>out.push({sec,key:'x|'+x.id,label:x.label,extra:true}))}return out}
 function visitStats(v){let ok=0,nok=0,no=0,tot=0;for(const it of itemsOf(v)){tot++;const a=v.answers[it.key];if(!a)continue;if(a.v==='OK')ok++;else if(a.v==='NOK')nok++;else if(a.v==='NO')no++}
@@ -372,7 +373,8 @@ function vVisit(){const v=cur();if(!v)return go('home');const st=visitStats(v);s
   for(const sec of sectionsFor(v.site)){const its=items.filter(i=>i.sec.key===sec.key);const done=its.filter(i=>v.answers[i.key]).length;const nok=its.filter(i=>v.answers[i.key]?.v==='NOK').length;
     h+=`<details class="sec" data-sec="${esc(sec.key)}" ${openSec===sec.key?'open':''}><summary><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(sec.name)}<span class="cnt">${nok?`<span class="pill late">${nok} NOK</span> `:''}${done}/${its.length}</span></summary>`;
     h+=its.map(it=>itemHTML(v,it)).join('');
-    h+=`<div class="item"><div class="row"><button class="btn small" data-act="allok" data-sec="${esc(sec.key)}">Points restants → OK</button><button class="btn small" data-act="addextra" data-sec="${esc(sec.key)}">+ Ajouter un point</button></div></div></details>`}
+    h+=sec.divers?`<div class="item"><span class="hint">Remarques dont l’origine n’est pas dans la check-list. Chaque remarque se note OK ou NOK, avec photo et action si besoin.</span><button class="btn primary" data-act="addextra" data-sec="divers" style="margin-top:8px">+ Ajouter une remarque</button></div></details>`
+      :`<div class="item"><div class="row"><button class="btn small" data-act="allok" data-sec="${esc(sec.key)}">Points restants → OK</button><button class="btn small" data-act="addextra" data-sec="${esc(sec.key)}">+ Ajouter un point</button></div></div></details>`}
   h+=`</div><div class="stack" style="margin-top:16px"><button class="btn primary big" data-act="tofinish">Terminer la visite</button><button class="btn danger" data-act="dropdraft">Abandonner et supprimer cette visite</button></div>`;
   $('#app').innerHTML=h;loadThumbs()}
 function cur(){return state.visits.find(x=>x.id===state.draftId)}
@@ -555,7 +557,7 @@ document.addEventListener('click',async e=>{const nav=e.target.closest('[data-na
    case 'acton':{const a=v.answers[b.dataset.key];a.act=a.act||{};a.act.on=b.checked;if(a.act.on){if(!a.act.text)a.act.text=a.c||''}save();refreshItem(b.dataset.key);break}
    case 'g':case 'p':{const a=v.answers[b.dataset.key];a.act[act]=+b.dataset.n;save();refreshItem(b.dataset.key);break}
    case 'allok':{for(const it of itemsOf(v).filter(i=>i.sec.key===b.dataset.sec))if(!v.answers[it.key]?.v){v.answers[it.key]=Object.assign(v.answers[it.key]||{},{v:'OK'})}save();openSec=b.dataset.sec;vVisit();break}
-   case 'addextra':{const lab=await askText('Nouveau point de contrôle','ex. Cuve AdBlue');if(lab){v.extras.push({id:uid(),sec:b.dataset.sec,label:lab});save();openSec=b.dataset.sec;vVisit()}break}
+   case 'addextra':{const lab=b.dataset.sec==='divers'?await askText('Nouvelle remarque','ex. Câble électrique au sol près du pont-bascule'):await askText('Nouveau point de contrôle','ex. Cuve AdBlue');if(lab){v.extras.push({id:uid(),sec:b.dataset.sec,label:lab});save();openSec=b.dataset.sec;vVisit()}break}
    case 'delextra':{const id=b.dataset.key.slice(2);v.extras=v.extras.filter(x=>x.id!==id);const a=v.answers[b.dataset.key];if(a)for(const p of a.ph||[])await kvDel('photo:'+p);delete v.answers[b.dataset.key];save();vVisit();break}
    case 'tofinish':go('finish');break;
    case 'backvisit':go('visit');break;
