@@ -281,7 +281,7 @@ function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.se
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
   if(o.ctlDraftId&&!o.boxChecks.find(c=>c.id===o.ctlDraftId&&c.status==='draft'))o.ctlDraftId=null;
-  const mx=o.actions.reduce((m,a)=>Math.max(m,a.num||0),0);o.settings.nextNum=Math.max(o.settings.nextNum||1,mx+1);
+  o.actions.forEach(a=>{if(a.origin&&a.origin.includes('1900-01-'))a.origin=a.origin.replace(/n°1900-01-(\d\d) 00:00:00/,(m,d)=>'n°'+(+d))});const mx=o.actions.reduce((m,a)=>Math.max(m,a.num||0),0);o.settings.nextNum=Math.max(o.settings.nextNum||1,mx+1);
   if(o.draftId&&!o.visits.find(v=>v.id===o.draftId&&v.status==='draft'))o.draftId=null;return o}
 const site=id=>state.sites.find(s=>s.id===id)||{id,name:id,modules:[]};
 
@@ -1459,7 +1459,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
    <button class="btn danger" data-act="sgdel" data-id="${r.id}">Supprimer ce signalement</button></div>`;loadThumbs()}
 
 async function p360Click(act,b){
-  if(await pfClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1932,6 +1932,7 @@ function vSite360(){const s=site(viewArg);if(!s||!s.id)return go('sites');const 
    <div class="card stack" style="gap:4px;border-top:4px solid var(--brand)"><b style="font-size:22px;font-family:var(--f-display)">${esc(s.name)}</b><span class="hint">Responsable : ${esc(s.resp||'—')} · situation au ${fmt(today())}</span></div>
    <div class="tiles">${tile(d.sc==null?'—':d.sc+' %','dernier score',d.sc==null?'var(--fg)':d.sc>=90?'var(--ok)':d.sc>=75?'var(--warn)':'var(--nok)')}${tile(d.days==null?'—':d.days+' j','depuis la visite',d.days!=null&&d.days>state.settings.alertDays?'var(--nok)':'var(--fg)')}${tile(d.open.length,'actions ouvertes','var(--fg)')}${tile(d.late.length,'en retard',d.late.length?'var(--nok)':'var(--ok)')}</div>
    <button class="btn primary" data-act="newvisit" data-site="${esc(s.id)}">${ico('visit',20)} Nouvelle visite à ${esc(s.name)}</button>
+   <button class="btn" data-act="siteplan" data-site="${esc(s.id)}">${ico('doc',20)} Plan d’actions du site (PDF)</button><div class="hint" id="dl-msg"></div>
    ${sec('Actions à traiter',d.open.length?d.open.sort((a,b)=>(situation(a)==='En retard'?0:1)-(situation(b)==='En retard'?0:1)||((a.due||'9')<(b.due||'9')?-1:1)).slice(0,8).map(a=>`<button class="todo" data-act="editaction" data-id="${a.id}"><span class="dot ${situation(a)==='En retard'?'late':'todo'}"></span><span class="grow">N° ${a.num} · ${esc(a.text.slice(0,80))}</span><small class="hint">${a.due?fmt(a.due).slice(0,5):''}</small></button>`).join('')+(d.open.length>8?`<span class="hint">… et ${d.open.length-8} autre(s)</span>`:''):'<span class="hint">Aucune action ouverte.</span>')}
    ${d.ctl.length?sec(`Contrôles internes · ${monthLabel(ym(today()))}`,d.ctl.map(c=>`<button class="todo" data-nav="${c.d.key==='bx'?'boxes':c.d.key==='fx'?'fire':'belts'}"><span class="dot ${c.st.state==='ok'?'ok':c.st.state==='inc'?'soon':c.st.state==='late'?'late':'todo'}"></span><span class="grow">${esc(c.d.name)}</span><small class="hint">${esc(c.txt)}</small></button>`).join('')):''}
    ${d.dl.length?sec('Échéances',d.dl.map(x=>`<div class="todo"><span class="dot ${x.st==='soon'?'soon':'late'}"></span><span class="grow">${esc(x.obj)}</span><small class="hint">${esc(x.disp)}</small></div>`).join('')):''}
@@ -2316,6 +2317,44 @@ async function behClick(act,b){switch(act){
   case 'behpdf':{const g=behGroups(24).find(x=>x.key===b.dataset.k);try{const bytes=await buildWorkerPdf(b.dataset.k);const file=new File([bytes],`Releve des faits ${safeName(g.name)} ${today()}.pdf`,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Relevé des faits'});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le relevé n'a pas pu être créé.")}return true}
  }return false}
+
+
+/* ===================== PLAN D'ACTIONS PAR SITE (PDF) ===================== */
+async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,INK='#1A1A1A',GREY='#7F7F7F',LINE='#D0D0D0',RED='#C41E24',GREEN='#2E7D4F',AMBER='#B7791F';let y,page=0;
+  const A=state.actions.filter(a=>a.site===siteId);const open=A.filter(a=>a.status!=='Clôturée');const late=open.filter(a=>situation(a)==='En retard');
+  const d90=new Date(today());d90.setDate(d90.getDate()-90);const lim=iso(d90);const closed=A.filter(a=>a.status==='Clôturée'&&a.closed&&a.closed>=lim).sort((a,b)=>a.closed<b.closed?1:-1);
+  const dl=A.filter(a=>a.status==='Clôturée'&&a.closed&&a.created).map(a=>(parse(a.closed)-parse(a.created))/864e5);const avg=dl.length?Math.round(dl.reduce((x,z)=>x+z,0)/dl.length):null;
+  const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
+  const PC={P1:RED,P2:'#D9822B',P3:'#E5B83C',P4:'#8A847D'};
+  const foot=()=>{pdf.text(`${state.settings.company||''} · Plan d’actions · ${s.name} · ${fmt(today())}`,M,pdf.H-20,{size:7,color:GREY});pdf.text('Page '+page,W-M,pdf.H-20,{size:7,color:GREY,align:'right'})};
+  const head=(first)=>{if(page)foot();pdf.page();page++;
+    if(first){if(logo){const h=34,w=Math.min(130,logo.w*h/logo.h);pdf.image(logo.id,M,24,w,w*logo.h/logo.w)}pdf.text("PLAN D’ACTIONS",W-M,36,{size:9,bold:true,color:RED,align:'right',spacing:1});pdf.text(s.name,W-M,58,{size:20,bold:true,align:'right',color:INK});
+      pdf.text(`Situation au ${fmt(today())}${s.resp?' · Responsable de site : '+s.resp:''}`,W-M,74,{size:9,align:'right',color:GREY});pdf.line(M,86,W-M,86,RED,1.2);y=100}
+    else{pdf.text(`Plan d’actions · ${s.name} (suite)`,M,36,{size:10,bold:true,color:INK});pdf.line(M,44,W-M,44,LINE,0.6);y=58}};
+  head(true);
+  const tiles=[[open.length,'actions ouvertes',INK],[late.length,'en retard',late.length?RED:GREEN],[closed.length,'clôturées (90 jours)',GREEN],[avg==null?'—':avg+' j','délai moyen de clôture',INK]];const tw=(CW-30)/4;
+  tiles.forEach(([v,l,c],i)=>{const x=M+i*(tw+10);pdf.rrect(x,y,tw,54,6,'#F4F4F4');pdf.text(String(v),x+12,y+30,{size:22,bold:true,color:c});pdf.text(l,x+12,y+45,{size:8,color:GREY})});y+=72;
+  const cols=[['N°',30],['Créée',52],['Action',0],['Pilote',78],['Prio',32],['Échéance',56],['Situation',58]];const fixed=cols.reduce((a,c)=>a+c[1],0);cols[2][1]=CW-fixed;
+  const table=(title,list,closedMode)=>{pdf.text(title,M,y,{size:11,bold:true,color:INK});y+=8;
+    const th=()=>{pdf.rect(M,y,CW,16,'#262626');let x=M;for(const [t,w] of cols){pdf.text(closedMode&&t==='Situation'?'Clôturée':t,x+4,y+11,{size:7.5,bold:true,color:'#FFFFFF'});x+=w}y+=16};th();
+    if(!list.length){pdf.text(closedMode?'Aucune action clôturée sur les 90 derniers jours.':'Aucune action ouverte.',M+4,y+14,{size:9,color:GREY});y+=26;return}
+    list.forEach((a,i)=>{const tl=pdf.wrap(a.text,8.2,false,cols[2][1]-8);const ol=a.origin?pdf.wrap(a.origin,6.8,false,cols[2][1]-8).slice(0,1):[];const rl=pdf.wrap(a.resp||'—',7.5,false,cols[3][1]-6);
+      const h=Math.max(tl.length*10+(ol.length?9:0),rl.length*9)+8;if(y+h>pdf.H-40){head(false);th()}
+      if(i%2)pdf.rect(M,y,CW,h,'#F7F7F7');let x=M;const sit=closedMode?'':situation(a);
+      pdf.text(String(a.num),x+4,y+11,{size:8,bold:true,color:INK});x+=cols[0][1];
+      pdf.text(a.created?fmt(a.created):'—',x+4,y+11,{size:7.5,color:INK});x+=cols[1][1];
+      tl.forEach((l,k)=>pdf.text(l,x+4,y+11+k*10,{size:8.2,color:INK}));ol.forEach(l=>pdf.text(l,x+4,y+11+tl.length*10,{size:6.8,color:GREY}));x+=cols[2][1];
+      rl.forEach((l,k)=>pdf.text(l,x+3,y+11+k*9,{size:7.5,color:INK}));x+=cols[3][1];
+      if(a.prio){pdf.rrect(x+3,y+3,24,12,3,PC[a.prio]||GREY);pdf.text(a.prio,x+15,y+12,{size:7.5,bold:true,align:'center',color:a.prio==='P3'?INK:'#FFFFFF'})}else pdf.text('—',x+4,y+11,{size:8,color:GREY});x+=cols[4][1];
+      pdf.text(a.due?fmt(a.due):'—',x+4,y+11,{size:7.5,color:sit==='En retard'?RED:INK,bold:sit==='En retard'});x+=cols[5][1];
+      if(closedMode)pdf.text(fmt(a.closed),x+4,y+11,{size:7.5,color:GREEN,bold:true});else pdf.text(sit,x+4,y+11,{size:7.5,bold:true,color:sit==='En retard'?RED:sit==='Échéance proche'?AMBER:INK});
+      pdf.line(M,y+h,M+CW,y+h,LINE,0.4);y+=h});y+=18};
+  const ord=open.slice().sort((a,b)=>(situation(a)==='En retard'?0:1)-(situation(b)==='En retard'?0:1)||((a.due||'9')<(b.due||'9')?-1:1));
+  table(`Actions ouvertes (${open.length})`,ord,false);
+  if(y>pdf.H-90)head(false);table('Clôturées ces 90 derniers jours ('+closed.length+')',closed,true);
+  foot();return pdf.output()}
+async function sitePlanClick(siteId){try{const s=site(siteId);const bytes=await buildSitePlanPdf(siteId);const file=new File([bytes],`Plan d actions ${safeName(s.name)} ${today()}.pdf`,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Plan d’actions '+s.name});return}catch(e){if(e&&e.name==='AbortError')return}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le plan d'actions n'a pas pu être créé.")}}
 
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
