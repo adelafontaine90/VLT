@@ -2334,7 +2334,8 @@ async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF()
       pdf.text(`Situation au ${fmt(today())}${s.resp?' · Responsable de site : '+s.resp:''}`,W-M,74,{size:9,align:'right',color:GREY});pdf.line(M,86,W-M,86,RED,1.2);y=100}
     else{pdf.text(`Plan d’actions · ${s.name} (suite)`,M,36,{size:10,bold:true,color:INK});pdf.line(M,44,W-M,44,LINE,0.6);y=58}};
   head(true);
-  const tiles=[[open.length,'actions ouvertes',INK],[late.length,'en retard',late.length?RED:GREEN],[closed.length,'clôturées (90 jours)',GREEN],[avg==null?'—':avg+' j','délai moyen de clôture',INK]];const tw=(CW-30)/4;
+  const allCl=A.filter(a=>a.status==='Clôturée'),undated=allCl.filter(a=>!a.closed).length,rate=A.length?Math.round(allCl.length/A.length*100):null;
+  const tiles=[[A.length,'actions au total',INK],[open.length,'ouvertes',INK],[late.length,'en retard',late.length?RED:GREEN],[allCl.length,'clôturées'+(rate!=null?' · '+rate+' %':''),GREEN],[avg==null?'—':avg+' j','délai moyen de clôture',INK]];const tw=(CW-40)/5;
   tiles.forEach(([v,l,c],i)=>{const x=M+i*(tw+10);pdf.rrect(x,y,tw,54,6,'#F4F4F4');pdf.text(String(v),x+12,y+30,{size:22,bold:true,color:c});pdf.text(l,x+12,y+45,{size:8,color:GREY})});y+=72;
   /* historique */
   const MN=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];const months=[];{const [Y0,M0]=today().slice(0,7).split('-').map(Number);for(let i=5;i>=0;i--){let mm=M0-i,yy=Y0;while(mm<1){mm+=12;yy--}months.push(yy+'-'+String(mm).padStart(2,'0'))}}
@@ -2345,7 +2346,8 @@ async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF()
   {const lw=150,mw=(CW-lw)/6;pdf.rect(M,y,CW,16,'#262626');months.forEach((m,i)=>{const [yy,mm]=m.split('-');pdf.text(MN[+mm-1]+' '+yy.slice(2),M+lw+i*mw+mw/2,y+11,{size:7.5,bold:true,color:'#FFFFFF',align:'center'})});y+=16;
    [['Visites de sécurité',nVis,INK],['Actions créées',nCre,INK],['Actions clôturées',nClo,GREEN]].forEach(([l,f,c],r)=>{if(r%2)pdf.rect(M,y,CW,16,'#F7F7F7');pdf.text(l,M+4,y+11,{size:8.2,color:INK});
      months.forEach((m,i)=>{const n=f(m);pdf.text(n?String(n):'–',M+lw+i*mw+mw/2,y+11,{size:8.5,bold:!!n,color:n?c:GREY,align:'center'})});pdf.line(M,y+16,M+CW,y+16,LINE,0.4);y+=16})}
-  y+=16;const lastV=V.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
+  y+=12;if(undated){pdf.text(`+ ${undated} action${undated>1?'s':''} clôturée${undated>1?'s':''} avant l’appli, sans date de clôture connue : comptée${undated>1?'s':''} dans les tuiles, pas dans les mois ni dans la liste « clôturées ces 90 jours ».`,M,y,{size:8,color:GREY});y+=8}
+  y+=12;const lastV=V.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
   if(lastV.length){pdf.text('Dernières visites',M,y,{size:11,bold:true,color:INK});y+=16;
     lastV.forEach((v,i)=>{const x=M+(i%2)*(CW/2),yy=y+Math.floor(i/2)*14,n=(v.actionIds||[]).length;pdf.rect(x,yy-6,4,4,RED);
       pdf.text(`${fmt(v.date)}${v.score!=null?' · score '+v.score+' %':''}${n?' · '+n+(n>1?' actions créées':' action créée'):''}`,x+10,yy,{size:8.5,color:INK})});
