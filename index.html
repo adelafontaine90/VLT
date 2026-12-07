@@ -414,6 +414,7 @@ function vActions(){setHeader('Actions',state.actions.length+' au total');
   list.sort((a,b)=>{const sa=situation(a)==='En retard'?0:situation(a)==='Ouverte'?1:2,sb=situation(b)==='En retard'?0:situation(b)==='Ouverte'?1:2;if(sa!==sb)return sa-sb;return (a.due||'9')<(b.due||'9')?-1:1});
   $('#app').innerHTML=`<div class="stack"><div class="chips">${[['open','Ouvertes'],['late','En retard'],['closed','Clôturées'],['all','Toutes']].map(([k,l])=>`<button class="chip" data-act="fsit" data-v="${k}" aria-pressed="${filt.sit===k}">${l}</button>`).join('')}</div>
    <div class="chips"><button class="chip" data-act="fsite" data-v="" aria-pressed="${!filt.site}">Tous les sites</button>${state.sites.map(s=>`<button class="chip" data-act="fsite" data-v="${esc(s.id)}" aria-pressed="${filt.site===s.id}">${esc(s.name)}</button>`).join('')}</div>
+   <div class="card stack"><b>Plan d’actions par site (PDF)</b><span class="hint">${filt.site?`Uniquement les actions de ${esc(site(filt.site).name)}, avec l’historique de ses visites et des actions clôturées.`:`Un PDF par site : chaque site ne voit que ses propres actions et son historique.`}</span><button class="btn primary" data-act="${filt.site?'siteplan':'siteplanall'}" data-site="${esc(filt.site||'')}">${filt.site?`Plan d’actions de ${esc(site(filt.site).name)}`:'Créer les 9 plans d’actions (un PDF par site)'}</button><div class="hint" id="dl-msg"></div></div>
    <div class="hint">${list.length} action(s)</div>
    ${list.length?list.map(a=>`<button class="act" data-act="editaction" data-id="${a.id}"><div class="m"><b>N° ${a.num}</b><span>${esc(site(a.site).name)}</span>${a.prio?`<span class="pill ${a.prio}">${a.prio}</span>`:''}${sitPill(a)}</div><div class="t">${esc(a.text)}</div><div class="m"><span>${esc(a.resp||'—')}</span><span>Échéance ${a.due?fmt(a.due):'—'}</span>${a.closed?`<span>Clôturée le ${fmt(a.closed)}</span>`:''}</div></button>`).join(''):`<div class="empty">Aucune action pour ce filtre.</div>`}</div>`}
 
@@ -1459,6 +1460,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
    <button class="btn danger" data-act="sgdel" data-id="${r.id}">Supprimer ce signalement</button></div>`;loadThumbs()}
 
 async function p360Click(act,b){
+  if(await splitClick(act,b))return true;
   if(await pfClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
@@ -1922,7 +1924,7 @@ function siteData(sid){const m=ym(today()),T=today();const as=state.actions.filt
   const dl=ctlDeadlines().filter(x=>x.site===site(sid).name);
   return{as,late,open,lv,days:lv?daysBetween(lv,T):null,sc,ctl,dl,permits:state.permits.filter(p=>p.site===sid&&['Actif','Expiré'].includes(pfStatus(p))),reqs:state.requests.filter(r=>r.site===sid&&rqOpen(r)),sigs:state.signals.filter(x=>x.site===sid&&x.status!=='Clôturé'),fds:state.fds.filter(f=>(f.sites||[]).includes(sid))}}
 function vSites(){setHeader('Sites 360°',state.sites.length+' sites');
-  $('#app').innerHTML=`<div class="stack"><button class="btn primary" data-act="sitespdf">Toutes les fiches sites (PDF)</button><div class="hint" id="dl-msg"></div>
+  $('#app').innerHTML=`<div class="stack"><div class="card stack"><b>Fiches sites 360° en PDF</b><span class="hint">Un fichier par site : chaque responsable ne reçoit que la fiche de son site.</span><button class="btn primary" data-act="sitespdf">Créer les 9 fiches (un PDF par site)</button><button class="btn small" data-act="sitespdf1">Toutes les fiches dans un seul PDF (usage interne)</button><div class="hint" id="dl-msg"></div></div>
    ${state.sites.map(s=>{const d=siteData(s.id);const ctlBad=d.ctl.filter(c=>!['ok','inc'].includes(c.st.state)).length;return `<button class="site" data-act="siteopen" data-id="${esc(s.id)}"><div class="grow"><div class="nm">${esc(s.name)}</div><div class="meta">${esc(s.resp||'')}${d.lv?' · visite '+fmt(d.lv):''}${d.sc!=null?' · score '+d.sc+' %':''}</div>
      <div class="row" style="gap:6px;margin-top:6px">${d.late.length?`<span class="pill late">${d.late.length} en retard</span>`:''}<span class="pill open">${d.open.length} action(s)</span>${ctlBad?`<span class="pill warn">${ctlBad} contrôle(s) à faire</span>`:d.ctl.length?'<span class="pill closed">Contrôles à jour</span>':''}${d.dl.length?`<span class="pill late">${d.dl.length} échéance(s)</span>`:''}</div></div><span aria-hidden="true">›</span></button>`}).join('')}</div>`}
 function vSite360(){const s=site(viewArg);if(!s||!s.id)return go('sites');const d=siteData(s.id);setHeader(s.name,'Site 360°');
@@ -2334,6 +2336,22 @@ async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF()
   head(true);
   const tiles=[[open.length,'actions ouvertes',INK],[late.length,'en retard',late.length?RED:GREEN],[closed.length,'clôturées (90 jours)',GREEN],[avg==null?'—':avg+' j','délai moyen de clôture',INK]];const tw=(CW-30)/4;
   tiles.forEach(([v,l,c],i)=>{const x=M+i*(tw+10);pdf.rrect(x,y,tw,54,6,'#F4F4F4');pdf.text(String(v),x+12,y+30,{size:22,bold:true,color:c});pdf.text(l,x+12,y+45,{size:8,color:GREY})});y+=72;
+  /* historique */
+  const MN=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];const months=[];{const [Y0,M0]=today().slice(0,7).split('-').map(Number);for(let i=5;i>=0;i--){let mm=M0-i,yy=Y0;while(mm<1){mm+=12;yy--}months.push(yy+'-'+String(mm).padStart(2,'0'))}}
+  const V=state.visits.filter(v=>v.site===siteId&&v.status==='done'),VH=state.visitHistory.filter(h=>h.site===siteId);
+  const nVis=m=>V.filter(v=>(v.date||'').slice(0,7)===m).length+VH.filter(h=>h.month===m).reduce((t,h)=>t+(+h.count||0),0);
+  const nCre=m=>A.filter(a=>(a.created||'').slice(0,7)===m).length,nClo=m=>A.filter(a=>a.status==='Clôturée'&&(a.closed||'').slice(0,7)===m).length;
+  pdf.text('Historique des 6 derniers mois',M,y,{size:11,bold:true,color:INK});y+=8;
+  {const lw=150,mw=(CW-lw)/6;pdf.rect(M,y,CW,16,'#262626');months.forEach((m,i)=>{const [yy,mm]=m.split('-');pdf.text(MN[+mm-1]+' '+yy.slice(2),M+lw+i*mw+mw/2,y+11,{size:7.5,bold:true,color:'#FFFFFF',align:'center'})});y+=16;
+   [['Visites de sécurité',nVis,INK],['Actions créées',nCre,INK],['Actions clôturées',nClo,GREEN]].forEach(([l,f,c],r)=>{if(r%2)pdf.rect(M,y,CW,16,'#F7F7F7');pdf.text(l,M+4,y+11,{size:8.2,color:INK});
+     months.forEach((m,i)=>{const n=f(m);pdf.text(n?String(n):'–',M+lw+i*mw+mw/2,y+11,{size:8.5,bold:!!n,color:n?c:GREY,align:'center'})});pdf.line(M,y+16,M+CW,y+16,LINE,0.4);y+=16})}
+  y+=16;const lastV=V.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
+  if(lastV.length){pdf.text('Dernières visites',M,y,{size:11,bold:true,color:INK});y+=16;
+    lastV.forEach((v,i)=>{const x=M+(i%2)*(CW/2),yy=y+Math.floor(i/2)*14,n=(v.actionIds||[]).length;pdf.rect(x,yy-6,4,4,RED);
+      pdf.text(`${fmt(v.date)}${v.score!=null?' · score '+v.score+' %':''}${n?' · '+n+(n>1?' actions créées':' action créée'):''}`,x+10,yy,{size:8.5,color:INK})});
+    y+=Math.ceil(lastV.length/2)*14+12}
+  y+=6;
+
   const cols=[['N°',30],['Créée',52],['Action',0],['Pilote',78],['Prio',32],['Échéance',56],['Situation',58]];const fixed=cols.reduce((a,c)=>a+c[1],0);cols[2][1]=CW-fixed;
   const table=(title,list,closedMode)=>{pdf.text(title,M,y,{size:11,bold:true,color:INK});y+=8;
     const th=()=>{pdf.rect(M,y,CW,16,'#262626');let x=M;for(const [t,w] of cols){pdf.text(closedMode&&t==='Situation'?'Clôturée':t,x+4,y+11,{size:7.5,bold:true,color:'#FFFFFF'});x+=w}y+=16};th();
@@ -2355,6 +2373,21 @@ async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF()
   foot();return pdf.output()}
 async function sitePlanClick(siteId){try{const s=site(siteId);const bytes=await buildSitePlanPdf(siteId);const file=new File([bytes],`Plan d actions ${safeName(s.name)} ${today()}.pdf`,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Plan d’actions '+s.name});return}catch(e){if(e&&e.name==='AbortError')return}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le plan d'actions n'a pas pu être créé.")}}
+
+
+/* ===================== PDF PAR SITE (un fichier par site) ===================== */
+async function shareMany(files,title){const m=$('#dl-msg');
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title});if(m)m.textContent=`${files.length} PDF prêts à envoyer.`;return}catch(e){if(e&&e.name==='AbortError')return}}
+  for(const f of files){download(f.name,f);await new Promise(r=>setTimeout(r,800))}if(m)m.textContent=`${files.length} PDF téléchargés.`}
+async function splitClick(act,b){
+  if(act==='siteplanall'){const m=$('#dl-msg');if(m)m.textContent='Préparation des 9 plans d’actions…';
+    try{const files=[];for(const s of state.sites){const bytes=await buildSitePlanPdf(s.id);files.push(new File([bytes],`Plan d actions ${safeName(s.name)} ${today()}.pdf`,{type:'application/pdf'}))}
+      await shareMany(files,'Plans d’actions par site')}catch(e){console.error(e);toast("Les plans d'actions n'ont pas pu être créés.")}return true}
+  if(act==='sitespdf'){const m=$('#dl-msg');if(m)m.textContent='Préparation des 9 fiches sites…';
+    try{const files=[];for(const s of state.sites){const bytes=await buildSitesPdf([s.id]);files.push(new File([bytes],`Fiche site ${safeName(s.name)} ${today()}.pdf`,{type:'application/pdf'}))}
+      await shareMany(files,'Fiches sites 360°')}catch(e){console.error(e);toast("Les fiches sites n'ont pas pu être créées.")}return true}
+  if(act==='sitespdf1'){const m=$('#dl-msg');try{const bytes=await buildSitesPdf(state.sites.map(s=>s.id));const file=new File([bytes],`Fiches sites 360 ${today()}.pdf`,{type:'application/pdf'});await shareMany([file],file.name)}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
+  return false}
 
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
