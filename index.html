@@ -270,13 +270,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[]}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -303,8 +303,8 @@ function siteCounts(siteId){const a=state.actions.filter(x=>x.site===siteId);ret
 let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',settings:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',settings:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -320,6 +320,7 @@ function vHubOld(){setHeader('Prévention 360',fmt(today()));
    ${(()=>{const w=state.requests.filter(rqOpen).length,u=state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length,so=state.signals.filter(x=>x.status!=='Clôturé').length,Y=today().slice(0,4),pa=state.signals.filter(x=>x.date.slice(0,4)===Y&&x.kind==='Presque-accident').length;
      return `<button class="hub" data-nav="reqs"><span class="hub-ic">${ico('req',30)}</span><span class="grow"><span class="hub-t">Demandes terrain</span><span class="hub-s">Ce que le terrain te demande, et la suite donnée</span><span class="row" style="gap:6px;margin-top:6px"><span class="pill ${w?'open':'closed'}">${w} en attente</span>${u?`<span class="pill late">${u} urgente(s)</span>`:''}</span></span></button>
      <div class="quick"><button class="btn" data-nav="permits" style="min-height:72px">${ico('fire')}Permis feu${state.permits.filter(p=>pfStatus(p)==='Actif').length?` · ${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`:''}</button><button class="btn" data-nav="fdslist" style="min-height:72px">${ico('fds')}Fiches de sécurité · ${state.fds.length}</button></div>
+     <button class="hub" data-nav="fvlist"><span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></svg></span><span class="grow"><span class="hub-t">3 feux verts</span><span class="hub-s">Achat, livraison et mise en service</span><span class="row" style="gap:6px;margin-top:6px">${(()=>{const n=state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length;return `<span class="pill ${n?'open':'closed'}">${n} dossier(s) en cours</span>`})()}</span></span></button>
      <button class="hub" data-nav="sigs"><span class="hub-ic">${ico('sig',30)}</span><span class="grow"><span class="hub-t">Signalements</span><span class="hub-s">Situations dangereuses et presque-accidents</span><span class="row" style="gap:6px;margin-top:6px"><span class="pill ${so?'open':'closed'}">${so} ouvert(s)</span>${pa?`<span class="pill late">${pa} presque-accident(s) en ${Y}</span>`:''}</span></span></button>`})()}</div>`}
 function vHome(){setHeader('Visites sécurité',fmt(today()));
   const acts=state.actions;const open=acts.filter(a=>situation(a)==='Ouverte').length,late=acts.filter(a=>situation(a)==='En retard').length;
@@ -1350,6 +1351,7 @@ const IC={
  exp:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
  set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const APP_MARK=`<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#262626"/><g transform="translate(256 256) scale(1.0) translate(-256 -256)"><circle cx="256" cy="256" r="150" fill="none" stroke="#C41E24" stroke-width="30" stroke-dasharray="798.5 942.5" transform="rotate(-70 256 256)"/><polygon points="206.0,107.9 147.2,107.6 186.2,163.3" fill="#C41E24"/><path d="M256 160 L330 188 V246 C330 292 299 329 256 344 C213 329 182 292 182 246 V188 Z" fill="#FFFFFF"/><path d="M222 252 L247 277 L292 230" fill="none" stroke="#262626" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+IC.fv='<rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/>';
 const ico=(k,sz)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${sz?` style="width:${sz}px;height:${sz}px"`:''}>${IC[k]||IC.doc}</svg>`;
 const SOON={
  permisfeu:{t:'Permis feu',ic:'fire',d:"Permis feu signé sur l'écran par le donneur d'ordre, l'exécutant et la surveillance après travaux, avec rapport PDF.",need:'ton modèle actuel de permis feu'},
@@ -1366,7 +1368,7 @@ const SOON={
 const MENU=[
  [null,[['hub','Accueil','home']]],
  ['Terrain',[['home','Visites sécurité','visit'],['controls','Contrôles internes','ctl'],['reqs','Demandes terrain','req'],['sigs','Signalements','sig']]],
- ['Autorisations',[['permits','Permis feu','fire'],['soon:travail'],['soon:consignation']]],
+ ['Autorisations',[['permits','Permis feu','fire'],['fvlist','3 feux verts','fv'],['soon:travail'],['soon:consignation']]],
  ['Animation',[['soon:causeries'],['welcomes','Accueils sécurité','hello'],['soon:lmra']]],
  ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['soon:consignes']]],
  ['Suivi',[['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['soon:echeances'],['soon:evac'],['export','Exporter','exp']]],
@@ -1412,8 +1414,8 @@ function actionBlock(prefix,o){const ac=o.actionId&&state.actions.find(a=>a.id==
    <div class="prio-out">${pr?`<span class="pill ${pr}">${PRIO_INFO[pr].label}</span><span>Échéance ${fmt(dueOf(today(),pr))}</span>`:'<span class="hint">Choisis gravité et probabilité.</span>'}</div>
    <div class="field"><span class="lbl">Responsable</span><div class="chips">${respChips(a.resp,r=>`data-act="xaresp" data-key="${k}" data-r="${esc(r)}"`)}</div></div>
    <div class="row"><button class="btn primary grow" data-act="xacreate" data-key="${k}">Créer l'action</button><button class="btn" data-act="xacoff" data-key="${k}">Annuler</button></div></div>`}
-function xObj(key){const [p,id]=key.split(':');return p==='rq'?state.requests.find(r=>r.id===id):state.signals.find(r=>r.id===id)}
-function xRefresh(key){const y=window.scrollY;(key.startsWith('rq')?vReq:vSig)();window.scrollTo(0,y)}
+function xObj(key){const [p,id]=key.split(':');if(p==='fv')return fvAdaptFind(id);return p==='rq'?state.requests.find(r=>r.id===id):state.signals.find(r=>r.id===id)}
+function xRefresh(key){const y=window.scrollY;(key.startsWith('fv')?vFvS:key.startsWith('rq')?vReq:vSig)();window.scrollTo(0,y)}
 function vReq(){const r=state.requests.find(x=>x.id===viewArg);if(!r)return go('reqs');setHeader('Demande '+rqLabel(r),fmt(r.date));
   $('#app').innerHTML=`<div class="stack">
    <div class="field"><label for="rq-date">Date</label><input type="date" id="rq-date" data-rqf="date" value="${r.date}"></div>
@@ -1461,7 +1463,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1484,12 +1486,12 @@ async function p360Click(act,b){
    case 'xacreate':{const key=b.dataset.key;const o=xObj(key);const a=o.act||{};
      if(!o.site){toast("Choisis d'abord le site.");return true}
      if(!(a.text||'').trim()||!a.theme||!a.g||!a.p||!a.resp){toast('Action incomplète (texte, thème, gravité, probabilité ou responsable).');return true}
-     const pr=prioOf(a.g,a.p);const isRq=key.startsWith('rq');const ac={id:uid(),num:state.settings.nextNum++,site:o.site,created:today(),text:a.text.trim(),resp:a.resp,g:a.g,p:a.p,prio:pr,due:dueOf(today(),pr),closed:null,status:'Ouverte',theme:a.theme,visitId:null,itemKey:key,origin:(isRq?'Demande terrain '+rqLabel(o):'Signalement '+sgLabel(o))+' du '+fmt(o.date)};
+     const pr=prioOf(a.g,a.p);const isRq=key.startsWith('rq');const ac={id:uid(),num:state.settings.nextNum++,site:o.site,created:today(),text:a.text.trim(),resp:a.resp,g:a.g,p:a.p,prio:pr,due:dueOf(today(),pr),closed:null,status:'Ouverte',theme:a.theme,visitId:null,itemKey:key,origin:key.startsWith('fv')?(()=>{const D=state.fv.find(x=>x.id===o.dossier);return '3 feux verts '+(D?fvLabel(D)+(D.designation?' · '+D.designation:''):'')})():(isRq?'Demande terrain '+rqLabel(o):'Signalement '+sgLabel(o))+' du '+fmt(o.date)};
      state.actions.push(ac);o.actionId=ac.id;o.act={on:false};if(isRq&&o.status==='Reçue')o.status='En cours';save();toast(`Action N° ${ac.num} créée`);xRefresh(key);return true}
   }
   return false}
 function p360Input(t){
-  if(pfInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t))return true;
+  if(pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -1902,7 +1904,7 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
    <div class="lbl" style="margin-top:6px">Terrain</div>
    <div class="mods">${mod('home','visit','Visites sécurité',`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} en ${Y}`,FAMC.terrain)}${mod('controls','ctl','Contrôles internes',ctlDefs().map(d=>d.name.split(' ')[0]).join(' · '),FAMC.terrain)}${mod('reqs','req','Demandes terrain',`${state.requests.filter(rqOpen).length} en attente`,FAMC.terrain)}${mod('sigs','sig','Signalements',`${state.signals.filter(s=>s.status!=='Clôturé').length} ouvert(s)`,FAMC.terrain)}</div>
    <div class="lbl">Accueils, autorisations et documentation</div>
-   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
+   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
    <div class="lbl">Suivi</div>
    <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF mensuel',FAMC.suivi)}${mod('export','exp','Exporter','Excel et sauvegarde',FAMC.suivi)}</div>
   </div>`}
@@ -2390,6 +2392,179 @@ async function splitClick(act,b){
       await shareMany(files,'Fiches sites 360°')}catch(e){console.error(e);toast("Les fiches sites n'ont pas pu être créées.")}return true}
   if(act==='sitespdf1'){const m=$('#dl-msg');try{const bytes=await buildSitesPdf(state.sites.map(s=>s.id));const file=new File([bytes],`Fiches sites 360 ${today()}.pdf`,{type:'application/pdf'});await shareMany([file],file.name)}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
   return false}
+
+
+/* ===================== 3 FEUX VERTS ===================== */
+const FV_TYPES=[['ET','Équipement de travail / machine','ET'],['OUT','Outillage (électroportatif…)','ET'],['EL','Engin de levage','EL'],['AL','Accessoire de levage','AL'],['EPI','EPI (protection individuelle)','EPI'],['EPC','EPC (protection collective)','EPC'],['SD','Substance ou produit dangereux','SD'],['INC','Moyen de lutte contre l’incendie','ET'],['MOD','Modification d’une installation','ET'],['AUT','Autre','ET']];
+const FV_NOSD=['ET','OUT','EL','AL','EPI','EPC','INC','MOD','AUT'];
+const FV1_EXIG=[['ce','Marquage CE et déclaration UE de conformité','',FV_NOSD],['notice','Notice d’utilisation dans la langue des utilisateurs','Français, néerlandais ou allemand selon le site',null],
+ ['fds','Fiche de données de sécurité à jour, dans la langue des utilisateurs','',['SD']],['bruit','Niveaux de bruit et de vibrations déclarés','',['ET','OUT']],
+ ['plans','Plans et schémas (électrique, hydraulique, pneumatique)','',['ET','MOD']],['cmu','Charge maximale d’utilisation (CMU) marquée','',['EL','AL']],
+ ['exam','Examen avant mise en service par un organisme agréé','À prévoir dans le planning de livraison',['EL']],['tailles','Tailles et essais avant commande groupée','',['EPI']],
+ ['form','Formation des utilisateurs par le fournisseur','',null],['entr','Plan d’entretien et disponibilité des pièces de rechange','',FV_NOSD]];
+const FV1_RISK=[['bruit','Bruit / vibrations'],['atex','Incendie / explosion (ATEX)'],['emis','Émissions : fumées, poussières, vapeurs'],['elec','Électricité'],['circ','Circulation / coactivité'],['ergo','Ergonomie / manutention'],['haut','Travail en hauteur']];
+const FV1_MOTIF=['Nouveau besoin','Remplacement à l’identique','Remplacement par un modèle différent','Amélioration de la sécurité'];
+const FV2_CHK=[['Pour tous les achats',[['bdc','Conforme au bon de commande','Modèle, options, quantité',null],['conf','Confirmation écrite du fournisseur : exigences de la commande respectées','',null],['dmg','Aucun dommage visible à la réception','',null]]],
+ ['Documents',[['ce','Marquage CE présent','',FV_NOSD],['doc','Déclaration UE de conformité','Signée, au bon modèle',FV_NOSD],['plaque','Plaque signalétique lisible','',['ET','OUT','EL','INC','MOD']],['notice','Notice d’utilisation dans la langue des utilisateurs','',FV_NOSD],['plans','Plans et schémas remis','',['ET','MOD']]]],
+ ['Levage',[['cmue','CMU affichée sur l’engin','',['EL']],['cmua','CMU marquée sur chaque accessoire, identification unique','',['AL']],['cert','Certificat du fabricant / rapport d’essai','',['EL','AL']]]],
+ ['EPI',[['epi','Catégorie et norme indiquées, tailles conformes à la commande','',['EPI']]]],
+ ['Substances dangereuses',[['fds','Fiche de données de sécurité à jour, dans la langue des utilisateurs','',['SD']],['clp','Étiquetage CLP sur l’emballage, emballage intact','',['SD']]]]];
+const FV3_ORG=more=>['Organisation',[['instr','Instructions écrites d’utilisation et d’entretien','Dans la langue des utilisateurs, visées par le conseiller en prévention'],['form','Formation des utilisateurs','Liste des personnes formées jointe'],...more,['verif','Planning des vérifications périodiques','Inscrit dans le suivi des contrôles (serveur 07)'],['entr','Planning d’entretien',''],['inv','Ajouté à l’inventaire','Serveur 11 · Équipements et moyens']]];
+const FV3_CHK={
+ ET:[['Installation',[['mont','Montage, fixation et stabilité',''],['ener','Raccordement aux énergies','Électrique, pneumatique, hydraulique'],['prot','Protecteurs et dispositifs de sécurité en place','Carters, barrières, interverrouillages'],['au','Arrêts d’urgence accessibles et testés',''],['cons','Points de consignation identifiés','Procédure de consignation applicable'],['sign','Signalisation et pictogrammes de sécurité',''],['zone','Zone de travail, accès et circulation autour de la machine','']]],
+  ['Ambiance de travail',[['bruit','Bruit / vibrations',''],['emis','Émissions captées','Fumées, poussières, vapeurs'],['ecl','Éclairage',''],['clim','Climat',''],['ergo','Ergonomie','Postures, hauteur de travail, commandes'],['inc','Protection incendie','Extincteur adapté, risque d’incendie ou d’explosion'],['ordre','Ordre et propreté','']]],
+  FV3_ORG([['epi','EPI nécessaires définis et disponibles',''],['sect','Contrôle avant mise en service par un organisme agréé','Si la réglementation l’exige']])],
+ EL:[['Documents',[['exam','Examen avant mise en service par un organisme agréé','Rapport favorable joint'],['cmu','CMU affichée lisiblement sur l’engin',''],['notice','Notice dans la langue des utilisateurs','']]],
+  ['Installation et fonctionnement',[['secu','Dispositifs de sécurité testés','Limiteur de charge, fins de course, arrêt d’urgence, avertisseur'],['zone','Zone d’évolution dégagée et balisée','Obstacles, lignes électriques, passage des piétons'],['stab','Stabilité, calage, voies de roulement',''],['acc','Accessoires de levage adaptés disponibles','']]],
+  FV3_ORG([['aut','Autorisation de conduite délivrée aux opérateurs',''],['quot','Vérification avant utilisation (check-list quotidienne)','']])],
+ AL:[['Accessoire',[['cmu','CMU marquée lisiblement',''],['id','Identification unique (numéro)',''],['doc','Déclaration de conformité / certificat',''],['notice','Notice / instructions d’utilisation',''],['compat','Compatible avec l’engin et les charges prévues',''],['visu','Contrôle visuel avant mise en service','']]],
+  ['Organisation',[['range','Lieu de rangement adapté','À l’abri, suspendu, hors du sol'],['form','Formation des élingueurs',''],['rebut','Critères de mise au rebut connus',''],['reg','Inscrit au registre et au planning des contrôles périodiques','Serveur 07 · Organisme agréé · Levage']]]],
+ EPI:[['Conformité',[['ce','Marquage CE et catégorie','Catégorie III : formation obligatoire'],['doc','Déclaration UE de conformité',''],['notice','Notice dans la langue des utilisateurs',''],['med','Avis écrit du conseiller-médecin du travail','Obligatoire pour les EPI']]],
+  ['Port et usage',[['essai','Essai par les utilisateurs','Taille, confort, morphologie'],['compat','Compatible avec les autres EPI portés',''],['form','Formation / entraînement au port',''],['instr','Instructions de port, contrôle, nettoyage et stockage','']]],
+  ['Organisation',[['vie','Durée de vie et critères de remplacement',''],['stock','Lieu de stockage',''],['reassort','Stock et réassort organisés',''],['fiche','Fiche EPI du poste mise à jour','Serveur 04 · EPI · Fiches']]]],
+ EPC:[['Installation',[['notice','Installé selon la notice du fabricant',''],['fix','Fixation et résistance','Ex. garde-corps, barrières'],['nouv','Ne crée pas de nouveau risque','Passage, coincement, trébuchement'],['sign','Signalisation','']]],
+  ['Organisation',[['instr','Instructions et explications sur les accessoires éventuels',''],['info','Information / sensibilisation des travailleurs',''],['entr','Planning de contrôle, nettoyage et entretien',''],['rempl','Planning de remplacement',''],['inv','Ajouté à l’inventaire','Serveur 11 · Équipements et moyens']]]],
+ SD:[['Information',[['fds','Fiche de données de sécurité à jour','Dans la langue des utilisateurs'],['clp','Étiquetage CLP sur l’emballage',''],['fiche','Fiche de sécurité simplifiée créée et affichée au poste','Prévention 360 · Fiches de sécurité'],['inv','Ajouté à l’inventaire des produits dangereux','']]],
+  ['Stockage et urgence',[['stock','Stockage adapté','Compatibilités, rétention, ventilation, armoire'],['kit','Kit absorbant en cas de déversement',''],['urg','Moyens d’urgence','Rince-œil, douche, extincteur adapté'],['epi','EPI exigés par la FDS disponibles','']]],
+  ['Organisation',[['subst','Substitution envisagée par un produit moins dangereux','Obligatoire pour un produit CMR'],['med','Avis du conseiller-médecin du travail','Si produit CMR ou sensibilisant'],['info','Information / formation des utilisateurs',''],['dech','Élimination des déchets et emballages prévue','']]]]};
+const FV3_LABEL={ET:'Équipement de travail / machine',EL:'Engin de levage',AL:'Accessoire de levage',EPI:'Équipement de protection individuelle',EPC:'Équipement de protection collective',SD:'Substance ou produit dangereux'};
+const FV_LEGAL={1:'Code du bien-être au travail : art. IV.2-6, IX.1-10, IX.2-12',2:'Code du bien-être au travail : art. IV.2-7, IX.1-11, IX.2-13',3:{ET:'Code du bien-être au travail : art. IV.2-8 et annexe IV.2-2',EL:'Code du bien-être au travail : art. IV.2-8 et livre IV, titre 4',AL:'Code du bien-être au travail : art. IV.2-8 et livre IV, titre 4',EPI:'Code du bien-être au travail : art. IX.2-14 et IX.2-15',EPC:'Code du bien-être au travail : art. IX.1-12 et IX.1-13',SD:'Code du bien-être au travail : livre VI, titre 1'}};
+const FV_AVIS={1:[['fav','Avis favorable'],['rem','Avis favorable avec remarques'],['def','Avis défavorable']],2:[['fav','Livraison acceptée'],['rem','Livraison acceptée avec réserves'],['def','Livraison refusée']],3:[['fav','Peut être mis en service'],['rem','Peut être mis en service moyennant des adaptations'],['def','Ne peut pas être mis en service']]};
+const FV_STEP={1:['1er feu vert','Avis avant achat'],2:['2e feu vert','Contrôle à la livraison'],3:['3e feu vert','Mise en service']};
+
+const fvLabel=d=>`3FV-${d.year}-${String(d.num).padStart(3,'0')}`;
+const fvType=d=>FV_TYPES.find(t=>t[0]===d.type);
+const fvForm=d=>(fvType(d)||[])[2]||'ET';
+const fvFor=(types,d)=>!types||!d.type||types.includes(d.type);
+function fvCur(){const [id]=String(viewArg||'').split('|');return state.fv.find(x=>x.id===id)}
+function fvStepNo(){return +(String(viewArg||'').split('|')[1]||1)}
+function fvS(d,s){d['fv'+s]=d['fv'+s]||{checks:{},rem:{}};const o=d['fv'+s];o.checks=o.checks||{};o.rem=o.rem||{};return o}
+function fvAvis(d,s){return (d['fv'+s]||{}).avis||null}
+function fvStatus(d){const a=[1,2,3].map(s=>fvAvis(d,s));
+  if(a.includes('def'))return ['Refusé','late'];if(a[2])return ['Mis en service','closed'];if(a[1])return ['Mise en service à valider','open'];if(a[0])return ['Livraison à contrôler','open'];return ['Avis avant achat à donner','warn']}
+function fvStepPill(d,s){const a=fvAvis(d,s);const c={fav:'closed',rem:'warn',def:'late'}[a]||'na';return `<span class="pill ${c}">FV${s}${a?' ✓':''}</span>`}
+function fvIn(path,label,val,type,ph){return `<div class="field"><label>${esc(label)}</label><input type="${type||'text'}" data-fvf="${path}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"></div>`}
+function fvTa(path,label,val){return `<div class="field"><label>${esc(label)}</label><textarea data-fvf="${path}">${esc(val||'')}</textarea></div>`}
+function fvTgl(path,label,val,sub){return `<label class="toggle"><input type="checkbox" data-act="fvtgl" data-p="${path}" ${val?'checked':''}> ${esc(label)}${sub?` <span class="hint">${esc(sub)}</span>`:''}</label>`}
+function fvChk(s,k,label,hint,o){const v=o.checks[k];const b=(val,t,col)=>`<button type="button" class="btn small" data-act="fvchk" data-s="${s}" data-k="${k}" data-v="${val}" aria-pressed="${v===val}" style="min-height:38px;min-width:46px;padding:0 8px;${v===val?`background:${col};border-color:${col};color:#fff`:''}">${t}</button>`;
+  return `<div style="border-bottom:1px solid var(--line);padding:8px 0"><div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><span class="grow" style="font-size:14px">${esc(label)}${hint?`<br><span class="hint">${esc(hint)}</span>`:''}</span>${b('O','Oui','var(--ok)')}${b('N','Non','var(--nok)')}${b('NA','NA','var(--na)')}</div>
+   ${v==='N'||o.rem[k]?`<input type="text" data-fvf="fv${s}.rem.${k}" value="${esc(o.rem[k]||'')}" placeholder="Remarque" style="margin-top:6px">`:''}</div>`}
+function fvAvisChips(s,o){return `<div class="stack" style="gap:8px">${FV_AVIS[s].map(([k,l])=>`<button type="button" class="chip" data-act="fvavis" data-s="${s}" data-v="${k}" aria-pressed="${o.avis===k}" style="justify-content:flex-start;min-height:46px;border-left:6px solid ${k==='fav'?'var(--ok)':k==='rem'?'#E0A100':'var(--nok)'}">${esc(l)}</button>`).join('')}</div>`}
+
+function vFvList(){const L=state.fv.slice().sort((a,b)=>(b.year-a.year)||(b.num-a.num));const enc=L.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length;
+  setHeader('3 feux verts',enc+' dossier(s) en cours');
+  $('#app').innerHTML=`<div class="stack"><div class="card hint">Achat → livraison → mise en service : chaque équipement, EPI, EPC ou produit dangereux passe par les trois feux verts avant d’être utilisé.</div>
+   <button class="btn primary big" data-act="fvnew">+ Nouveau dossier 3 feux verts</button>
+   ${L.length?L.map(d=>{const [st,c]=fvStatus(d);return `<button class="site" data-act="fvopen" data-id="${d.id}"><div class="grow"><div class="nm">${fvLabel(d)} · ${esc(d.designation||'(sans nom)')}</div><div class="meta">${esc(d.site?site(d.site).name:'site ?')} · ${esc((fvType(d)||[,'type ?'])[1])}</div><div class="row" style="gap:6px;margin-top:6px">${[1,2,3].map(s=>fvStepPill(d,s)).join('')}</div></div><span class="pill ${c}">${st}</span></button>`}).join(''):'<div class="empty">Aucun dossier pour l’instant.</div>'}</div>`}
+function vFvD(){const d=fvCur();if(!d)return go('fvlist');setHeader(fvLabel(d),fvStatus(d)[0]);
+  const step=s=>{const o=d['fv'+s]||{};const a=o.avis;const lbl=a?FV_AVIS[s].find(x=>x[0]===a)[1]:'À faire';const locked=s>1&&!fvAvis(d,s-1);
+    return `<div class="card stack"><div class="row" style="align-items:center"><span class="grow"><b>${FV_STEP[s][0]} · ${FV_STEP[s][1]}</b><br><span class="hint">${o.date?fmt(o.date)+' · ':''}${esc(lbl)}</span></span>${fvStepPill(d,s)}</div>
+     <div class="row"><button class="btn ${a?'':'primary'} grow" data-act="fvstep" data-id="${d.id}" data-s="${s}" ${locked?'aria-describedby="fvlock'+s+'"':''}>${a?'Voir / modifier':'Remplir'}</button>${a?`<button class="btn grow" data-act="fvpdf" data-id="${d.id}" data-s="${s}">PDF</button>`:''}</div>
+     ${locked?`<span class="hint" id="fvlock${s}">Le feu vert précédent n’est pas encore donné.</span>`:''}</div>`};
+  $('#app').innerHTML=`<div class="stack">
+   <div class="field"><span class="lbl">Type d’achat</span><div class="chips">${FV_TYPES.map(([k,l])=>`<button type="button" class="chip" data-act="fvset" data-k="type" data-v="${k}" aria-pressed="${d.type===k}">${esc(l)}</button>`).join('')}</div></div>
+   <div class="field"><span class="lbl">Site</span>${siteChips('fvset',d.id,d.site)}</div>
+   ${fvIn('designation','Désignation',d.designation,'text','ex. Presse à paquets, gants anti-coupure…')}
+   <div class="row">${fvIn('marque','Marque / modèle',d.marque)}${fvIn('serie','N° de série / code produit',d.serie)}</div>
+   <div class="row">${fvIn('fournisseur','Fournisseur',d.fournisseur)}${fvIn('demandeur','Demandeur',d.demandeur)}</div>
+   ${[1,2,3].map(step).join('')}
+   <button class="btn danger" data-act="fvdel" data-id="${d.id}">Supprimer ce dossier</button></div>`}
+function vFvS(){const d=fvCur();if(!d)return go('fvlist');const s=fvStepNo();const o=fvS(d,s);setHeader(`${FV_STEP[s][0]} · ${fvLabel(d)}`,FV_STEP[s][1]);
+  const sig=`<div class="card stack"><b>Signature du conseiller en prévention</b>${sigBtn('fv'+s+'.sig','conseiller en prévention',o.sig).replace('data-act="pfsign"','data-act="fvsign"')}</div>`;
+  let body='';
+  if(s===1){body=`<div class="card hint">Avant de commander : valider l’achat et fixer les exigences de sécurité à reprendre dans le bon de commande.</div>
+    ${fvIn('fv1.date','Date de la demande',o.date,'date')}
+    ${fvTa('fv1.desc','Description',o.desc)}<div class="row">${fvIn('fv1.users','Poste(s) et utilisateurs',o.users)}${fvIn('fv1.lieu','Lieu d’utilisation',o.lieu)}</div>${fvIn('fv1.qte','Quantité',o.qte)}
+    <div class="field"><span class="lbl">Motif</span><div class="chips">${FV1_MOTIF.map(m=>`<button type="button" class="chip" data-act="fvval" data-p="fv1.motif" data-v="${esc(m)}" aria-pressed="${o.motif===m}">${esc(m)}</button>`).join('')}</div></div>
+    <h2>Exigences à imposer au fournisseur</h2><span class="hint">Seules les exigences qui concernent ce type d’achat sont affichées.</span>
+    <div class="card">${FV1_EXIG.filter(e=>fvFor(e[3],d)).map(([k,l,h])=>fvChk(1,k,l,h,o)).join('')}</div>${fvIn('fv1.exAutre','Autre exigence',o.exAutre)}
+    <h2>Risques à anticiper</h2><div class="tgl">${FV1_RISK.map(([k,l])=>fvTgl('fv1.risk.'+k,l,(o.risk||{})[k])).join('')}</div>${fvIn('fv1.riskAutre','Autre risque',o.riskAutre)}
+    <div class="tgl">${fvTgl('fv1.ar','Analyse des risques jointe',o.ar)}${fvTgl('fv1.med','Avis du conseiller-médecin du travail demandé',o.med,d.type==='EPI'?'(obligatoire pour les EPI)':'')}</div>
+    <h2>Avis du conseiller en prévention</h2>${fvAvisChips(1,o)}${fvTa('fv1.remarques','Remarques / motif',o.remarques)}
+    <div class="tgl">${fvTgl('fv1.bdcVise','Bon de commande visé par le conseiller en prévention',o.bdcVise)}</div>${fvIn('fv1.bdcNum','N° de bon de commande',o.bdcNum)}`}
+  if(s===2){body=`<div class="card hint">À la livraison : ce qui arrive correspond-il au bon de commande, et les documents exigés sont-ils là ?</div>
+    <div class="row">${fvIn('fv2.date','Date de livraison',o.date,'date')}${fvIn('fv2.annee','Année de fabrication',o.annee)}</div>${fvIn('fv2.bdc','N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum)}
+    ${FV2_CHK.map(([g,items])=>{const it=items.filter(e=>fvFor(e[3],d));return it.length?`<h2>${esc(g)}</h2><div class="card">${it.map(([k,l,h])=>fvChk(2,k,l,h,o)).join('')}</div>`:''}).join('')}
+    <h2>Conclusion</h2>${fvAvisChips(2,o)}${fvTa('fv2.reserves','Réserves / documents manquants',o.reserves)}${fvIn('fv2.recep','Réceptionnaire (site)',o.recep)}`}
+  if(s===3){const F=fvForm(d);body=`<div class="card hint">Avant la première utilisation : installation, organisation et formation. Formulaire : ${esc(FV3_LABEL[F])}.</div>
+    <div class="row">${fvIn('fv3.date','Date de la visite',o.date,'date')}${fvIn('fv3.prevue','Mise en service prévue le',o.prevue,'date')}</div>${fvIn('fv3.empl','Emplacement',o.empl)}
+    ${FV3_CHK[F].map(([g,items])=>`<h2>${esc(g)}</h2><div class="card">${items.map(([k,l,h])=>fvChk(3,k,l,h,o)).join('')}</div>`).join('')}
+    <h2>Analyse des risques</h2><div class="tgl">${fvTgl('fv3.ar','Analyse des risques réalisée et jointe',o.ar)}${F!=='EPI'&&F!=='SD'?fvTgl('fv3.fiche','Fiche de poste / fiche machine mise à jour',o.fiche):''}</div>${fvIn('fv3.cppt','Présenté au CPPT le',o.cppt,'date')}
+    <h2>Avis du conseiller en prévention</h2>${fvAvisChips(3,o)}
+    <h2>Adaptations</h2><span class="hint">Chaque adaptation devient une action de ton plan d’actions, avec sa priorité et son échéance.</span>
+    ${(o.adapt||[]).map(a=>`<div class="stack" style="gap:6px">${actionBlock('fv',a)}<button class="btn small" data-act="fvadel" data-a="${a.id}" style="align-self:flex-start">Retirer cette adaptation</button></div>`).join('')}
+    <button class="btn" data-act="fvadd">+ Ajouter une adaptation</button>`}
+  $('#app').innerHTML=`<div class="stack">${body}${sig}
+   <div class="row"><button class="btn primary grow" data-act="fvpdf" data-id="${d.id}" data-s="${s}">PDF du ${FV_STEP[s][0]}</button><button class="btn grow" data-act="fvopen" data-id="${d.id}">Retour au dossier</button></div></div>`}
+
+function fvAdaptFind(id){for(const d of state.fv){const a=((d.fv3||{}).adapt||[]).find(x=>x.id===id);if(a){a.site=d.site;a.dossier=d.id;return a}}return null}
+async function fvClick(act,b){const d=fvCur()||state.fv.find(x=>x.id===b.dataset.id);
+  switch(act){
+   case 'fvnew':{const y=+today().slice(0,4);const n=state.fv.filter(x=>x.year===y).reduce((m,x)=>Math.max(m,x.num),0)+1;
+     const o={id:uid(),year:y,num:n,type:'',site:'',designation:'',created:today(),fv1:{date:today(),checks:{},rem:{}}};state.fv.push(o);save();go('fvd',o.id);return true}
+   case 'fvopen':go('fvd',b.dataset.id);return true;
+   case 'fvset':{d[b.dataset.k]=b.dataset.v;save();keepScroll(vFvD);return true}
+   case 'fvstep':go('fvs',b.dataset.id+'|'+b.dataset.s);return true;
+   case 'fvchk':{const o=fvS(d,+b.dataset.s);o.checks[b.dataset.k]=o.checks[b.dataset.k]===b.dataset.v?null:b.dataset.v;save();keepScroll(vFvS);return true}
+   case 'fvavis':{const o=fvS(d,+b.dataset.s);o.avis=o.avis===b.dataset.v?null:b.dataset.v;if(o.avis&&!o.date)o.date=today();save();keepScroll(vFvS);return true}
+   case 'fvval':{const cur_=getP(d,b.dataset.p);setP(d,b.dataset.p,cur_===b.dataset.v?null:b.dataset.v);save();keepScroll(vFvS);return true}
+   case 'fvtgl':{setP(d,b.dataset.p,b.checked);save();return true}
+   case 'fvsign':{const s=await signPad('conseiller en prévention');if(s){setP(d,b.dataset.path,s);save();keepScroll(vFvS)}return true}
+   case 'fvadd':{const o=fvS(d,3);o.adapt=o.adapt||[];o.adapt.push({id:uid(),site:d.site,act:{on:true,text:''}});save();keepScroll(vFvS);return true}
+   case 'fvadel':{const o=fvS(d,3);const a=(o.adapt||[]).find(x=>x.id===b.dataset.a);if(a&&a.actionId&&!await confirmBox('Retirer cette adaptation ? L’action déjà créée reste dans le plan d’actions.','Retirer'))return true;o.adapt=(o.adapt||[]).filter(x=>x.id!==b.dataset.a);save();keepScroll(vFvS);return true}
+   case 'fvpdf':{const s=+b.dataset.s;try{const bytes=await buildFvPdf(d,s);const file=new File([bytes],`${fvLabel(d)} FV${s} ${safeName(d.designation||'')}.pdf`,{type:'application/pdf'});
+       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fvLabel(d)+' FV'+s});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file)}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
+   case 'fvdel':{if(await confirmBox('Supprimer ce dossier 3 feux verts ?','Supprimer')){state.fv=state.fv.filter(x=>x!==d);save();toast('Dossier supprimé');go('fvlist')}return true}
+  }return false}
+function fvInput(t){if(!t.dataset.fvf)return false;const d=fvCur();if(!d)return true;const p=t.dataset.fvf;
+  if(/^fv[123]\./.test(p))fvS(d,+p[2]);setP(d,p,t.value);if(p==='designation'||p==='marque')setHeader(fvLabel(d),fvStatus(d)[0]);save();return true}
+
+/* ----- PDF ----- */
+async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,INK='#262626',GREY='#6B6B6B',LINE='#BFBFBF',RED='#C41E24',OK='#2E7D4F',AMB='#E0A100';let y,page=0;const o=fvS(d,s);const F=fvForm(d);
+  const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
+  const kick=['','1ER FEU VERT','2E FEU VERT','3E FEU VERT'][s],title=FV_STEP[s][1],sub=s===3?FV3_LABEL[F]:(s===1?'Avant la commande':'À la réception'),ref=s===3?'FV3-'+F:'FV'+s,legal=s===3?FV_LEGAL[3][F]:FV_LEGAL[s];
+  const foot=()=>{pdf.line(M,pdf.H-30,W-M,pdf.H-30,LINE,0.5);pdf.text(`${state.settings.company||''} · Service prévention · ${legal}`,M,pdf.H-20,{size:6.5,color:GREY});pdf.text(`${ref} · page ${page}`,W-M,pdf.H-20,{size:6.5,color:GREY,align:'right'})};
+  const head=()=>{if(page)foot();pdf.page();page++;if(logo){const h=30,w=Math.min(100,logo.w*h/logo.h);pdf.image(logo.id,M,22,w,w*logo.h/logo.w)}
+    pdf.text(kick,W/2,30,{size:7.5,bold:true,color:RED,align:'center',spacing:1});pdf.text(title,W/2,48,{size:15,bold:true,color:INK,align:'center'});pdf.text(sub,W/2,60,{size:8,color:GREY,align:'center'});
+    pdf.text('Dossier '+fvLabel(d),W-M,30,{size:7.5,bold:true,color:INK,align:'right'});pdf.text('Réf. '+ref+' · V02',W-M,41,{size:7,color:GREY,align:'right'});pdf.text(fmt(today()),W-M,52,{size:7,color:GREY,align:'right'});
+    pdf.line(M,70,W-M,70,RED,1.2);y=86};
+  const need=h=>{if(y+h>pdf.H-44)head()};
+  let secN=0;const sec=t=>{need(56);y+=12;secN++;pdf.text(String(secN),M,y,{size:11,bold:true,color:RED});pdf.text(t.toUpperCase(),M+16,y,{size:9.5,bold:true,color:INK,spacing:0.5});pdf.line(M,y+5,W-M,y+5,RED,0.8);y+=18};
+  const box=(x,yy,on)=>{pdf.rect(x,yy-7.5,9,9,null,INK,0.7);if(on){pdf.line(x+1.5,yy-6,x+7.5,yy,INK,1);pdf.line(x+7.5,yy-6,x+1.5,yy,INK,1)}};
+  const kv=(pairs)=>{const lw=95,cw=CW/2;for(let i=0;i<pairs.length;i+=2){need(18);for(let k=0;k<2;k++){const p=pairs[i+k];if(!p)continue;const x=M+k*cw;pdf.rect(x,y,lw,17,'#F2F2F2',LINE,0.4);pdf.rect(x+lw,y,cw-lw,17,null,LINE,0.4);pdf.text(p[0],x+4,y+11,{size:7,bold:true,color:INK});pdf.text(pdf.wrap(String(p[1]||''),8,false,cw-lw-8)[0]||'',x+lw+4,y+11,{size:8,color:INK})}y+=17}y+=8};
+  const para=(label,t)=>{if(!t)return;const ls=pdf.wrap(t,8.5,false,CW-8);need(14+ls.length*11);pdf.text(label,M,y,{size:7.5,bold:true,color:GREY});y+=11;ls.forEach(l=>{pdf.text(l,M,y,{size:8.5,color:INK});y+=11});y+=6};
+  const table=(groups)=>{const cw=[CW-170-150,40,40,40,150];const hdr=()=>{pdf.rect(M,y,CW,15,INK);let x=M;['Point de contrôle','Oui','Non','NA','Remarques'].forEach((t,i)=>{pdf.text(t,i?x+cw[i]/2:x+4,y+10.5,{size:7,bold:true,color:'#FFFFFF',align:i&&i<4?'center':'left'});x+=cw[i]});y+=15};need(40);hdr();
+    for(const [g,items] of groups){if(!items.length)continue;if(g){need(30);pdf.rect(M,y,CW,13,'#FBECEC');pdf.text(g.toUpperCase(),M+4,y+9,{size:6.8,bold:true,color:RED,spacing:0.5});y+=13}
+      for(const [k,l,h] of items){const tl=pdf.wrap(l,8,false,cw[0]-8),hl=h?pdf.wrap(h,6.5,false,cw[0]-8):[],rl=pdf.wrap(o.rem[k]||'',7,false,cw[4]-8);const rh=Math.max(16,tl.length*10+hl.length*8+6,rl.length*9+6);
+        if(y+rh>pdf.H-44){head();hdr()}let x=M;pdf.rect(M,y,CW,rh,null,LINE,0.4);tl.forEach((t,i)=>pdf.text(t,M+4,y+11+i*10,{size:8,color:INK}));hl.forEach((t,i)=>pdf.text(t,M+4,y+11+tl.length*10+i*8-1,{size:6.5,color:GREY}));
+        x=M+cw[0];['O','N','NA'].forEach((v,i)=>{box(x+cw[i+1]/2-4.5,y+rh/2+4,o.checks[k]===v);x+=cw[i+1]});rl.forEach((t,i)=>pdf.text(t,x+4,y+11+i*9,{size:7,color:INK}));y+=rh}}y+=10};
+  const choices=(items)=>{const cw=CW/2;for(let i=0;i<items.length;i+=2){need(16);for(let k=0;k<2;k++){const it=items[i+k];if(!it)continue;box(M+k*cw,y+9,it[1]);pdf.text(it[0],M+k*cw+14,y+9,{size:8.5,color:INK})}y+=15}y+=6};
+  const avis=()=>{for(const [k,l] of FV_AVIS[s]){need(22);const col=k==='fav'?OK:k==='rem'?AMB:RED;pdf.rect(M,y,4,20,col);pdf.rect(M+4,y,CW-4,20,null,LINE,0.4);box(M+12,y+14,o.avis===k);pdf.text(l,M+28,y+13.5,{size:9,bold:true,color:INK});y+=20}y+=10};
+  const signs=async(roles)=>{need(90);const n=roles.length,cw=CW/n;roles.forEach((r,i)=>{const x=M+i*cw;pdf.rect(x,y,cw,16,INK);pdf.text(r[0],x+4,y+11,{size:7.5,bold:true,color:'#FFFFFF'});pdf.rect(x,y+16,cw,64,null,LINE,0.4);pdf.text('Nom : '+(r[1]||''),x+4,y+28,{size:7.5,color:INK});pdf.text('Date : '+(r[2]?fmt(r[2]):''),x+4,y+40,{size:7.5,color:INK})});
+    const sg=roles[0][3];if(sg){try{const im=await dataUrlToJpeg(sg,300);const id=pdf.addJpeg(im.bytes,im.w,im.h);const k=Math.min((cw-10)/im.w,30/im.h);pdf.image(id,M+4,y+46,im.w*k,im.h*k)}catch(e){}}y+=90};
+  head();
+  const objectif={1:'Avant de commander, le conseiller en prévention valide l’achat et fixe les exigences de sécurité à imposer au fournisseur. Ces exigences sont reprises dans le bon de commande, que le conseiller en prévention vise.',2:'À la livraison, on vérifie que ce qui arrive correspond au bon de commande et que le fournisseur a remis les documents exigés au 1er feu vert.',3:'Avant la première utilisation, le conseiller en prévention vérifie l’installation, l’organisation et la formation, puis donne son avis.'}[s];
+  {const ls=pdf.wrap(objectif,8.5,false,CW-24);pdf.rect(M,y,CW,ls.length*11+22,'#F2F2F2');pdf.rect(M,y,4,ls.length*11+22,RED);pdf.text('À QUOI SERT CE DOCUMENT',M+14,y+12,{size:6.5,bold:true,color:RED,spacing:1});ls.forEach((l,i)=>pdf.text(l,M+14,y+24+i*11,{size:8.5,color:INK}));y+=ls.length*11+34}
+  const CP=state.settings.author||'Arnaud Delafontaine';const st=site(d.site);const siteName=d.site?st.name:'';const typ=(fvType(d)||[,''])[1];
+  if(s===1){sec('Informations générales');kv([['Site',siteName],['Date de la demande',o.date?fmt(o.date):''],['Demandeur',d.demandeur],['Fournisseur',d.fournisseur],['Type d’achat',typ],['Désignation',d.designation]]);
+    sec('Description et utilisation');para('Description',o.desc);kv([['Poste(s) et utilisateurs',o.users],['Lieu d’utilisation',o.lieu],['Quantité',o.qte],['Motif',o.motif]]);
+    sec('Exigences à imposer au fournisseur');table([[null,FV1_EXIG.filter(e=>fvFor(e[3],d))]]);para('Autre exigence',o.exAutre);
+    sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med]]);para('Autre risque',o.riskAutre);
+    sec('Avis du conseiller en prévention');avis();para('Remarques / motif',o.remarques);choices([[`Bon de commande visé${o.bdcNum?' · n° '+o.bdcNum:''}`,o.bdcVise]]);
+    sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Conseiller-médecin du travail'],['Demandeur',d.demandeur]])}
+  if(s===2){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série / code',d.serie],['Année de fabrication',o.annee],['Fournisseur',d.fournisseur],['N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum],['Date de livraison',o.date?fmt(o.date):''],['Type d’achat',typ]]);
+    sec('Contrôle de la livraison');table(FV2_CHK.map(([g,it])=>[g,it.filter(e=>fvFor(e[3],d))]));
+    sec('Conclusion');avis();para('Réserves / documents manquants',o.reserves);
+    sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Réceptionnaire (site)',o.recep]])}
+  if(s===3){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série',d.serie],['Emplacement',o.empl],['Fournisseur',d.fournisseur],['Mise en service prévue',o.prevue?fmt(o.prevue):''],['Date de la visite',o.date?fmt(o.date):'']]);
+    sec('Points de contrôle');table(FV3_CHK[F]);
+    sec('Analyse des risques');choices([['Analyse des risques réalisée et jointe',o.ar],...(F!=='EPI'&&F!=='SD'?[['Fiche de poste / fiche machine mise à jour',o.fiche]]:[]),[`Présenté au CPPT${o.cppt?' le '+fmt(o.cppt):''}`,!!o.cppt]]);
+    sec('Avis du conseiller en prévention');avis();
+    const ad=(o.adapt||[]).map(a=>{const ac=a.actionId&&state.actions.find(x=>x.id===a.actionId);return ac?[ac.text,ac.resp,ac.due?fmt(ac.due):'','N° '+ac.num]:[(a.act||{}).text||'',(a.act||{}).resp||'','','']}).filter(r=>r[0]);
+    if(ad.length){need(40);const cw=[CW-110-70-60,110,70,60];pdf.rect(M,y,CW,15,INK);let x=M;['Adaptation à réaliser','Responsable','Échéance','Action'].forEach((t,i)=>{pdf.text(t,x+4,y+10.5,{size:7,bold:true,color:'#FFFFFF'});x+=cw[i]});y+=15;
+      for(const r of ad){const tl=pdf.wrap(r[0],8,false,cw[0]-8);const rh=Math.max(16,tl.length*10+6);need(rh);pdf.rect(M,y,CW,rh,null,LINE,0.4);x=M;tl.forEach((t,i)=>pdf.text(t,x+4,y+11+i*10,{size:8,color:INK}));x+=cw[0];[r[1],r[2],r[3]].forEach((t,i)=>{pdf.text(t,x+4,y+11,{size:7.5,color:INK});x+=cw[i+1]});y+=rh}y+=10}
+    sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],...(F==='EPI'?[['Conseiller-médecin du travail']]:[]),['Responsable de site',st&&d.site?st.resp:''],['Direction (pour accord)']])}
+  foot();return pdf.output()}
 
 /* ===================== GRAPHIQUES EXCEL ===================== */
 const CNS='xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
