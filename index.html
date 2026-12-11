@@ -191,6 +191,7 @@ details.cfg>summary{padding:14px;font-weight:600;cursor:pointer}
 details.cfg>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
 .logo-prev{max-width:200px;max-height:80px;background:#fff;padding:6px;border-radius:6px;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.xp-l{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.xp-l input{width:22px;height:22px;margin-top:2px;flex:none}.xp-bar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:720px;margin:0 auto}.xp-bar[hidden]{display:none}
 </style>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -205,7 +206,7 @@ details.cfg>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
   <button data-nav="sites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Sites</button>
   <button class="plus" id="plusBtn" aria-label="Créer"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button data-nav="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Actions</button>
-  <button data-nav="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Exporter</button>
+  <button data-nav="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>Exports</button>
 </div></nav>
 <input type="file" id="photoInput" class="photo-in" accept="image/*" capture="environment">
 <input type="file" id="galInput" class="photo-in" accept="image/*">
@@ -270,13 +271,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[]}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -303,8 +304,8 @@ function siteCounts(siteId){const a=state.actions.filter(x=>x.site===siteId);ret
 let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',settings:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',settings:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -419,7 +420,7 @@ function vActions(){setHeader('Actions',state.actions.length+' au total');
    <div class="hint">${list.length} action(s)</div>
    ${list.length?list.map(a=>`<button class="act" data-act="editaction" data-id="${a.id}"><div class="m"><b>N° ${a.num}</b><span>${esc(site(a.site).name)}</span>${a.prio?`<span class="pill ${a.prio}">${a.prio}</span>`:''}${sitPill(a)}</div><div class="t">${esc(a.text)}</div><div class="m"><span>${esc(a.resp||'—')}</span><span>Échéance ${a.due?fmt(a.due):'—'}</span>${a.closed?`<span>Clôturée le ${fmt(a.closed)}</span>`:''}</div></button>`).join(''):`<div class="empty">Aucune action pour ce filtre.</div>`}</div>`}
 
-function vExport(){setHeader('Exporter');const done=state.visits.filter(v=>v.status==='done').sort((a,b)=>a.date<b.date?1:-1);
+function vExportOld(){setHeader('Exporter');const done=state.visits.filter(v=>v.status==='done').sort((a,b)=>a.date<b.date?1:-1);
   $('#app').innerHTML=`<div class="stack"><div class="card stack"><b>Fichier Excel de suivi</b><span class="hint">Tableau de bord par site, plan d'actions complet, visites et écarts. Il sert aussi de sauvegarde de l'appli.</span><button class="btn primary big" data-act="sendxlsx">Envoyer le suivi (Excel)</button><button class="btn small" data-act="savexlsx">Télécharger l'Excel</button><div class="hint" id="dl-msg"></div></div>
    <div class="card stack"><b>Sauvegarde complète</b><span class="hint">Filet de sécurité : tout, y compris les photos, plans, fiches EPI et FDS jointes (que l'Excel ne contient pas). Une fois par mois et avant de changer d'appareil. Pour restaurer : Réglages > Importer.</span><button class="btn" data-act="fullbackup">Créer la sauvegarde complète</button></div>
    <h2>Rapports des visites</h2>${done.length?done.map(v=>`<div class="act"><div class="m"><b>${esc(site(v.site).name)}</b><span>${fmt(v.date)}</span>${v.historic?'<span class="pill na">Avant l\'appli</span>':`<span class="pill ${v.score>=90?'closed':v.score>=75?'warn':'late'}">${v.score==null?'—':v.score+' %'}</span>`}</div><div class="row"><button ${v.historic?"hidden ":""}class="btn small" data-act="sendpdf" data-visit="${v.id}">Envoyer le PDF</button><button ${v.historic?"hidden ":""}class="btn small" data-act="savepdf" data-visit="${v.id}">Télécharger</button><button class="btn small danger" data-act="delvisit" data-visit="${v.id}">Supprimer</button></div></div>`).join(''):`<div class="empty">Aucune visite réalisée avec l'appli pour l'instant.</div>`}</div>`}
@@ -1326,7 +1327,7 @@ function buildBeltSheet(d){const Y=+today().slice(0,4);const S=XS(SHEET.tp,XGRID
 function buildWorkbook(){xlStyles();const defs=ctlDefs();
   const json=JSON.stringify({format:'visites-securite',version:1,exported:new Date().toISOString(),data:Object.assign({},state,{signals:state.signals.map(x=>x.kind==='Comportement non sécuritaire'?Object.assign({},x,{worker:'',wrole:'',witness:''}):x)})});const SB=[[{v:"Sauvegarde de l'appli Visites sécurité – ne pas modifier"}]];for(let i=0;i<json.length;i+=30000)SB.push([{v:json.slice(i,i+30000)}]);
   const ctl=defs.map(d=>d.key==='bx'?buildBoxSheet(d):d.key==='fx'?buildFireSheet(d):buildBeltSheet(d));
-  return workbookZip([buildDash(),...(defs.length?[buildCtlSynth()]:[]),buildMonthlySheet(),buildPlanSheet(),...buildSitePlans(),...buildVisitSheets(),buildReqSheet(),buildSigSheet(),buildWelcomeSheet(),...ctl,buildPermitSheet(),buildFdsSheet(),{name:'_sauvegarde',rows:SB,hidden:true}])}
+  return workbookZip([buildDash(),...(defs.length?[buildCtlSynth()]:[]),buildMonthlySheet(),buildCmtSheet(),buildPlanSheet(),...buildSitePlans(),...buildVisitSheets(),buildReqSheet(),buildSigSheet(),buildWelcomeSheet(),...ctl,buildPermitSheet(),buildFdsSheet(),{name:'_sauvegarde',rows:SB,hidden:true}])}
 
 
 /* ===================== PRÉVENTION 360 · MENU, DEMANDES, SIGNALEMENTS ===================== */
@@ -1371,7 +1372,7 @@ const MENU=[
  ['Autorisations',[['permits','Permis feu','fire'],['fvlist','3 feux verts','fv'],['soon:travail'],['soon:consignation']]],
  ['Animation',[['soon:causeries'],['welcomes','Accueils sécurité','hello'],['soon:lmra']]],
  ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['soon:consignes']]],
- ['Suivi',[['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['soon:echeances'],['soon:evac'],['export','Exporter','exp']]],
+ ['Suivi',[['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['cmt','Avis du comité','cmt'],['soon:echeances'],['soon:evac'],['export','Exports','exp']]],
  [null,[['settings','Réglages','set']]]];
 function drawerHTML(){return `<div class="dr-head"><span class="dr-logo">${APP_MARK}</span><div><b>Prévention 360</b><span>Outil de terrain · prévention</span></div></div>`+MENU.map(([t,items])=>`${t?`<div class="dr-t">${t}</div>`:'<div class="dr-sep"></div>'}`+items.map(([k,l,ic])=>{if(k.startsWith('soon:')){const s=SOON[k.slice(5)];return `<button class="dr-i soon" data-drawer="${k}">${ico(s.ic)}<span class="grow">${s.t}</span><em>Bientôt</em></button>`}
    return `<button class="dr-i" data-drawer="${k}" ${view===k?'aria-current="page"':''}>${ico(ic)}<span class="grow">${l}</span></button>`}).join('')).join('')}
@@ -1906,7 +1907,7 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
    <div class="lbl">Accueils, autorisations et documentation</div>
    <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
    <div class="lbl">Suivi</div>
-   <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF mensuel',FAMC.suivi)}${mod('export','exp','Exporter','Excel et sauvegarde',FAMC.suivi)}</div>
+   <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF mensuel',FAMC.suivi)}${mod('cmt','cmt','Avis du comité',`${state.committee.filter(cmPending).length} à présenter`,FAMC.suivi)}${mod('export','exp','Exports','Excel et tous les PDF',FAMC.suivi)}</div>
   </div>`}
 
 /* ---------- bouton + ---------- */
@@ -1993,7 +1994,7 @@ function monthStats(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const 
 function vCppt(){setHeader('Rapport CPPT','PDF mensuel');const months=[];let m=ym(today());for(let i=0;i<12;i++){months.push(m);m=addMonths(m+'-01',-1).slice(0,7)}const sel=sessionFilter.cppt||months[0];const st=monthStats(sel);
   $('#app').innerHTML=`<div class="stack"><div class="field"><label for="cm">Mois</label><select id="cm" data-cpptm="1">${months.map(x=>`<option value="${x}" ${x===sel?'selected':''}>${monthLabel(x)}</option>`).join('')}</select></div>
    <div class="tiles"><div class="tile"><b>${st.nVisits}</b><span>visite(s)</span></div><div class="tile"><b>${st.created.length}</b><span>actions créées</span></div><div class="tile"><b style="color:var(--ok)">${st.closed.length}</b><span>actions clôturées</span></div><div class="tile"><b style="color:${st.lateEnd.length?'var(--nok)':'var(--ok)'}">${st.lateEnd.length}</b><span>en retard fin de mois</span></div></div>
-   <div class="card hint">Le PDF reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu) et les échéances à venir. Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
+   <div class="card hint">Le PDF reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu), les points soumis à l’avis du comité et les échéances à venir. Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
    <button class="btn primary big" data-act="cpptpdf">Rapport CPPT de ${monthLabel(sel)} (PDF)</button><div class="hint" id="dl-msg"></div></div>`}
 async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;let y;const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
   const page=()=>{pdf.page();if(logo){const h=30,w=Math.min(110,logo.w*h/logo.h);pdf.image(logo.id,W-M-w,22,w,w*logo.h/logo.w)}y=40};
@@ -2003,6 +2004,10 @@ async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const 
   const card=(row,items)=>{const cw=(CW-8*(items.length-1))/items.length;items.forEach(([n,l,col],i)=>{const x=M+i*(cw+8);pdf.rrect(x,row,cw,58,6,C.soft);pdf.text(String(n),x+cw/2,row+32,{size:20,bold:true,color:col||C.navy,align:'center'});pdf.wrap(l,7.8,false,cw-8).slice(0,2).forEach((t,k)=>pdf.text(t,x+cw/2,row+45+k*8.5,{size:7.8,color:C.muted,align:'center'}))})};
   card(y,[[st.nVisits,'visite(s) sécurité'],[st.score==null?'—':st.score+' %','score moyen',st.score==null?C.navy:st.score>=90?C.ok:st.score>=75?C.warn:C.nok],[st.created.length,'actions créées'],[st.closed.length,'actions clôturées',C.ok],[st.lateEnd.length,'en retard en fin de mois',st.lateEnd.length?C.nok:C.ok]]);y+=66;
   card(y,[[st.openEnd.length,'actions ouvertes en fin de mois'],[st.reqIn.length,'demandes reçues'],[st.reqDone.length,'demandes traitées',C.ok],[st.sigs.length,'signalements',st.sigs.length?C.warn:C.navy],[st.sigs.filter(s=>s.kind==='Presque-accident').length,'presque-accidents',st.sigs.some(s=>s.kind==='Presque-accident')?C.nok:C.ok]]);y+=80;
+  const cm=cmMonth(m);if(cm.agenda.length||cm.given.length){head('Points soumis à l’avis du comité');const sub=t=>{if(y>pdf.H-70)page();pdf.text(t,M,y,{size:8.6,bold:true,color:C.ink});y+=13};
+    if(cm.agenda.length){sub(`À présenter à la prochaine réunion (${cm.agenda.length})`);for(const x of cm.agenda)line(`${cmLabel(x)} · ${x.type||'Type ?'} · ${cmTitle(x)||'(sans intitulé)'}${x.obj?' — '+x.obj:''}`,x.avis==='Reporté'?'reporté':'à présenter',C.warn)}
+    if(cm.given.length){if(cm.agenda.length)y+=4;sub(`Avis rendus ce mois (${cm.given.length})`);for(const x of cm.given)line(`${fmt(x.meet)} · ${x.type||''} · ${cmTitle(x)}${x.rem?' — '+x.rem:''}`,x.avis.toLowerCase(),x.avis==='Favorable'?C.ok:x.avis==='Défavorable'?C.nok:C.warn)}
+    y+=6}
   if(st.ctl.length){head('Contrôles internes');for(const c of st.ctl)line(c.name,`${c.done}/${c.n} site(s) contrôlé(s)${c.nok?' · '+c.nok+' NOK':''}`,c.done===c.n?C.ok:C.warn);y+=6}
   if(st.visits.length){head(`Visites réalisées (${st.visits.length})`);for(const v of st.visits.sort((a,b)=>a.date<b.date?-1:1))line(`${fmt(v.date)} · ${site(v.site).name}`,v.score==null?'':v.score+' %',v.score>=90?C.ok:v.score>=75?C.warn:C.nok);y+=6}
   head(`Actions créées ce mois (${st.created.length})`);if(!st.created.length)line('Aucune.');for(const a of st.created.slice(0,15))line(`N° ${a.num} · ${site(a.site).name} · ${a.text}`,[a.prio,a.resp].filter(Boolean).join(' · '),a.prio?C[a.prio]:C.muted);if(st.created.length>15)line(`… et ${st.created.length-15} autre(s) (voir l'Excel).`);y+=6;
@@ -2030,7 +2035,7 @@ async function fullBackup(){const m=$('#dl-msg');if(m)m.textContent='Préparatio
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sauvegarde complète Prévention 360'});if(m)m.textContent=`Sauvegarde transmise (${mb} Mo).`;return}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='Envoi annulé.';return}}}
   download(file.name,file);if(m)m.textContent=`Sauvegarde téléchargée (${mb} Mo).`}catch(e){console.error(e);if(m)m.textContent="La sauvegarde n'a pas pu être créée."}}
 
-async function p360bClick(act,b){switch(act){
+async function p360bClick(act,b){if(await cmClick(act,b))return true;if(await xpClick(act,b))return true;switch(act){
   case 'siteopen':go('site360',b.dataset.id);return true;
   case 'sitepdf':case 'sitespdf':{const m=$('#dl-msg');try{const ids=act==='sitepdf'?[b.dataset.id]:state.sites.map(s=>s.id);const bytes=await buildSitesPdf(ids);const file=new File([bytes],act==='sitepdf'?`Fiche site ${safeName(site(ids[0]).name)} ${today()}.pdf`:`Fiches sites 360 ${today()}.pdf`,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
@@ -2038,7 +2043,7 @@ async function p360bClick(act,b){switch(act){
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Rapport CPPT '+monthLabel(mm)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le rapport n'a pas pu être créé.")}return true}
   case 'fullbackup':fullBackup();return true;
  }return false}
-function p360bInput(t){if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
+function p360bInput(t){if(cmInput(t)||xpInput(t))return true;if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
 
 IC.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
 /* Banque de questions · tirée uniquement du livret d'accueil sécurité GRH-02-F-05 V01. La 1re réponse est la bonne (mélangée à l'affichage). */
@@ -2917,6 +2922,120 @@ async function readBackupFromXlsx(buf){const z=await unzip(buf);const wb=await z
  const vals=[];for(const c of sx.getElementsByTagName('c')){const ref=c.getAttribute('r')||'';if(!/^A\d+$/.test(ref))continue;const rn=+ref.slice(1);if(rn<2)continue;const t=c.getAttribute('t');let val='';
    if(t==='s')val=shared[+c.getElementsByTagName('v')[0].textContent];else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else{const vv=c.getElementsByTagName('v')[0];val=vv?vv.textContent:''}vals[rn]=val}
  return JSON.parse(vals.filter(x=>x!=null).join(''))}
+
+/* ===================== AVIS DU COMITÉ (CPPT) ===================== */
+IC.cmt='<path d="M4 5h16v10H8l-4 4z"/><path d="M8.5 10l2 2 4-4"/>';
+const CM_TYPES=['Analyse de risques','Nouvel EPI','3 feux verts','Procédure / instruction','Autre'];
+const CM_AVIS=['Favorable','Favorable avec remarques','Défavorable','Reporté'];
+const cmLabel=x=>'C-'+String(x.num).padStart(3,'0');
+function cmCur(){return state.committee.find(x=>x.id===viewArg)}
+function cmPending(x){return !x.avis||x.avis==='Reporté'}
+function cmStatus(x){return cmPending(x)?(x.avis==='Reporté'?'Reporté':'À présenter'):x.avis}
+function cmPill(x){const st=cmStatus(x);return `<span class="pill ${st==='Favorable'?'closed':st==='Favorable avec remarques'?'warn':st==='Défavorable'?'late':st==='Reporté'?'warn':'open'}">${esc(st)}</span>`}
+function cmTitle(x){return [x.ref,x.title].filter(Boolean).join(' · ')+(x.ver?' · '+x.ver:'')}
+function vCmt(){const L=state.committee;const f=sessionFilter.cmf||'À présenter';const Y=today().slice(0,4);
+  const pend=L.filter(cmPending),done=L.filter(x=>!cmPending(x)),doneY=done.filter(x=>(x.meet||'').slice(0,4)===Y);
+  const list=(f==='À présenter'?pend:f==='Avis rendus'?done:L).slice().sort((a,b)=>f==='Avis rendus'?((b.meet||'')<(a.meet||'')?-1:1):b.num-a.num);
+  setHeader('Avis du comité','Points à soumettre au CPPT');
+  $('#app').innerHTML=`<div class="stack">
+   <div class="tiles"><div class="tile"><b style="color:${pend.length?'var(--warn)':'var(--ok)'}">${pend.length}</b><span>à présenter</span></div><div class="tile"><b style="color:${pend.some(x=>x.avis==='Reporté')?'var(--warn)':'var(--fg)'}">${pend.filter(x=>x.avis==='Reporté').length}</b><span>dont reportés</span></div><div class="tile"><b>${doneY.length}</b><span>avis rendus ${Y}</span></div><div class="tile"><b style="color:${doneY.some(x=>x.avis==='Défavorable')?'var(--nok)':'var(--ok)'}">${doneY.filter(x=>x.avis==='Défavorable').length}</b><span>défavorables ${Y}</span></div></div>
+   <button class="btn primary big" data-act="cmnew">+ Ajouter un point à soumettre</button>
+   <div class="chips">${['À présenter','Avis rendus','Tous'].map(v=>`<button class="chip" data-act="cmflt" data-v="${v}" aria-pressed="${f===v}">${v}</button>`).join('')}</div>
+   <div class="stack">${list.length?list.map(x=>`<button class="act" data-act="cmopen" data-id="${x.id}"><div class="m"><b>${cmLabel(x)}</b><span>${esc(x.type||'Type ?')}</span>${cmPill(x)}</div><div class="t">${esc(cmTitle(x)||'(sans intitulé)')}</div><div class="m"><span>Inscrit le ${fmt(x.date)}</span>${x.meet?`<span>Comité du ${fmt(x.meet)}</span>`:''}</div></button>`).join(''):`<div class="empty">${f==='À présenter'?'Rien à présenter pour le moment.':'Aucun point pour ce filtre.'}</div>`}</div>
+   <div class="card hint">Inscris ici les analyses de risques, nouveaux EPI, dossiers 3 feux verts… à faire valider. Le rapport CPPT mensuel reprend automatiquement les points à présenter (ordre du jour) et les avis rendus dans le mois.</div></div>`}
+function vCmtEdit(){const x=cmCur();if(!x)return go('cmt');setHeader(cmLabel(x),'Avis du comité');
+  const inp=(k,l,ph,type)=>`<div class="field"><label for="cm-${k}">${l}</label><input type="${type||'text'}" id="cm-${k}" data-cmf="${k}" value="${esc(x[k]||'')}" placeholder="${esc(ph||'')}"></div>`;
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack"><b>Point à soumettre</b>
+    <span class="lbl">Type</span>${chipRow('cmset',x.id,'type',CM_TYPES,x.type)}
+    ${inp('ref','Référence','ex. AR-EQP-009')}${inp('title','Intitulé','ex. Meuleuse d’angle')}${inp('ver','Version','ex. V02')}
+    ${inp('date','Inscrit le','','date')}
+    <div class="field"><label for="cm-obj">Ce qui est demandé au comité (facultatif)</label><textarea id="cm-obj" data-cmf="obj" rows="2" placeholder="ex. Validation de la nouvelle version">${esc(x.obj||'')}</textarea></div></div>
+   <div class="card stack"><b>Passage au comité</b>
+    ${inp('meet','Date de la réunion CPPT','','date')}
+    <span class="lbl">Avis</span>${chipRow('cmset',x.id,'avis',CM_AVIS,x.avis)}
+    <div class="field"><label for="cm-rem">Remarques du comité</label><textarea id="cm-rem" data-cmf="rem" rows="3">${esc(x.rem||'')}</textarea></div>
+    <div class="row" style="align-items:center"><span class="grow hint">Statut</span>${cmPill(x)}</div></div>
+   <button class="btn" data-nav="cmt">Revenir à la liste</button>
+   <button class="btn danger" data-act="cmdel" data-id="${x.id}">Supprimer ce point</button></div>`}
+async function cmClick(act,b){switch(act){
+  case 'cmnew':{const x={id:uid(),num:state.settings.nextCm||1,type:'',ref:'',title:'',ver:'',date:today(),obj:'',meet:'',avis:'',rem:''};state.settings.nextCm=x.num+1;state.committee.push(x);save();go('cmtedit',x.id);return true}
+  case 'cmopen':go('cmtedit',b.dataset.id);return true;
+  case 'cmflt':sessionFilter.cmf=b.dataset.v;vCmt();return true;
+  case 'cmset':{const x=state.committee.find(y=>y.id===b.dataset.id);if(!x)return true;const k=b.dataset.k,v=b.dataset.v;x[k]=x[k]===v?'':v;if(k==='avis'&&x.avis&&x.avis!=='Reporté'&&!x.meet)x.meet=today();save();const y=window.scrollY;vCmtEdit();window.scrollTo(0,y);return true}
+  case 'cmdel':{if(await confirmBox('Supprimer ce point du suivi du comité ?','Supprimer')){state.committee=state.committee.filter(y=>y.id!==b.dataset.id);save();toast('Point supprimé');go('cmt')}return true}
+ }return false}
+function cmInput(t){if(!t.dataset.cmf)return false;const x=cmCur();if(!x)return true;x[t.dataset.cmf]=t.value;save();return true}
+function cmMonth(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const last=iso(d0);const L=state.committee;
+  return{agenda:L.filter(x=>cmPending(x)&&(x.date||'')<=last).sort((a,b)=>a.num-b.num),given:L.filter(x=>!cmPending(x)&&(x.meet||'').slice(0,7)===m).sort((a,b)=>(a.meet||'')<(b.meet||'')?-1:1)}}
+function buildCmtSheet(){const L=state.committee;const Y=today().slice(0,4);const S=XS('Avis du comité',[9,20,18,34,9,12,13,20,44],FAM.pilot);
+  const pend=L.filter(cmPending),doneY=L.filter(x=>!cmPending(x)&&(x.meet||'').slice(0,4)===Y);
+  S.banner('Avis du comité (CPPT)',`${L.length} point(s) · analyses de risques, EPI, 3 feux verts… soumis à l’avis du comité`);
+  S.row([{v:'Retour',s:X.linkLbl},{v:'Tableau de bord',s:X.link,span:2,link:SHEET.dash}],22);S.skip();
+  S.tiles([{l:'À présenter',v:pend.length,tone:pend.length?'amber':'green',cap:'prochaine réunion',span:3},{l:`Avis rendus ${Y}`,v:doneY.length,cap:'',span:3},{l:`dont défavorables`,v:doneY.filter(x=>x.avis==='Défavorable').length,tone:doneY.some(x=>x.avis==='Défavorable')?'red':'green',cap:Y,span:3}]);S.skip();
+  const h=S.head(['N°','Type','Référence','Intitulé','Version','Inscrit le','Réunion CPPT','Avis','Remarques du comité']);
+  for(const x of L.slice().sort((a,b)=>(cmPending(b)-cmPending(a))||b.num-a.num)){const st=cmStatus(x);
+    S.row([{v:cmLabel(x),s:X.num},{v:x.type||'',s:X.txt},{v:x.ref||'',s:X.txt},{v:x.title||'',s:X.txt},{v:x.ver||'',s:X.num},x.date?{v:x.date,d:1,s:X.date}:{v:'',s:X.txt},x.meet?{v:x.meet,d:1,s:X.date}:{v:'',s:X.txt},{v:st,s:st==='Favorable'?X.green:st==='Défavorable'?X.red:st==='À présenter'?X.blue:X.yellow},{v:x.rem||'',s:X.txt}])}
+  if(!L.length)S.note('Aucun point soumis au comité pour le moment.');S.sh.freeze={row:h+1};if(L.length)S.sh.filter=`A${h+1}:I${S.r}`;return S.sh}
+
+/* ===================== EXPORTS (tous les documents) ===================== */
+IC.exp2='<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>';
+const XP_PER=[['1','Ce mois'],['3','3 mois'],['12','12 mois'],['0','Tout']];
+const pdfF=(bytes,name)=>new File([bytes],name,{type:'application/pdf'});
+function xpDocs(){const D=[];const add=(fam,k,t,sub,date,site,mk,noPer)=>D.push({fam,k,t,sub,date,site,mk,noPer});
+  add('Excel','xlsx','Excel de suivi sécurité','Tableau de bord, plan d’actions, visites, contrôles, avis du comité…',today(),'',async()=>new File([buildWorkbook()],`Suivi sécurité - Derichebourg Belgium.xlsx`,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),true);
+  for(const v of state.visits.filter(v=>v.status==='done'&&!v.historic))add('Visites sécurité','v:'+v.id,`Rapport de visite · ${site(v.site).name}`,v.score==null?'':v.score+' %',v.date,v.site,async()=>pdfF(await buildReport(v),`Rapport visite ${safeName(site(v.site).name)} ${v.date}.pdf`));
+  for(const c of state.boxChecks.filter(c=>c.status==='done'))add('Contrôles internes','bx:'+c.id,`Boîtes de secours · ${site(c.site).name}`,'',c.date,c.site,()=>bxFile(c));
+  for(const c of state.fireChecks.filter(c=>c.status==='done'))add('Contrôles internes','fx:'+c.id,`Moyens d’extinction · ${site(c.site).name}`,'',c.date,c.site,()=>fxFile(c));
+  for(const c of state.beltChecks.filter(c=>c.status==='done'))add('Contrôles internes','tp:'+c.id,`Bandes transporteuses · ${site(c.site).name}`,'',c.date,c.site,()=>tpFile(c));
+  let m=ym(today());for(let i=0;i<12;i++){const mm=m;add('Rapports CPPT','cppt:'+mm,`Rapport CPPT · ${monthLabel(mm)}`,'',mm+'-01','',async()=>pdfF(await buildCpptPdf(mm),`Rapport CPPT ${mm}.pdf`));m=addMonths(m+'-01',-1).slice(0,7)}
+  add('Sites et plans d’actions','sitesall','Fiches sites 360° · tous les sites','1 seul PDF',today(),'',async()=>pdfF(await buildSitesPdf(state.sites.map(s=>s.id)),`Fiches sites 360 ${today()}.pdf`),true);
+  for(const s of state.sites){add('Sites et plans d’actions','site:'+s.id,`Fiche site 360° · ${s.name}`,'',today(),s.id,async()=>pdfF(await buildSitesPdf([s.id]),`Fiche site ${safeName(s.name)} ${today()}.pdf`),true);
+    add('Sites et plans d’actions','plan:'+s.id,`Plan d’actions · ${s.name}`,'',today(),s.id,async()=>pdfF(await buildSitePlanPdf(s.id),`Plan d actions ${safeName(s.name)} ${today()}.pdf`),true)}
+  for(const p of state.permits)add('Autorisations','pf:'+p.id,`Permis feu ${pfLabel(p)}${p.site?' · '+site(p.site).name:''}`,pfStatus(p),p.start||'',p.site||'',async()=>pdfF(await buildPermitPdf(p),`Permis feu ${pfLabel(p)} ${safeName(p.site?site(p.site).name:'')} ${p.start||''}.pdf`));
+  for(const d of state.fv)for(const s of [1,2,3])if(fvAvis(d,s))add('Autorisations',`fv:${d.id}:${s}`,`${fvLabel(d)} · ${FV_STEP[s][0]}`,d.designation||'',(d['fv'+s]||{}).date||'',d.site||'',async()=>pdfF(await buildFvPdf(d,s),`${fvLabel(d)} FV${s} ${safeName(d.designation||'')}.pdf`));
+  for(const r of state.requests.filter(r=>r.site))add('Demandes et signalements','rq:'+r.id,`Demande ${rqLabel(r)} · ${site(r.site).name}`,r.status||'',r.date||'',r.site,async()=>pdfF(await buildTerrainPdf('rq',r),`Demande terrain ${rqLabel(r)} ${safeName(site(r.site).name)} ${r.date||''}.pdf`));
+  for(const r of state.signals.filter(r=>r.site))add('Demandes et signalements','sg:'+r.id,`Signalement ${sgLabel(r)} · ${site(r.site).name}`,r.kind||'',r.date||'',r.site,async()=>pdfF(await buildTerrainPdf('sg',r),`Signalement ${sgLabel(r)} ${safeName(site(r.site).name)} ${r.date||''}.pdf`));
+  for(const w of state.welcomes.filter(w=>wPassed(w)||wStopped(w)))add('Accueils sécurité','w:'+w.id,`${wPassed(w)?'Attestation':'Rapport d’évaluation'} ${wLabel(w)}`,w.name||'',w.date||'',w.site||'',async()=>pdfF(await buildWelcomePdf(w),`${wPassed(w)?'Attestation':'Rapport evaluation'} accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`));
+  for(const s of state.epiSheets)add('Documentation','epi:'+s.id,`Fiche EPI ${s.code||''} · ${s.title||''}`,'','','',async()=>pdfF(await buildEpiPdf(s),`Fiche EPI ${s.code} ${safeName(s.title)}.pdf`),true);
+  for(const f of state.fds)add('Documentation','fds:'+f.id,`FDS simplifiée · ${f.name||'produit'}`,'','','',async()=>pdfF(await buildFdsPdf(f),`FDS simplifiee ${safeName(f.name||'produit')}.pdf`),true);
+  return D}
+const XP_FAMS=['Excel','Visites sécurité','Contrôles internes','Rapports CPPT','Sites et plans d’actions','Autorisations','Demandes et signalements','Accueils sécurité','Documentation'];
+function xpFiltered(){const per=sessionFilter.xpper||'3',st=sessionFilter.xpsite||'';const lim=per==='0'?'':iso(new Date(new Date().getFullYear(),new Date().getMonth()-(+per-1),1));
+  return xpDocs().filter(d=>(d.noPer||!lim||(d.date||'')>=lim)&&(!st||d.fam==='Excel'||d.k==='sitesall'||!d.site||d.site===st)&&(!st||d.fam!=='Documentation'))}
+function xpSel(){return sessionFilter.xpsel||(sessionFilter.xpsel=new Set())}
+function vExport(){setHeader('Exports','Excel et tous les PDF');const per=sessionFilter.xpper||'3',st=sessionFilter.xpsite||'';const docs=xpFiltered();const sel=xpSel();
+  for(const k of [...sel])if(!docs.some(d=>d.k===k))sel.delete(k);
+  const row=d=>`<div class="act xp-row"><label class="xp-l"><input type="checkbox" data-act="xpsel" data-k="${esc(d.k)}" ${sel.has(d.k)?'checked':''} aria-label="Sélectionner ${esc(d.t)}"><span class="grow"><b>${esc(d.t)}</b>${d.sub?`<br><span class="hint">${esc(d.sub)}</span>`:''}</span></label><div class="row" style="align-items:center">${d.date&&!d.noPer&&d.fam!=='Rapports CPPT'?`<span class="hint grow">${fmt(d.date)}</span>`:'<span class="grow"></span>'}<button class="btn small" data-act="xpdl" data-k="${esc(d.k)}">Télécharger</button><button class="btn small" data-act="xpsend" data-k="${esc(d.k)}">Envoyer</button></div></div>`;
+  const fams=XP_FAMS.map(f=>[f,docs.filter(d=>d.fam===f)]).filter(([,l])=>l.length);
+  const open=sessionFilter.xpopen||(sessionFilter.xpopen=new Set(['Excel','Visites sécurité']));
+  $('#app').innerHTML=`<div class="stack">
+   <div class="field"><label for="xp-site">Site</label><select id="xp-site" data-xpsite="1"><option value="">Tous les sites</option>${state.sites.map(s=>`<option value="${esc(s.id)}" ${st===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+   <div class="chips">${XP_PER.map(([v,l])=>`<button class="chip" data-act="xpper" data-v="${v}" aria-pressed="${per===v}">${l}</button>`).join('')}</div>
+   ${fams.map(([f,l])=>`<details class="cfg xp-fam" data-xpfam="${esc(f)}" ${open.has(f)?'open':''}><summary><b>${esc(f)}</b> <span class="pill na">${l.length}</span></summary><div class="in">${l.length>1?`<button class="btn small" data-act="xpall" data-f="${esc(f)}" style="align-self:flex-start">${l.every(d=>sel.has(d.k))?'Tout désélectionner':'Tout sélectionner'}</button>`:''}${l.map(row).join('')}</div></details>`).join('')}
+   <div class="card stack"><b>Sauvegarde complète</b><span class="hint">Tout, y compris les photos, plans, fiches EPI et FDS jointes (que l'Excel ne contient pas). Une fois par mois et avant de changer d'appareil. Pour restaurer : Réglages > Importer.</span><button class="btn" data-act="fullbackup">Créer la sauvegarde complète</button></div>
+   <div class="hint" id="dl-msg"></div>
+   <div class="xp-bar" ${sel.size?'':'hidden'}><span class="grow"><b>${sel.size}</b> document(s) sélectionné(s)</span><button class="btn small" data-act="xpseldl">Télécharger</button><button class="btn small primary" data-act="xpselsend">Envoyer</button><button class="btn small" data-act="xpclear" aria-label="Vider la sélection">×</button></div>
+   <div style="height:${sel.size?72:0}px"></div></div>`;
+  document.querySelectorAll('.xp-fam').forEach(dt=>dt.addEventListener('toggle',()=>{const f=dt.dataset.xpfam;if(dt.open)open.add(f);else open.delete(f)}))}
+async function xpMake(keys){const m=$('#dl-msg');const all=xpDocs();const out=[];let i=0;
+  for(const k of keys){const d=all.find(x=>x.k===k);if(!d)continue;i++;if(m)m.textContent=`Préparation ${i}/${keys.length} : ${d.t}…`;try{out.push(await d.mk())}catch(e){console.error(e);toast('Impossible de créer : '+d.t)}}
+  return out}
+async function xpShare(files){const m=$('#dl-msg');if(!files.length)return;
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:files.length===1?files[0].name:`${files.length} documents Prévention 360`});if(m)m.textContent=files.length===1?'Document transmis.':`${files.length} documents transmis.`;return}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='Envoi annulé.';return}}}
+  await xpDownload(files);if(m)m.textContent+=' (le partage direct n’est pas disponible sur cet appareil)'}
+async function xpDownload(files){const m=$('#dl-msg');for(const f of files){download(f.name,f);await new Promise(r=>setTimeout(r,700))}if(m)m.textContent=files.length===1?'Téléchargé : '+files[0].name:`${files.length} documents téléchargés.`}
+async function xpClick(act,b){switch(act){
+  case 'xpper':sessionFilter.xpper=b.dataset.v;vExport();return true;
+  case 'xpsel':{const s=xpSel();if(b.checked)s.add(b.dataset.k);else s.delete(b.dataset.k);const y=window.scrollY;vExport();window.scrollTo(0,y);return true}
+  case 'xpall':{const s=xpSel();const l=xpFiltered().filter(d=>d.fam===b.dataset.f);const all=l.every(d=>s.has(d.k));l.forEach(d=>all?s.delete(d.k):s.add(d.k));const y=window.scrollY;vExport();window.scrollTo(0,y);return true}
+  case 'xpclear':xpSel().clear();vExport();return true;
+  case 'xpdl':await xpDownload(await xpMake([b.dataset.k]));return true;
+  case 'xpsend':await xpShare(await xpMake([b.dataset.k]));return true;
+  case 'xpseldl':await xpDownload(await xpMake([...xpSel()]));return true;
+  case 'xpselsend':await xpShare(await xpMake([...xpSel()]));return true;
+ }return false}
+function xpInput(t){if(t.dataset.xpsite===undefined)return false;sessionFilter.xpsite=t.value;vExport();return true}
 
 /* ===================== DÉMARRAGE ===================== */
 (async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}render()})();
