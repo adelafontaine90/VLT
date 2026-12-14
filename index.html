@@ -1624,11 +1624,11 @@ function fdsChange(t){const f=fdsCur();if(!f)return false;
   if(t.matches('[data-fdsf]')&&t.tagName==='SELECT'){f[t.dataset.fdsf]=t.value;save();return true}
   return false}
 
-async function buildFdsPdf(f){const pdf=new PDF();const W=pdf.W,M=28,CW=W-2*M;const BLUE='#0070C0',RED='#E00000',GREY='#BFBFBF',INK='#000000';let y;
+async function buildFdsPdf(f){const pdf=new PDF();const W=pdf.W,M=28,CW=W-2*M;const BLUE='#262626',RED='#C41E24',GREY='#E6E6E6',INK='#1A1A1A';let y;
   const imgCache={};const img=async(u,max)=>{const k=u.slice(-40)+max;if(!imgCache[k]){const im=await dataUrlToJpeg(u,max);imgCache[k]={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}return imgCache[k]};
   pdf.page();
-  const band=(t,col)=>{pdf.rect(M,y,CW,15,col);pdf.text(t,W/2,y+11,{size:9.5,bold:true,color:'#FFFFFF',align:'center'});y+=15};
-  const sub=t=>{pdf.rect(M,y,CW,13,GREY);pdf.text(t,M+4,y+9.5,{size:8.5,bold:true,color:INK});y+=13};
+  const band=(t,col)=>{pdf.rect(M,y,CW,15,col,INK,0.6);pdf.text(t,W/2,y+11,{size:9.5,bold:true,color:'#FFFFFF',align:'center'});if(col!==RED)pdf.line(M+0.3,y+15,M+CW-0.3,y+15,RED,1.6);y+=15};
+  const sub=t=>{pdf.rect(M,y,CW,13,GREY,INK,0.6);pdf.text(t,M+4,y+9.5,{size:8.5,bold:true,color:INK});y+=13};
   const frame=(h)=>pdf.rect(M,y,CW,h,null,INK,0.6);
   /* en-tête */
   const logoSrc=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);y=24;
@@ -1639,12 +1639,12 @@ async function buildFdsPdf(f){const pdf=new PDF();const W=pdf.W,M=28,CW=W-2*M;co
   frame(26);pdf.text(f.name||'',W/2,y+18,{size:15,bold:true,align:'center',color:INK});if(f.signal)pdf.text(f.signal.toUpperCase(),W-M-8,y+17,{size:10,bold:true,color:RED,align:'right'});y+=26;
   band('PICTOGRAMMES DE DANGER',BLUE);
   const gs=(f.ghs||[]).filter(Boolean);const cw=CW/6;
-  if(f.nonDanger||!gs.length){frame(40);pdf.text(f.nonDanger?'Produit classé non dangereux':'Aucun pictogramme',W/2,y+24,{size:11,bold:true,align:'center',color:INK});y+=40}
+  if(f.nonDanger||!gs.length){frame(40);pdf.text(f.nonDanger?'Produit classé non dangereux':(f.ghsNote||'Aucun pictogramme'),W/2,y+24,{size:11,bold:true,align:'center',color:INK});y+=40}
   else{frame(82);for(let i=0;i<6;i++){const x=M+i*cw;if(i)pdf.line(x,y,x,y+82,INK,0.6);const g=gs[i]&&ghsOf(gs[i]);if(g){const I=await img(g.img,200);pdf.image(I.id,x+(cw-54)/2,y+3,54,54);pdf.wrap(g.name,6.6,false,cw-6).slice(0,2).forEach((l,k)=>pdf.text(l,x+cw/2,y+68+k*7.5,{size:6.6,align:'center',color:INK}))}}pdf.line(M,y+60,M+CW,y+60,INK,0.4);y+=82}
   band('MENTIONS DE DANGER - CONSEILS DE PRUDENCE',BLUE);
   const block=(lab,codes,txt)=>{const lines=[];for(const c of codes.filter(Boolean))for(const [k,l] of pdf.wrap(c+' – '+txt(c),7.6,false,CW-104).entries())lines.push([l,k===0]);const h=Math.max(30,lines.length*10+8);
     frame(h);pdf.line(M+92,y,M+92,y+h,INK,0.6);pdf.text(lab,M+46,y+h/2+3,{size:9,bold:true,align:'center',color:INK});lines.forEach(([l],i)=>pdf.text(l,M+98,y+11+i*10,{size:7.6,color:INK}));y+=h};
-  block('DANGER',f.h||[],hTxt);block('PRUDENCE',f.p||[],pTxt);
+  block('DANGER',f.h||[],c=>(f.htx||{})[c]||hTxt(c));block('PRUDENCE',f.p||[],c=>(f.ptx||{})[c]||pTxt(c));
   band('CONSIGNES DE SÉCURITÉ',BLUE);
   const para=(t,txt)=>{sub(t);const ls=pdf.wrap(txt||'',8,false,CW-10);const h=Math.max(16,ls.length*10+6);frame(h);ls.forEach((l,i)=>pdf.text(l,M+5,y+11+i*10,{size:8,color:INK}));y+=h};
   para('Protection collective',f.coll);
@@ -1652,7 +1652,8 @@ async function buildFdsPdf(f){const pdf=new PDF();const W=pdf.W,M=28,CW=W-2*M;co
   if(ep.length){const n=Math.max(ep.length,6),w=CW/n;frame(80);for(let i=0;i<ep.length;i++){const e=epiOf(ep[i].id),x=M+i*w;const I=await img(e.img,200);pdf.image(I.id,x+(w-40)/2,y+4,40,40);pdf.wrap(e.name,6.5,true,w-4).slice(0,2).forEach((l,k)=>pdf.text(l,x+w/2,y+52+k*7.5,{size:6.5,bold:true,align:'center',color:INK}));if(ep[i].note)pdf.wrap(ep[i].note,6,false,w-4).slice(0,2).forEach((l,k)=>pdf.text(l,x+w/2,y+68+k*7,{size:6,align:'center',color:'#404040'}))}y+=80}
   else{frame(16);y+=16}
   para('Stockage',f.storage);para('Déchets : tri et élimination',f.waste);para('Autres consignes particulières',f.other);
-  if(y+110>pdf.H-40){pdf.page();y=40}
+  {const cols0=[f.spill||'',...FDS_ROUTES.map(([k])=>{const r=(f.aid||{})[k]||{};return[r.sym?'Symptômes : '+r.sym:'',r.act?'Gestes : '+r.act:''].filter(Boolean).join('\n')}),[(f.fire||[]).length?'Moyens : '+(f.fire||[]).join(', '):'',f.fireNote||''].filter(Boolean).join('\n')];
+   const need=15+14+Math.max(60,Math.max(...cols0.map(t=>pdf.wrap(t,7,false,CW/6-8).length))*8.6+24);if(y+need>pdf.H-30){pdf.page();y=40}}
   band("EN CAS D'URGENCE",RED);
   const c2=CW/6;frame(14);pdf.line(M+c2,y,M+c2,y+14,INK,0.6);pdf.text('Déversement accidentel',M+c2/2,y+10,{size:7,bold:true,align:'center',color:INK});pdf.text('Premiers secours : 112 / Centre anti-poison : 070/245 245',M+c2+(CW-c2)/2,y+10,{size:8.5,bold:true,align:'center',color:INK});y+=14;
   const cols=[['Déversement accidentel',f.spill||''],...FDS_ROUTES.map(([k,l])=>{const r=(f.aid||{})[k]||{};return[l,[r.sym?'Symptômes : '+r.sym:'',r.act?'Gestes : '+r.act:''].filter(Boolean).join('\n')]}),['Incendie',[(f.fire||[]).length?'Moyens : '+(f.fire||[]).join(', '):'',f.fireNote||''].filter(Boolean).join('\n')]];
