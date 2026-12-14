@@ -1896,6 +1896,7 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
   const Y=today().slice(0,4);
   $('#app').innerHTML=`<div class="stack">
    ${!state.actions.length&&!state.visits.length?`<div class="card stack"><b>Première utilisation</b><span class="hint">Importe le fichier de reprise ou ta dernière sauvegarde.</span><button class="btn primary" data-act="import">Importer des données</button></div>`:''}
+   ${backupBanner()}
    <button class="searchbar" data-nav="search">${ico('search',18)}<span>Rechercher une action, un équipement, une FDS…</span></button>
    <div class="tiles">${homeTiles().map(t=>`<button class="tile" data-nav="${t.nav}"><b style="color:${t.c}">${t.n}</b><span>${t.l}</span><small>${esc(t.s)}</small></button>`).join('')}</div>
    ${draft?`<button class="card row" data-act="resume" style="border-color:var(--brand);text-align:left"><b class="grow">Visite en cours : ${esc(site(draft.site).name)}</b><span class="pill warn">Reprendre</span></button>`:''}
@@ -2034,10 +2035,10 @@ function buildMonthlySheet(){const S=XS('Suivi mensuel',[16,10,10,11,11,12,12,11
 async function kvAll(){const db=await idb();return await new Promise((res,rej)=>{const out={};const t=db.transaction('kv');const st=t.objectStore('kv');const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.key!=='state')out[c.key]=c.value;c.continue()}else res(out)};q.onerror=()=>rej(q.error)})}
 async function fullBackup(){const m=$('#dl-msg');if(m)m.textContent='Préparation de la sauvegarde…';try{const kv=await kvAll();const obj={format:'visites-securite',version:1,full:true,exported:new Date().toISOString(),data:state,kv};
   const file=new File([JSON.stringify(obj)],`Sauvegarde complete Prevention 360 ${today()}.json`,{type:'application/json'});const mb=(file.size/1048576).toFixed(1);
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sauvegarde complète Prévention 360'});if(m)m.textContent=`Sauvegarde transmise (${mb} Mo).`;return}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='Envoi annulé.';return}}}
-  download(file.name,file);if(m)m.textContent=`Sauvegarde téléchargée (${mb} Mo).`}catch(e){console.error(e);if(m)m.textContent="La sauvegarde n'a pas pu être créée."}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Sauvegarde complète Prévention 360'});state.settings.lastBackup=today();save();if(m)m.textContent=`Sauvegarde transmise (${mb} Mo).`;return}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='Envoi annulé.';return}}}
+  download(file.name,file);state.settings.lastBackup=today();save();if(m)m.textContent=`Sauvegarde téléchargée (${mb} Mo).`}catch(e){console.error(e);if(m)m.textContent="La sauvegarde n'a pas pu être créée."}}
 
-async function p360bClick(act,b){if(await cmClick(act,b))return true;if(await levClick(act,b))return true;if(await xpClick(act,b))return true;switch(act){
+async function p360bClick(act,b){if(await cmClick(act,b))return true;if(await levClick(act,b))return true;if(await wProfClick(act,b))return true;if(await xpClick(act,b))return true;switch(act){
   case 'siteopen':go('site360',b.dataset.id);return true;
   case 'sitepdf':case 'sitespdf':{const m=$('#dl-msg');try{const ids=act==='sitepdf'?[b.dataset.id]:state.sites.map(s=>s.id);const bytes=await buildSitesPdf(ids);const file=new File([bytes],act==='sitepdf'?`Fiche site ${safeName(site(ids[0]).name)} ${today()}.pdf`:`Fiches sites 360 ${today()}.pdf`,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:file.name});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
@@ -2045,7 +2046,7 @@ async function p360bClick(act,b){if(await cmClick(act,b))return true;if(await le
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Rapport CPPT '+monthLabel(mm)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le rapport n'a pas pu être créé.")}return true}
   case 'fullbackup':fullBackup();return true;
  }return false}
-function p360bInput(t){if(cmInput(t)||xpInput(t))return true;if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
+function p360bInput(t){if(cmInput(t)||xpInput(t)||wProfInput(t))return true;if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
 
 IC.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
 /* Banque de questions · tirée uniquement du livret d'accueil sécurité GRH-02-F-05 V01. La 1re réponse est la bonne (mélangée à l'affichage). */
@@ -2100,7 +2101,7 @@ function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))retu
 function wPill(w){const s=wStatus(w);return `<span class="pill ${s==='Validé'?'closed':s==='Test à refaire'||s==='Échec définitif'?'late':s==='À finaliser'?'warn':'open'}">${s}</span>`}
 function wQ(id){return WQ.find(q=>q.id===id)}
 function wShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function wDraw(){return wShuffle(WQ).slice(0,10).map(q=>({id:q.id,ord:wShuffle(q.o.map((_,i)=>i)),a:null}))}
+function wDrawOld(){return wShuffle(WQ).slice(0,10).map(q=>({id:q.id,ord:wShuffle(q.o.map((_,i)=>i)),a:null}))}
 
 function vWelcomes(){const Y=today().slice(0,4);const L=state.welcomes.slice().sort((a,b)=>b.num-a.num);
   setHeader('Accueils sécurité',state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length+' en '+Y);
@@ -2118,12 +2119,14 @@ function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accuei
    <div class="card stack">
     ${wIn('name','Nom et prénom (pour l’attestation)',w.name,'NOM Prénom')}
     <div class="field"><span class="lbl">Statut</span><div class="chips">${WSTAT.map(s=>`<button type="button" class="chip" data-act="wset" data-k="status" data-v="${s}" aria-pressed="${w.status===s}">${s}</button>`).join('')}</div></div>
+    ${wProfHTML(w)}
     <div class="row">${wIn('company','Entreprise / agence',w.company,'ex. agence d’intérim')}${wIn('job','Poste',w.job,'ex. trieur')}</div>
     <div class="field"><span class="lbl">Site</span>${siteChips('wset',w.id,w.site)}</div>
     <div class="row">${wIn('date','Date de l’accueil',w.date,'','date')}${wIn('host','Accueillant (nom et qualité)',w.host,'')}</div></div>
    ${step(2,'Documents remis',n===WDOCS.length)}
    <div class="card stack" style="gap:0"><div class="row" style="padding-bottom:6px"><span class="grow hint">${n}/${WDOCS.length} remis</span><button class="btn small" data-act="wall">${n===WDOCS.length?'Tout décocher':'Tout cocher'}</button></div>
     ${WDOCS.map((d,i)=>`<label class="toggle" style="border-top:1px solid var(--line)"><input type="checkbox" data-act="wdoc" data-i="${i}" ${(w.docs||{})[i]?'checked':''}> <span class="hint" style="width:22px">${i+1}.</span> ${esc(d)}</label>`).join('')}</div>
+   ${wEpiHTML(w)}
    ${step(3,'Test de connaissances',pass)}
    <div class="card stack">
     ${tries.length?tries.map((t,i)=>`<div class="row"><span class="grow">Tentative ${i+1} · ${fmt(t.date)}</span><b style="color:${t.score>=wPass()?'var(--ok)':'var(--nok)'}">${t.score}/10</b><button class="btn small" data-act="wres" data-i="${(w.tries||[]).indexOf(t)}">Voir</button></div>`).join(''):`<span class="hint">10 questions tirées au hasard parmi ${WQ.length}. Tends la tablette à la personne : une question par écran, correction à la fin.</span>`}
@@ -2161,7 +2164,7 @@ async function wClick(act,b){const w=state.welcomes.find(x=>x.id===(b.dataset.id
    case 'wset':{w[b.dataset.k]=w[b.dataset.k]===b.dataset.v&&b.dataset.k!=='site'?'':b.dataset.v;save();keepScroll(vWelcome);return true}
    case 'wdoc':{w.docs=w.docs||{};w.docs[b.dataset.i]=b.checked;save();keepScroll(vWelcome);return true}
    case 'wall':{const all=wDocsN(w)===WDOCS.length;w.docs={};if(!all)WDOCS.forEach((_,i)=>w.docs[i]=true);save();keepScroll(vWelcome);return true}
-   case 'wquiz':{if(wStopped(w)||wPassed(w))return true;if(!w.name){toast('Indique d’abord le nom de la personne.');return true}w.tries=(w.tries||[]).filter(t=>t.score!=null);w.tries.push({date:today(),qs:wDraw(),score:null});save();go('wquiz',w.id);return true}
+   case 'wquiz':{if(wStopped(w)||wPassed(w))return true;if(!w.name){toast('Indique d’abord le nom de la personne.');return true}w.tries=(w.tries||[]).filter(t=>t.score!=null);w.tries.push({date:today(),qs:wDraw(w),score:null});save();go('wquiz',w.id);return true}
    case 'wans':{const t=w.tries[w.tries.length-1];const x=t.qs.find(x=>x.a==null);if(!x)return true;x.a=+b.dataset.o;
      if(t.qs.every(x=>x.a!=null)){t.score=t.qs.filter(x=>x.a===0).length;sessionFilter.wtry=null;save();go('wres',w.id)}else{save();go('wquiz',w.id)}return true}
    case 'wquit':{if(await confirmBox('Interrompre le test ? Les réponses données seront perdues.','Interrompre')){w.tries=w.tries.filter(t=>t.score!=null);save();go('welcome',w.id)}return true}
@@ -2182,7 +2185,7 @@ async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*
     pdf.text(t,W/2,104,{size:16,bold:true,align:'center',color:col||INK});pdf.line(M+120,116,W-M-120,116,RED,1.5);y=146};
   const foot=()=>pdf.text((state.settings.company||'')+' · Accueil sécurité · livret GRH-02-F-05',M,pdf.H-24,{size:7,color:GREY});
   const para=(s,size,bold,col)=>{pdf.wrap(s,size||10.5,bold,CW).forEach(l=>{pdf.text(l,M,y,{size:size||10.5,bold,color:col||INK});y+=(size||10.5)*1.45})};
-  const who=`${w.name||'…'}${w.status?', '+w.status.toLowerCase():''}${w.company?' ('+w.company+')':''}${w.job?', poste : '+w.job:''}`;
+  const who=`${w.name||'…'}${w.status?', '+w.status.toLowerCase():''}${w.company?' ('+w.company+')':''}${w.job?', poste : '+w.job:''}${w.eng?' (avec conduite d’engins)':''}`;
   head(stop?'RAPPORT D’ÉVALUATION · ÉCHEC DÉFINITIF':pass?'ATTESTATION D’ACCUEIL SÉCURITÉ':'RAPPORT D’ÉVALUATION · ACCUEIL SÉCURITÉ',stop?RED:INK);
   if(pass)para(`Le présent document atteste que ${who} a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}, et a réussi l’évaluation de connaissances portant sur le livret d’accueil sécurité.`);
   else if(stop)para(`${who} a reçu l’accueil sécurité le ${w.date?fmt(w.date):'…'}${sn?' sur le site de '+sn:''}. La personne n’a pas réussi l’évaluation de connaissances portant sur le livret d’accueil sécurité après ${W_MAXTRY} tentatives (seuil ${wPass()}/10).`);
@@ -2198,9 +2201,12 @@ async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*
   const rh=tries.length>1?15:17;
   WDOCS.forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,rh,'#F4F4F4');pdf.rect(M+6,y+(rh-9)/2,9,9,on?INK:null,INK,0.7);if(on){const c=y+(rh-9)/2;pdf.line(M+7.5,c+4.5,M+10,c+7.5,'#FFFFFF',1.4);pdf.line(M+10,c+7.5,M+14,c+1.5,'#FFFFFF',1.4)}
     pdf.text(`${i+1}. ${d}`,M+22,y+rh-4.5,{size:9.5,color:on?INK:GREY});y+=rh});
+  const EL=wEpiList(w);if(EL.length){y+=14;pdf.text(`EPI remis (fiche EPI ${(wSheet(w)||{}).code||''})`,M,y,{size:11,bold:true,color:INK});pdf.text(`${wEpiN(w)}/${EL.length}`,W-M,y,{size:10,bold:true,align:'right',color:wEpiN(w)===EL.length?GREEN:RED});y+=6;
+    const cw2=CW/2;EL.forEach((d,i)=>{const on=(w.epiR||{})[i];const x=M+(i%2)*cw2;if(i%2===0&&Math.floor(i/2)%2===0)pdf.rect(M,y,CW,14,'#F4F4F4');pdf.rect(x+6,y+2.5,9,9,on?INK:null,INK,0.7);if(on){const c=y+2.5;pdf.line(x+7.5,c+4.5,x+10,c+7.5,'#FFFFFF',1.4);pdf.line(x+10,c+7.5,x+14,c+1.5,'#FFFFFF',1.4)}
+      pdf.text(d,x+22,y+10.5,{size:9,color:on?INK:GREY});if(i%2===1||i===EL.length-1)y+=14})}
   y+=16;
   if(stop){para('La personne ne peut pas être retenue pour travailler sur site.',10,true,RED);y+=2}
-  else para('La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.',9.5);
+  else para(`La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité${wEpiN(w)?', avoir reçu les EPI cochés ci-dessus':''} et s’engage à respecter les consignes de sécurité${wEpiN(w)?' et à porter ses EPI':''}.`,9.5);
   y+=4;const half=(CW-16)/2,sh=Math.min(92,pdf.H-y-80);const sbox=async(x,t,name,d)=>{pdf.rect(x,y,half,sh,null,INK,0.6);pdf.text(t,x+8,y+14,{size:8.5,bold:true,color:INK});if(name)pdf.text(name,x+8,y+27,{size:8.5,color:INK});
     const s=await sig(d);if(s){const h=Math.min(50,sh-40),ww=Math.min(half-20,s.w*h/s.h);pdf.image(s.id,x+(half-ww)/2,y+32,ww,ww*s.h/s.w)}};
   await sbox(M,'Signature de l’accueillant',w.host,w.sigH);await sbox(M+half+16,'Signature de la personne accueillie',w.name,w.sigW);y+=sh+16;
@@ -2210,7 +2216,7 @@ async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*
     t.qs.forEach((x,i)=>{const q=wQ(x.id);if(!q)return;const ok=x.a===0;const ql=pdf.wrap(`${i+1}. ${q.q}`,9.5,true,CW-70);const al=pdf.wrap('Réponse : '+q.o[x.a],9,false,CW-70);const cl=ok?[]:pdf.wrap('Bonne réponse : '+q.o[0],9,true,CW-70);
       const h=(ql.length+al.length+cl.length)*12.5+10;if(i%2===0)pdf.rect(M,y-11,CW,h,'#F7F7F7');ql.forEach(l=>{pdf.text(l,M+6,y,{size:9.5,bold:true,color:INK});y+=12.5});al.forEach(l=>{pdf.text(l,M+16,y,{size:9,color:ok?INK:RED});y+=12.5});cl.forEach(l=>{pdf.text(l,M+16,y,{size:9,bold:true,color:GREEN});y+=12.5});
       pdf.rrect(W-M-58,y-h+2,52,15,4,ok?'#E7F3EC':'#FBE9E9');pdf.text(ok?'Correct':'Incorrect',W-M-32,y-h+12.5,{size:8,bold:true,align:'center',color:ok?GREEN:RED});y+=10});
-    pdf.text('Questions tirées au hasard dans une banque de '+WQ.length+' questions issues du livret d’accueil sécurité.',M,y+6,{size:8,color:GREY});foot()});
+    pdf.text(wFam(w)?`Profil : ${wProfLabel(w)}${w.eng?' (avec conduite d’engins)':''} · 4 questions générales + 6 questions propres au profil.`:'Questions tirées au hasard dans la banque de questions du livret d’accueil sécurité.',M,y+6,{size:8,color:GREY});foot()});
   return pdf.output()}
 
 /* ---------- onglet Excel ---------- */
@@ -3147,6 +3153,62 @@ async function xpClick(act,b){switch(act){
   case 'xpselsend':await xpShare(await xpMake([...xpSel()]));return true;
  }return false}
 function xpInput(t){if(t.dataset.xpsite===undefined)return false;sessionFilter.xpsite=t.value;vExport();return true}
+
+/* ===================== ACCUEIL · PROFILS DE POSTE + EPI REMIS ===================== */
+/* Questions « administratif sans terrain » validées par Arnaud le 14/12/2026. La 1re réponse est la bonne. */
+const WQ_ADM=[
+ {id:'a01',p:0,adm:1,t:'Administratif',q:'On vous appelle pour aller voir quelque chose sur le terrain « juste 5 minutes ». Vous n’avez pas vos chaussures de sécurité.',o:['Je n’y vais pas sans mes EPI : je les mets d’abord ou je demande à quelqu’un d’équipé d’y aller','J’y vais, 5 minutes ce n’est pas risqué','J’y vais en restant sur le bord'],e:'Les EPI sont obligatoires sur le terrain, même pour quelques minutes. La plupart des accidents arrivent lors d’un passage « rapide ».'},
+ {id:'a02',p:0,adm:1,t:'Administratif',q:'Pour traverser la cour jusqu’à l’atelier, vous :',o:['Empruntez les cheminements piétons et restez visible des conducteurs','Prenez le chemin le plus court entre les engins','Passez derrière les camions, ils ne bougent pas'],e:'Les engins ont de grands angles morts : restez sur les passages prévus.'},
+ {id:'a03',p:0,adm:1,t:'Administratif',q:'Un engin manœuvre près de vous. Comment savoir que le conducteur vous a vu ?',o:['J’établis un contact visuel avec lui et j’attends son signe avant de passer','Il m’a forcément vu, je porte un gilet','Je fais un geste de la main et je passe'],e:'Pas de contact visuel = le conducteur ne vous a pas vu.'},
+ {id:'a04',p:0,adm:1,t:'Administratif',q:'À la bascule, un chauffeur vous demande de venir voir son chargement sur le pont-bascule.',o:['Je ne monte pas sur le camion ni dans la zone de manœuvre : je regarde depuis une zone sûre ou je fais appel au réceptionnaire','Je monte sur la ridelle pour mieux voir','Je passe entre le camion et la cabine pour aller plus vite'],e:'Les zones de manœuvre et de chargement sont réservées au personnel équipé et habilité.'},
+ {id:'a05',p:0,adm:1,t:'Administratif',q:'Vous accompagnez un visiteur ou un client sur le site.',o:['Il porte les EPI demandés et reste avec moi du début à la fin','Je lui montre le chemin et il circule seul','Pas besoin d’EPI, il reste peu de temps'],e:'Un visiteur ne circule jamais seul sur le terrain.'},
+ {id:'a06',p:0,adm:1,t:'Administratif',q:'L’alarme incendie retentit. Que faites-vous ?',o:['J’arrête tout, je quitte le bâtiment par le chemin le plus proche et je rejoins le point de rassemblement','Je finis mon travail en cours puis je sors','Je vais chercher mes affaires et ma voiture'],e:'On évacue tout de suite, sans revenir en arrière.'},
+ {id:'a07',p:0,adm:1,t:'Administratif',q:'Au bureau, un câble traîne au sol en travers du passage.',o:['Je le fais ranger ou je le signale : c’est un risque de chute','Je l’enjambe à chaque fois','Ce n’est pas dangereux dans un bureau'],e:'Les chutes de plain-pied sont aussi des accidents du travail, même au bureau.'},
+ {id:'a08',p:0,adm:1,t:'Administratif',q:'Vous ressentez régulièrement des douleurs au dos ou au cou devant votre écran.',o:['J’en parle à mon responsable ou au conseiller en prévention pour adapter mon poste de travail','Je prends un antidouleur et je continue','C’est normal quand on travaille sur ordinateur'],e:'Le poste écran se règle (hauteur, siège, éclairage) : mieux vaut le signaler tôt.'}];
+WQ.push(...WQ_ADM);
+const W_GEN={fix:['q01','q02'],alc:['q25','q26'],acc:['q23','q27','q28','q29','q30']};
+const W_TH={admT:['Circulation','Stationnement','Déchargement','Chargement','Chutes','Explosion','Incendie'],
+ cour:['Chutes','Manutentions','Déchargement','Bandes transporteuses','Explosion','Produits chimiques','Incendie','Élingues'],
+ eng:['Conduite','Circulation','Stationnement','Déchargement','Chargement','Chutes'],
+ chf:['Chargement','Déchargement','Circulation','Stationnement','Conduite'],
+ out:['Chalumeau','Explosion','Bandes transporteuses','Manutentions','Élingues','Incendie'],
+ meca:['Chutes','Élingues','Bandes transporteuses','Électricité','Produits chimiques','Chalumeau'],
+ vhu:['Produits chimiques','Incendie','Manutentions','Explosion','Chutes']};
+const W_ENG=['Conduite','Circulation','Stationnement'];
+const W_ADM_T='Administratif – bureau uniquement (sans terrain)';
+function wProfs(){return state.epiSheets.filter(s=>!/spectrom/i.test(s.title||'')).slice().sort((a,b)=>(a.code||'').localeCompare(b.code||'')||(a.title||'').localeCompare(b.title||''))}
+function wSheet(w){return w&&w.prof&&w.prof!=='adm'&&w.prof!=='autre'?state.epiSheets.find(s=>s.id===w.prof)||null:null}
+function wFam(w){if(!w||!w.prof||w.prof==='autre')return null;if(w.prof==='adm')return'adm';const s=wSheet(w);if(!s)return null;const t=(s.title||'').toLowerCase();
+  return /administratif/.test(t)?'admT':/conducteur d/.test(t)?'eng':/chauffeur/.test(t)?'chf':/outils industriels/.test(t)?'out':/mécanicien|mecanicien/.test(t)?'meca':/vhu/.test(t)?'vhu':'cour'}
+function wEngOpt(w){const s=wSheet(w);return !!s&&/conduite d/i.test(s.title||'')&&wFam(w)!=='eng'}
+function wProfLabel(w){return w.prof==='adm'?W_ADM_T:w.prof==='autre'?'Autre / visiteur':(wSheet(w)||{}).title||''}
+function wDraw(w){const mk=q=>({id:q.id,ord:wShuffle(q.o.map((_,i)=>i)),a:null});const base=WQ.filter(q=>!q.adm);const fam=wFam(w);
+  if(!fam)return wShuffle(base).slice(0,10).map(mk);
+  const pick=a=>a[Math.floor(Math.random()*a.length)];const gen=[...W_GEN.fix,pick(W_GEN.alc),pick(W_GEN.acc)];
+  let spec;if(fam==='adm')spec=wShuffle(WQ_ADM).slice(0,6);
+  else{const th=new Set([...W_TH[fam],...(w.eng?W_ENG:[])]);const rest=base.filter(q=>!gen.includes(q.id));spec=wShuffle(rest.filter(q=>th.has(q.t))).slice(0,6);
+    if(spec.length<6)spec=spec.concat(wShuffle(rest.filter(q=>!spec.includes(q))).slice(0,6-spec.length))}
+  return wShuffle([...gen.map(wQ),...spec]).map(mk)}
+function wEpiList(w){const s=wSheet(w);return s?(s.oblig||[]):[]}
+function wEpiN(w){return wEpiList(w).filter((_,i)=>(w.epiR||{})[i]).length}
+function wProfHTML(w){const P=wProfs();const eng=wEngOpt(w);
+  return `<div class="field"><label for="w-prof">Profil de poste (oriente le test et les EPI à remettre)</label><select id="w-prof" data-wprof="1"><option value="">— Choisir le profil —</option><option value="adm" ${w.prof==='adm'?'selected':''}>${esc(W_ADM_T)}</option>${P.map(s=>`<option value="${esc(s.id)}" ${w.prof===s.id?'selected':''}>${esc((s.code?s.code+' · ':'')+s.title)}</option>`).join('')}<option value="autre" ${w.prof==='autre'?'selected':''}>Autre / visiteur (questions générales)</option></select></div>
+   ${eng?`<label class="toggle"><input type="checkbox" data-act="weng" ${w.eng?'checked':''}> Avec conduite d’engins (ajoute les questions de conduite)</label>`:''}
+   <span class="hint">${wFam(w)?'Test : 4 questions générales + 6 questions propres au profil.':'Sans profil : 10 questions tirées au hasard dans tout le livret.'}</span>`}
+function wEpiHTML(w){const L=wEpiList(w);if(!L.length)return '';const s=wSheet(w);const n=wEpiN(w);
+  return `<div class="card stack" style="gap:0"><div class="row" style="padding-bottom:6px;align-items:center"><span class="grow"><b>EPI remis</b><br><span class="hint">Fiche EPI ${esc(s.code||'')} · ${n}/${L.length} remis</span></span><button class="btn small" data-act="wepiall">${n===L.length?'Tout décocher':'Tout cocher'}</button></div>
+   ${L.map((d,i)=>`<label class="toggle" style="border-top:1px solid var(--line)"><input type="checkbox" data-act="wepi" data-i="${i}" ${(w.epiR||{})[i]?'checked':''}> ${esc(d)}</label>`).join('')}</div>`}
+function wProfInput(t){if(t.dataset.wprof===undefined)return false;const w=wCur();if(!w)return true;const old=wProfLabel(w);w.prof=t.value;w.epiR={};if(!wEngOpt(w))w.eng=false;
+  const short=t=>String(t||'').replace(/\s*\(avec ou sans conduite d[’']engins\)/i,'').trim();if(!w.job||w.job===old||w.job===short(old))w.job=w.prof==='adm'?'Administratif (bureau)':w.prof==='autre'?'':short((wSheet(w)||{}).title)||w.job;save();keepScroll(vWelcome);return true}
+async function wProfClick(act,b){const w=wCur();switch(act){
+  case 'weng':if(w){w.eng=b.checked;save();keepScroll(vWelcome)}return true;
+  case 'wepi':if(w){w.epiR=w.epiR||{};w.epiR[b.dataset.i]=b.checked;save();keepScroll(vWelcome)}return true;
+  case 'wepiall':if(w){const L=wEpiList(w);const all=wEpiN(w)===L.length;w.epiR={};if(!all)L.forEach((_,i)=>w.epiR[i]=true);save();keepScroll(vWelcome)}return true;
+ }return false}
+/* ---------- rappel de sauvegarde complète ---------- */
+function backupDue(){if(!state.actions.length&&!state.visits.length)return false;const d=state.settings.lastBackup;return !d||daysBetween(d,today())>30}
+function backupBanner(){if(!backupDue())return '';const d=state.settings.lastBackup;
+  return `<div class="card stack" style="border-left:4px solid var(--warn)"><b>Sauvegarde complète à faire</b><span class="hint">${d?`Dernière sauvegarde complète le ${fmt(d)}.`:'Aucune sauvegarde complète enregistrée sur ce téléphone.'} Tes données ne vivent que sur ce téléphone : une sauvegarde par mois suffit.</span><button class="btn small" data-act="fullbackup" style="align-self:flex-start">Créer la sauvegarde complète</button><div class="hint" id="dl-msg"></div></div>`}
 
 /* ===================== DÉMARRAGE ===================== */
 (async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}render()})();
