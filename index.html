@@ -2273,7 +2273,10 @@ function wFails(w){return (w.tries||[]).filter(t=>t.score!=null&&t.score<wPass()
 const W_MAXTRY=3;
 function wStopped(w){return !wPassed(w)&&wFails(w)>=W_MAXTRY}
 function wCppt(w){const t=(w.tries||[]).filter(t=>t.score!=null);if(wPassed(w)){const k=t.indexOf(wBest(w))+1;return 'Réussi en '+k+(k>1?' fois':' fois')}if(wStopped(w))return 'Échec définitif ('+W_MAXTRY+' tentatives)';return t.length?'En cours (tentative '+t.length+' non réussie)':'Test à faire'}
-function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))return w.sigW&&w.sigH&&wDocsN(w)===WDOCS.length?'Validé':'À finaliser';const l=wLast(w);if(l)return 'Test à refaire';return 'En cours'}
+function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))return (w.sigW&&w.sigH&&wDocsN(w)===WDOCS.length)||w.closed?'Validé':'À finaliser';const l=wLast(w);if(l)return 'Test à refaire';return 'En cours'}
+function wMissing(w){const m=[];const d=WDOCS.filter((_,i)=>!(w.docs||{})[i]);if(d.length)m.push(`${d.length} document(s) non coché(s) : ${d.join(' ; ')}`);if(!w.sigW)m.push('Signature de la personne accueillie');if(!w.sigH)m.push('Signature de l’accueillant');return m}
+function wCloseAsk(miss){return new Promise(res=>{const m=modal(`<b>L’accueil n’est pas complet</b><ul style="margin:8px 0 12px 18px;padding:0">${miss.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul><span class="hint">Si ces éléments n’étaient pas nécessaires pour cet accueil, tu peux le clôturer quand même : il passera en « Validé ».</span><div class="stack" style="margin-top:12px"><button class="btn primary" data-c="close">Clôturer quand même et générer le PDF</button><button class="btn" data-c="pdf">Générer le PDF sans clôturer</button><button class="btn" data-c="">Annuler</button></div>`);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){m.remove();res(b.dataset.c||null)}else if(e.target===m)res(null)})})}
 function wPill(w){const s=wStatus(w);return `<span class="pill ${s==='Validé'?'closed':s==='Test à refaire'||s==='Échec définitif'?'late':s==='À finaliser'?'warn':'open'}">${s}</span>`}
 function wQ(id){return WQ.find(q=>q.id===id)}
 function wShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -2310,6 +2313,7 @@ function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accuei
    ${step(4,'Signatures',w.sigW&&w.sigH)}
    <div class="card stack"><span class="hint">La personne accueillie certifie avoir reçu et compris le livret d’accueil sécurité et s’engage à respecter les consignes de sécurité.</span>
     <span class="lbl">Personne accueillie</span>${wSig('sigW','personne accueillie',w.sigW)}<span class="lbl">Accueillant</span>${wSig('sigH','accueillant',w.sigH)}</div>
+   ${pass&&w.closed&&wMissing(w).length?`<div class="card stack" style="gap:6px"><span class="pill closed" style="align-self:flex-start">Clôturé le ${fmt(w.closed)}</span><span class="hint">Clôturé malgré : ${esc(wMissing(w).join(' · '))}</span><button class="btn small" data-act="wreopen" style="align-self:flex-start">Rouvrir l’accueil</button></div>`:''}
    ${pass?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Attestation d’accueil (PDF)</button>`:wStopped(w)?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Rapport d’évaluation (PDF)</button>`:`<div class="card hint">L’attestation est disponible quand le test est réussi (${wPass()}/10 minimum). Elle reprendra aussi les tests ratés.</div>`}
    <div class="hint" id="dl-msg"></div>
    <button class="btn" data-nav="welcomes">Revenir à la liste</button>
@@ -2346,8 +2350,9 @@ async function wClick(act,b){const w=state.welcomes.find(x=>x.id===(b.dataset.id
    case 'wquit':{if(await confirmBox('Interrompre le test ? Les réponses données seront perdues.','Interrompre')){w.tries=w.tries.filter(t=>t.score!=null);save();go('welcome',w.id)}return true}
    case 'wres':{sessionFilter.wtry=+b.dataset.i;go('wres',w.id);return true}
    case 'wsign':{const s=await signPad(b.dataset.k==='sigW'?'personne accueillie':'accueillant');if(s){w[b.dataset.k]=s;save();keepScroll(vWelcome)}return true}
-   case 'wpdf':{try{const bytes=await buildWelcomePdf(w);const file=new File([bytes],`${wPassed(w)?'Attestation':'Rapport evaluation'} accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`,{type:'application/pdf'});
+   case 'wpdf':{if(wPassed(w)&&!w.closed){const miss=wMissing(w);if(miss.length){const r=await wCloseAsk(miss);if(!r)return true;if(r==='close'){w.closed=today();save();toast('Accueil clôturé');vWelcome()}}}try{const bytes=await buildWelcomePdf(w);const file=new File([bytes],`${wPassed(w)?'Attestation':'Rapport evaluation'} accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`,{type:'application/pdf'});
        if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Attestation '+wLabel(w)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("L'attestation n'a pas pu être créée.")}return true}
+   case 'wreopen':{w.closed=null;save();toast('Accueil rouvert');keepScroll(vWelcome);return true}
    case 'wdel':{if(await confirmBox('Supprimer cet accueil ?','Supprimer')){state.welcomes=state.welcomes.filter(x=>x!==w);save();toast('Accueil supprimé');go('welcomes')}return true}
   }return false}
 function wInput(t){if(!t.dataset.wf)return false;const w=wCur();if(!w)return true;w[t.dataset.wf]=t.value;save();return true}
