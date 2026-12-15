@@ -324,8 +324,8 @@ function siteCounts(siteId){const a=state.actions.filter(x=>x.site===siteId);ret
 let view='hub', viewArg=null, openSec=null;
 function go(v,arg){view=v;viewArg=arg;render();window.scrollTo(0,0)}
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',lev:'hub',levsite:'hub',settings:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',lev:'hub',levsite:'hub',settings:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -625,7 +625,7 @@ document.addEventListener('input',e=>{const t=e.target;if(p360Input(t))return;co
   else if(t.dataset.sfield){state.settings[t.dataset.sfield]=t.dataset.sfield==='alertDays'?(+t.value||45):t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(habChange(t))return;
+  if(habChange(t)||dosChange(t))return;
   if(t.dataset.field==='resp'){const v=cur();const a=v.answers[t.dataset.key];a.act.resp=t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}
   else if(t.dataset.act==='fsite'){filt.site=t.value;vActions()}});
@@ -1490,7 +1490,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await dosClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1518,7 +1518,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t))return true;
+  if(pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -1882,7 +1882,7 @@ function habState(w,h){const e=habEnd(w,h);if(e===null)return null;if(e==='nodur
 function habEndTxt(e){return e==='none'?'Sans échéance':e==='nodur'?'Durée de validité à définir':e?fmt(e):'Date à encoder'}
 function hwStats(w){const L=habCat().map(h=>habState(w,h)).filter(Boolean);return{n:L.length,past:L.filter(s=>s==='past').length,soon:L.filter(s=>s==='soon').length,nod:L.filter(s=>s==='nodate').length,dur:L.filter(s=>s==='nodur').length}}
 function hwPills(w){const s=hwStats(w);return `<span class="pill">${s.n} habilitation(s)</span>${s.past?`<span class="pill late">${s.past} échue(s)</span>`:''}${s.soon?`<span class="pill warn">${s.soon} à renouveler</span>`:''}${s.nod?`<span class="pill na">${s.nod} date(s) à encoder</span>`:''}${s.dur?`<span class="pill na">${s.dur} durée(s) à définir</span>`:''}`}
-function vHabs(){setHeader('Habilitations',state.workers.length+' travailleur(s)');const q=habNorm(sessionFilter.habq||'');const fs=sessionFilter.habsite||'';
+function vHabs(){setHeader('Travailleurs',state.workers.length+' dossier(s) · habilitations, accueil, EPI, formations');const q=habNorm(sessionFilter.habq||'');const fs=sessionFilter.habsite||'';
   const L=state.workers.filter(w=>(!q||habNorm(w.first+w.last+w.job).includes(q))&&(!fs||w.site===fs)).sort(hwSort);
   const all=state.workers.map(hwStats);const past=all.reduce((s,x)=>s+x.past,0),soon=all.reduce((s,x)=>s+x.soon,0);
   $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="hwnew">${ico('badge',22)} Nouveau travailleur</button>
@@ -1892,7 +1892,7 @@ function vHabs(){setHeader('Habilitations',state.workers.length+' travailleur(s)
    <div class="stack" id="hablist">${L.length?L.map(w=>`<button class="site" data-act="hwopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(hwName(w))}</div><div class="meta">${esc([w.job,w.site?site(w.site).name:''].filter(Boolean).join(' · ')||'Fonction et site à compléter')}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${hwPills(w)}</div></div></button>`).join(''):'<div class="empty">Aucun travailleur. Ajoute-en un ou importe le registre Excel.</div>'}</div>
    <div class="card stack"><b>Cartes et registre</b>
     <button class="btn" data-act="habsheet" data-v="${esc(fs)}">Planche de cartes A4 (PDF)${fs?' · '+esc(site(fs).name):' · tous les sites'}</button>
-    <button class="btn" data-act="habxl">Registre Excel (télécharger)</button>
+    <button class="btn" data-act="habxl">Dossiers travailleurs (Excel)</button>
     <button class="btn" data-act="habimp">Importer le registre Excel</button><input type="file" id="habxlin" accept=".xlsx" hidden>
     <button class="btn" data-nav="habcat">Habilitations et texte du verso</button><span class="hint" id="dl-msg"></span></div>
    <button class="btn" data-nav="hub">Retour à l'accueil</button></div>`}
@@ -1905,6 +1905,7 @@ function vHabW(){const w=hwCur();if(!w)return go('habs');setHeader(hwName(w),w.c
      return `<div class="card stack" style="gap:8px;${st==='past'?'border-color:var(--nok)':st==='soon'?'border-color:var(--warn)':''}"><label class="toggle"><input type="checkbox" data-act="hwhab" data-h="${h.id}" ${x.on?'checked':''}> <b>${esc(h.name)}</b><span class="hint" style="margin-left:auto">${h.months===''||h.months==null?'durée à définir':+h.months?'validité '+h.months+' mois':'sans échéance'}</span></label>
       ${x.on?`<div class="row"><div class="field"><label>Date de formation / obtention</label><input type="date" data-hwd="${h.id}|date" value="${esc(x.date||'')}"></div><div class="field"><label>Fin de validité (si différente)</label><input type="date" data-hwd="${h.id}|end" value="${esc(x.end||'')}"></div></div>
        <span class="pill ${st==='past'?'late':st==='soon'?'warn':st==='nodate'||st==='nodur'?'na':'closed'}" style="align-self:flex-start">${st==='past'?'Échue le ':st==='soon'?'À renouveler · fin le ':e==='none'||st==='nodate'||st==='nodur'?'':'Valable jusqu’au '}${habEndTxt(e)}</span>`:''}</div>`}).join('')}
+   ${hwDossierHtml(w)}
    <div class="card stack"><button class="btn primary big" data-act="hwcard">Carte recto verso (PDF)</button><span class="hint">Format carte bancaire 85,6 × 54 mm. Seules les habilitations valides sont imprimées.</span><span class="hint" id="dl-msg"></span>
     <button class="btn danger" data-act="hwdel">Supprimer ce travailleur</button></div>
    <button class="btn" data-nav="habs">Retour à la liste</button></div>`}
@@ -1939,7 +1940,7 @@ async function habClick(act,b){if(!/^(hw|hab|hcat)/.test(act))return false;const
    case 'habsheet':{const sid=b.dataset.v;const L=state.workers.filter(x=>(!sid||x.site===sid)&&(x.first||x.last)&&habCard(x).ok.length).sort(hwSort);if(!L.length){toast('Aucune carte à imprimer (habilitations valides requises).');return true}
      for(const x of L)if(!x.card){x.card='HAB-'+String(state.settings.nextHab||1).padStart(4,'0');state.settings.nextHab=(state.settings.nextHab||1)+1;x.issued=today()}save();
      try{await saveFile(`Cartes habilitation ${sid?site(sid).name:'tous sites'} ${today()}.pdf`,new Blob([await buildHabCardPdf(L,true)],{type:'application/pdf'}))}catch(e){console.error(e);toast("La planche n'a pas pu être créée.")}return true}
-   case 'habxl':{try{await saveFile(`${today()}_Registre_Tous sites_Habilitations.xlsx`,new Blob([buildHabWorkbook()],{type:XLSX_T}))}catch(e){console.error(e);toast("L'Excel n'a pas pu être créé.")}return true}
+   case 'habxl':{try{await saveFile(`${today()}_Registre_Tous sites_Dossiers travailleurs.xlsx`,new Blob([buildHabWorkbook()],{type:XLSX_T}))}catch(e){console.error(e);toast("L'Excel n'a pas pu être créé.")}return true}
    case 'habimp':$('#habxlin').click();return true;
    case 'habsig':state.settings.habSig=b.checked;save();return true;
    case 'hcatadd':{habCat().push({id:'h'+uid(),name:'Nouvelle habilitation',months:'',note:''});save();vHabCat();window.scrollTo(0,document.body.scrollHeight);return true}
@@ -1957,10 +1958,10 @@ async function buildHabCardPdf(L,sheet){const pdf=new PDF();const MM=72/25.4,CWd
     pdf.rect(x,Y(32),CWd,S(2.6),RED);pdf.rect(x,Y(34.6),CWd,S(27),INK);
     pdf.text(fit(hwName(w),S(10.5),true,S(225)),X(8.5),Y(48.5),{size:S(10.5),bold:true,color:WHITE});
     pdf.text(fit([w.job,w.site?site(w.site).name:''].filter(Boolean).join(' · '),S(5.6),false,S(225)),X(8.5),Y(57),{size:S(5.6),color:'#D9D9D9'});
-    const H=habCard(w).ok;const rows=Math.ceil(H.length/2)||1;const rh=Math.min(12,70/rows);const fs=Math.min(6.2,rh*0.55);
-    H.forEach(([h,e],i)=>{const c=i%2,r=Math.floor(i/2);const cx=X(8.5+c*117.5),cy=Y(68+r*rh);const cw=S(108.5);
-      const dt=e==='none'?'sans échéance':'fin '+fmt(e).slice(3);pdf.text(dt,cx+cw,cy+S(rh*0.62),{size:S(fs*0.82),align:'right',color:GREY});
-      pdf.text(fit(h.name,S(fs),true,cw-pdf.tw(dt,S(fs*0.82),false)-S(4)),cx,cy+S(rh*0.62),{size:S(fs),bold:true,color:INK});pdf.line(cx,cy+S(rh-1.2),cx+cw,cy+S(rh-1.2),LINE,S(0.4))});
+    const H=habCard(w).ok;const rows=Math.ceil(H.length/2)||1;const rh=Math.min(12,70/rows);const fs=Math.min(w.card?5.7:6.2,rh*0.55);if(w.card){habQrPdf(pdf,w,X(196),Y(66),S(40));pdf.text('Situation à jour',X(216),Y(111),{size:S(3.8),align:'center',color:GREY})}
+    H.forEach(([h,e],i)=>{const c=i%2,r=Math.floor(i/2);const qr=!!w.card;const cx=X(8.5+c*(qr?92:117.5)),cy=Y(68+r*rh);const cw=S(qr?86:108.5);
+      const dt=e==='none'?'permanente':'fin '+fmt(e).slice(3);pdf.text(dt,cx+cw,cy+S(rh*0.62),{size:S(fs*0.8),align:'right',color:GREY});
+      pdf.text(fit(h.name,S(fs),true,cw-pdf.tw(dt,S(fs*0.8),false)-S(3)),cx,cy+S(rh*0.62),{size:S(fs),bold:true,color:INK});pdf.line(cx,cy+S(rh-1.2),cx+cw,cy+S(rh-1.2),LINE,S(0.4))});
     pdf.text('Délivrée le '+fmt(w.issued||today()),X(8.5),Y(147),{size:S(4.6),color:'#7F7F7F'});pdf.text('Valable jusqu’à la date indiquée par habilitation',X(234),Y(147),{size:S(4.6),align:'right',color:'#7F7F7F'})};
   const verso=(w,x,y)=>{const K=CWd/242.65;const X=v=>x+v*K,Y=v=>y+v*K,S=v=>v*K;pdf.rect(x,y,CWd,CHt,WHITE);
     pdf.text(String(state.settings.habBackT??HAB_BACK_T).toUpperCase(),X(9.6),Y(15),{size:S(6.4),bold:true,color:RED});let yy=Y(26);const sig=state.settings.habSig!==false;const lim=Y(sig?112:132);
@@ -1977,7 +1978,7 @@ async function buildHabCardPdf(L,sheet){const pdf=new PDF();const MM=72/25.4,CWd
   return pdf.output()}
 function buildHabWorkbook(){xlStyles();const C=habCat();const W=state.workers.slice().sort(hwSort);const T=today();
   const cnt=st=>W.reduce((s,w)=>s+C.filter(h=>habState(w,h)===st).length,0);const tot=W.reduce((s,w)=>s+C.filter(h=>habState(w,h)).length,0);
-  const D=XS('Tableau de bord',[14,14,14,14,14,14,14,14,14,14,14,14],FAM.pilot);D.banner('Habilitations des travailleurs',`Situation au ${fmt(T)} · « à renouveler » = fin dans les ${HAB_SOON} jours`);
+  const D=XS('Tableau de bord',[14,14,14,14,14,14,14,14,14,14,14,14],FAM.pilot);D.banner('Dossiers travailleurs',`Situation au ${fmt(T)} · « à renouveler » = fin dans les ${HAB_SOON} jours`);
   D.tiles([{l:'Travailleurs',v:W.length},{l:'Habilitations',v:tot},{l:'Valides',v:cnt('ok'),tone:'green'},{l:'À renouveler',v:cnt('soon'),tone:cnt('soon')?'amber':''},{l:'Échues',v:cnt('past'),tone:cnt('past')?'red':''},{l:'Date ou durée à compléter',v:cnt('nodate')+cnt('nodur'),tone:cnt('nodate')+cnt('nodur')?'amber':''}]);
   D.section('1. Par habilitation');D.head([{v:'Habilitation',span:3},{v:'Validité (mois)',span:2},{v:'Habilités',span:2},{v:'Valides',span:1},{v:'À renouveler',span:2},{v:'Échues',span:2}]);
   for(const h of C){const st=W.map(w=>habState(w,h)).filter(Boolean);const n=x=>st.filter(s=>s===x).length;D.row([{v:h.name,s:X.bold,span:3},{v:h.months===''||h.months==null?'À définir':+h.months?+h.months:'Sans échéance',s:X.num,span:2},{v:st.length,s:X.num,span:2},{v:n('ok'),s:X.num},{v:n('soon'),s:n('soon')?X.yellow:X.num,span:2},{v:n('past'),s:n('past')?X.red:X.num,span:2}])}
@@ -1994,7 +1995,16 @@ function buildHabWorkbook(){xlStyles();const C=habCat();const W=state.workers.sl
   E.sh.freeze={row:h2+1,col:2};
   const H=XS('Habilitations',[28,16,50],FAM.doc);H.banner('Habilitations','Catalogue : la validité en mois sert au calcul des fins de validité (0 = sans échéance, vide = à définir)');
   H.head(['Habilitation','Validité (mois)','Remarque (organisme, recyclage…)'],30);for(const h of C)H.row([{v:h.name,s:X.bold},h.months!==''&&h.months!=null?{v:+h.months,s:X.num}:{v:'',s:X.num},{v:h.note||'',s:X.txt}]);
-  return workbookZip([D.sh,R.sh,E.sh,H.sh])}
+  const TW=XS('Travailleurs',[16,18,20,13,11,13,10,10,10,14,13,14,22,11],FAM.act);TW.banner('Travailleurs','Synthèse par travailleur : habilitations, accueil sécurité, EPI et formations');
+  const h3=TW.head(['Prénom','NOM','Fonction','Site','N° de carte','Habilitations','Échues','À renouveler','À compléter','Accueil (date)','Accueil (statut)','EPI remis','Fiche EPI','Formations'],30);
+  for(const w of W){const st=C.map(h=>habState(w,h)).filter(Boolean);const v=hwWelcome(w);const sh=v&&wSheet(v);const EL=v?wEpiList(v):[];
+    TW.row([{v:w.first||'',s:X.txt},{v:(w.last||'').toUpperCase(),s:X.bold},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:w.card||'',s:X.num},{v:st.length,s:X.num},{v:st.filter(x=>x==='past').length,s:st.includes('past')?X.red:X.num},{v:st.filter(x=>x==='soon').length,s:st.includes('soon')?X.yellow:X.num},{v:st.filter(x=>x==='nodate'||x==='nodur').length,s:X.num},
+      v&&v.date?{v:v.date,d:1,s:X.date}:{v:'—',s:X.num},{v:v?wStatus(v):'Aucun accueil',s:v?(wStatus(v)==='Validé'?X.greenc:X.yellow):X.num},{v:EL.length?wEpiN(v)+' / '+EL.length:'—',s:X.num},{v:sh?(sh.code||'')+' '+(sh.title||''):'',s:X.txt},{v:(w.forms||[]).length,s:X.num}])}
+  TW.sh.freeze={row:h3+1,col:2};
+  const FO=XS('Formations',[16,18,13,40,24,12],FAM.doc);FO.banner('Formations','Une ligne par formation suivie · saisie possible ici, puis import dans l’appli');
+  FO.head(['Prénom','NOM','Date','Intitulé','Organisme','Attestation'],30);
+  for(const w of W)for(const x of (w.forms||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')))FO.row([{v:w.first||'',s:X.txt},{v:(w.last||'').toUpperCase(),s:X.bold},x.date?{v:x.date,d:1,s:X.date}:{v:'',s:X.txt},{v:x.title||'',s:X.txt},{v:x.org||'',s:X.txt},{v:x.att?'Oui':'Non',s:x.att?X.greenc:X.num}]);
+  return workbookZip([D.sh,TW.sh,R.sh,E.sh,FO.sh,H.sh])}
 async function habReadSheets(buf){const z=await unzip(buf);const P=new DOMParser();const wb=P.parseFromString(await z.get('xl/workbook.xml'),'application/xml');const rels=P.parseFromString(await z.get('xl/_rels/workbook.xml.rels'),'application/xml');
   let shared=[];const ss=await z.get('xl/sharedStrings.xml');if(ss){const sd=P.parseFromString(ss,'application/xml');shared=[...sd.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
   const out={};for(const s of wb.getElementsByTagName('sheet')){const rid=s.getAttribute('r:id')||s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let tg=null;for(const r of rels.getElementsByTagName('Relationship'))if(r.getAttribute('Id')===rid)tg=r.getAttribute('Target');if(!tg)continue;
@@ -2014,7 +2024,10 @@ async function habImport(file){try{const S=await habReadSheets(await file.arrayB
     let w=state.workers.find(x=>habNorm(x.first)===habNorm(first)&&habNorm(x.last)===habNorm(last));if(!w){w={id:uid(),first,last:last.toUpperCase(),job:'',site:'',card:'',hab:{}};state.workers.push(w);nw++}else nu++;
     if(r[2])w.job=String(r[2]).trim();if(r[3]){const s=state.sites.find(x=>habNorm(x.name)===habNorm(r[3])||habNorm(x.id)===habNorm(r[3]));if(s)w.site=s.id}if(r[4]&&!w.card)w.card=String(r[4]).trim();
     w.hab=w.hab||{};for(const [c,h] of cols){const v=r[c];if(v===''||v==null)continue;const d=habDate(v);w.hab[h.id]=w.hab[h.id]||{};w.hab[h.id].on=true;if(d)w.hab[h.id].date=d;nh++}}
-  save();toast(`Registre importé : ${nw} travailleur(s) ajouté(s), ${nu} mis à jour, ${nh} habilitation(s)${nc?', '+nc+' habilitation(s) ajoutée(s) au catalogue':''}`);vHabs()}
+  let nf=0;const FS=S['Formations'];if(FS){const j=find(FS,'Prénom');if(j>=0)for(const r of FS.slice(j+1)){if(!r)continue;const first=String(r[0]??'').trim(),last=String(r[1]??'').trim(),title=String(r[3]??'').trim();if((!first&&!last)||!title)continue;
+    let w=state.workers.find(x=>habNorm(x.first)===habNorm(first)&&habNorm(x.last)===habNorm(last));if(!w){w={id:uid(),first,last:last.toUpperCase(),job:'',site:'',card:'',hab:{}};state.workers.push(w);nw++}
+    const d=habDate(r[2])||'';w.forms=w.forms||[];if(w.forms.some(x=>(x.date||'')===d&&habNorm(x.title)===habNorm(title)))continue;w.forms.push({id:uid(),date:d,title,org:String(r[4]??'').trim(),att:/^(oui|yes|x|1|true)$/i.test(String(r[5]??'').trim())});nf++}}
+  save();toast(`Registre importé : ${nw} travailleur(s) ajouté(s), ${nu} mis à jour, ${nh} habilitation(s)${nf?', '+nf+' formation(s)':''}${nc?', '+nc+' habilitation(s) ajoutée(s) au catalogue':''}`);vHabs()}
  catch(e){console.error(e);toast(e.message&&e.message.length<120?e.message:"Le fichier n'a pas pu être lu.")}}
 
 /* ===================== TABLEAU DE BORD (tablette) ===================== */
@@ -2080,6 +2093,124 @@ function kpiFit(){const g=document.querySelector('.kpi-cards');if(!g)return;cons
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kpi-wide'))kpiFit()});
 async function kpiClick(act,b){if(act!=='kpizoom')return false;const {cards}=kpiCards();const c=cards.find(x=>x.id===b.dataset.id);if(!c)return true;
   const m=modal(`<div class="kpi-zoom"><div class="row"><div class="grow"><b style="font-size:20px">${esc(c.t)}</b><div class="hint">${esc(c.s)}</div></div><button class="btn" data-kpiclose>Fermer</button></div><div class="kpi-zb">${c.h}</div></div>`);m.classList.add('kpi-modal');m.addEventListener('click',e=>{if(e.target.closest('[data-kpiclose]'))m.remove()});return true}
+
+/* ---------- QR code (mode octet, correction M, versions 1 à 6) ---------- */
+function qrMatrix(text){const data=[...new TextEncoder().encode(text)];const EC=[10,16,26,18,24,16],NB=[1,1,2,2,2,4],AL=[[],[6,18],[6,22],[6,26],[6,30],[6,34]];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55}return Math.floor(r/8)};
+  let ver=0;for(let v=1;v<=6;v++){if(raw(v)-EC[v-1]*NB[v-1]>=data.length+2){ver=v;break}}if(!ver)throw new Error('QR : texte trop long');
+  const size=ver*4+17,cap=raw(ver)-EC[ver-1]*NB[ver-1];
+  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1)};put(4,4);put(data.length,8);data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+  for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const ecl=EC[ver-1],nb=NB[ver-1],rc=raw(ver);const div=new Array(ecl).fill(0);div[ecl-1]=1;let root=1;
+  for(let i=0;i<ecl;i++){for(let j=0;j<ecl;j++){div[j]=mul(div[j],root);if(j+1<ecl)div[j]^=div[j+1]}root=mul(root,2)}
+  const rem=d=>{const r=new Array(ecl).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<ecl;i++)r[i]^=mul(div[i],f)}return r};
+  const nShort=nb-rc%nb,sLen=Math.floor(rc/nb);const blocks=[];for(let i=0,k=0;i<nb;i++){const dl=sLen-ecl+(i<nShort?0:1);const d=cw.slice(k,k+dl);k+=dl;const e=rem(d);if(i<nShort)d.push(0);blocks.push(d.concat(e))}
+  const out=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sLen-ecl||j>=nShort)out.push(b[i])});
+  const M=[...Array(size)].map(()=>new Array(size).fill(false)),F=[...Array(size)].map(()=>new Array(size).fill(false));
+  const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=size||y>=size)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));set(x,y,d!==2&&d!==4)}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  const al=AL[ver-1];for(const a of al)for(const b of al){if((a===6&&b===6)||(a===6&&b===al[al.length-1])||(a===al[al.length-1]&&b===6))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;const g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true)};
+  fmt(0);
+  let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=right-j;const up=((right+1)&2)===0;const y=up?size-1-v:v;
+    if(!F[y][x]&&i<out.length*8){M[y][x]=((out[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+  const mk=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0;for(let k=0;k<2;k++)for(let a=0;a<size;a++){let run=1;for(let b=1;b<size;b++){const c=k?M[b][a]:M[a][b],pv=k?M[b-1][a]:M[a][b-1];if(c===pv){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    let dk=0;for(const r of M)for(const c of r)if(c)dk++;p+=Math.floor(Math.abs(dk*20-size*size*10)/(size*size))*10;return p};
+  let best=0,bp=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);return M}
+function qrSvg(text,px){const M=qrMatrix(text),n=M.length,q=4;let d='';M.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+q} ${y+q}h1v1h-1z`}));return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" width="${px||200}" height="${px||200}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+/* ===================== À FAIRE (échéances consolidées) ===================== */
+IC.todo='<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5"/><circle cx="5" cy="18" r="1.6"/>';
+function todoData(){const T=today(),m=ym(T),Y=T.slice(0,4);const S=[];const sec=(k,t,ic,items)=>{if(items.length)S.push({k,t,ic,items})};
+  // contrôles du mois
+  const nav={bx:'boxes',fx:'fire',tp:'belts'};const ci=[];for(const d of ctlDefs()){const L=d.sites.map(s=>[s,d.status(s.id,m).state]).filter(([,st])=>st==='late'||st==='todo');if(!L.length)continue;const lt=L.filter(([,st])=>st==='late');ci.push({t:`${d.name} · ${L.length} site(s) sur ${d.sites.length}`,d:L.map(([s,st])=>s.name+(st==='late'?' (en retard)':'')).join(', '),st:lt.length?'late':'open',p:lt.length?lt.length+' en retard':'À faire',nav:nav[d.key]||'controls'})}
+  sec('ctl',`Contrôles internes · ${monthLabel(m)}`,'ctl',ci);
+  // échéances (organisme, arrêts d'urgence, péremptions, levage)
+  sec('dl','Échéances des contrôles','ctl',ctlDeadlines().map(x=>({t:`${x.ctl} · ${x.site}`,d:x.obj,st:x.st==='soon'?'warn':x.st==='enc'?'na':'late',p:x.st==='soon'?'avant '+x.disp:x.st==='enc'?'à encoder':'échue '+x.disp,nav:x.ctl.startsWith('Levage')?'lev':x.ctl.startsWith('Boîtes')?'boxes':x.ctl.startsWith('Bandes')?'belts':'fire'})));
+  // actions
+  const late=state.actions.filter(a=>situation(a)==='En retard').sort((a,b)=>(a.due||'')<(b.due||'')?-1:1);
+  const soon=state.actions.filter(a=>situation(a)==='Ouverte'&&a.due&&daysBetween(T,a.due)<=14).sort((a,b)=>a.due<b.due?-1:1);
+  sec('al',`Actions en retard (${late.length})`,'list',late.slice(0,12).map(a=>({t:`N° ${a.num} · ${site(a.site).name}`,d:a.text+(a.resp?' · '+a.resp:''),st:'late',p:'depuis le '+fmt(a.due),act:'todoacts',v:'late'})).concat(late.length>12?[{t:`… et ${late.length-12} autre(s)`,d:'Voir le plan d’actions',st:'late',p:'',act:'todoacts',v:'late'}]:[]));
+  sec('as','Actions à échéance dans les 15 jours','list',soon.map(a=>({t:`N° ${a.num} · ${site(a.site).name}`,d:a.text+(a.resp?' · '+a.resp:''),st:'warn',p:'le '+fmt(a.due),act:'todoacts',v:'open'})));
+  // visites
+  sec('vi','Sites à visiter','visit',state.sites.map(s=>{const lv=lastVisitDate(s.id);const d=lv?daysBetween(lv,T):null;return d===null||d>state.settings.alertDays?{t:s.name,d:lv?`dernière visite il y a ${d} jours`:'aucune visite enregistrée',st:'warn',p:lv?fmt(lv):'—',act:'newvisit',site:s.id}:null}).filter(Boolean));
+  // habilitations
+  const hi=[];for(const w of state.workers)for(const h of habCat()){const s=habState(w,h);if(!s||s==='ok')continue;const e=habEnd(w,h);hi.push({t:`${hwName(w)} · ${h.name}`,d:s==='past'?'habilitation échue':s==='soon'?'à renouveler':s==='nodur'?'durée de validité à définir dans le catalogue':'date de formation à encoder',st:s==='past'?'late':s==='soon'?'warn':'na',p:s==='past'||s==='soon'?fmt(e):'à compléter',act:'hwopen',id:w.id,o:s==='past'?0:s==='soon'?1:2})}
+  hi.sort((a,b)=>a.o-b.o);const hd=hi.filter(x=>x.o<2),hn=hi.filter(x=>x.o===2);
+  sec('hb','Habilitations','badge',hd.concat(hn.length?[{t:`${hn.length} donnée(s) à compléter`,d:'dates de formation ou durées de validité manquantes',st:'na',p:'',nav:'habs'}]:[]));
+  // accueils
+  sec('wa','Accueils sécurité à finaliser','hello',state.welcomes.filter(w=>['À finaliser','Test à refaire','En cours'].includes(wStatus(w))).map(w=>({t:`${wLabel(w)} · ${w.name||'(nom à compléter)'}`,d:(w.site?site(w.site).name+' · ':'')+fmt(w.date),st:wStatus(w)==='Test à refaire'?'late':'warn',p:wStatus(w),act:'wopen',id:w.id})));
+  // FDS
+  const fr=state.fds.filter(f=>fdsState(f)[1]==='À remplacer').length,fv=state.fds.filter(f=>fdsState(f)[1]==='À vérifier').length,fq=state.fds.filter(f=>fdsState(f)[1]==='Date ?').length;
+  sec('fd','Fiches de données de sécurité','fds',[fr&&{t:`${fr} FDS à remplacer`,d:`plus de ${FDS_MAXAGE} ans ou format ancien : demander la version à jour`,st:'late',p:'',nav:'fdslist'},fv&&{t:`${fv} FDS à vérifier`,d:'arrivent à 5 ans dans l’année',st:'warn',p:'',nav:'fdslist'},fq&&{t:`${fq} FDS sans date de révision`,d:'à compléter',st:'na',p:'',nav:'fdslist'}].filter(Boolean));
+  // terrain, comité, permis, 3FV, audits
+  sec('rq','Demandes terrain en attente','req',state.requests.filter(r=>r.status==='Reçue'||r.status==='En cours').map(r=>({t:`${rqLabel(r)} · ${r.site?site(r.site).name:''}`,d:r.text||'',st:r.status==='Reçue'?'warn':'open',p:r.status,nav:'reqs'})));
+  sec('pf','Permis feu','fire',state.permits.filter(p=>['Actif','Expiré'].includes(pfStatus(p))).map(p=>({t:`${pfLabel(p)} · ${p.site?site(p.site).name:''}`,d:pfStatus(p)==='Expiré'?'à clôturer (contrôle de fin de travaux)':'en cours',st:pfStatus(p)==='Expiré'?'late':'open',p:pfStatus(p),nav:'permits'})));
+  const cmn=state.committee.filter(cmPending).length;sec('cm','Avis du comité','cmt',cmn?[{t:`${cmn} point(s) à présenter au CPPT`,d:'3 feux verts, EPI, analyses de risques',st:'warn',p:'',nav:'cmt'}]:[]);
+  sec('fv','Dossiers 3 feux verts en cours','fv',state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).map(d=>({t:fvLabel(d)+' · '+(d.designation||'(sans nom)'),d:fvStatus(d)[0]+(d.site?' · '+site(d.site).name:''),st:fvStatus(d)[1]==='warn'?'warn':'open',p:'',act:'fvopen',id:d.id})));
+  const ai=[];if(!state.audits.some(a=>a.kind==='spf'&&String(a.year)===Y&&a.status==='done'))ai.push({t:`Audit « Visite SPF » ${Y}`,d:'auto-évaluation annuelle à réaliser',st:'warn',p:'',nav:'audits'});
+  for(const a of state.audits.filter(a=>a.status!=='done'))ai.push({t:auLabel(a),d:'audit en cours',st:'open',p:(()=>{const s=auStats(a);return s.todo+' point(s) non évalué(s)'})(),act:'auopen',id:a.id});
+  sec('au','Audits internes','audit',ai);
+  return S}
+function todoCount(){return todoData().reduce((n,s)=>n+s.items.filter(i=>i.st==='late').length,0)}
+function vTodo(){const S=todoData();const n=S.reduce((s,x)=>s+x.items.length,0),lt=S.reduce((s,x)=>s+x.items.filter(i=>i.st==='late').length,0);setHeader('À faire',n?`${n} point(s) · ${lt} en retard`:'Tout est à jour');
+  const pill=i=>i.p?`<span class="pill ${i.st==='late'?'late':i.st==='warn'?'warn':i.st==='na'?'na':'open'}">${esc(i.p)}</span>`:'';
+  const btn=i=>{const a=i.nav?`data-nav="${i.nav}"`:`data-act="${i.act}"${i.id?` data-id="${esc(i.id)}"`:''}${i.v?` data-v="${esc(i.v)}"`:''}${i.site?` data-site="${esc(i.site)}"`:''}`;return `<button class="site" ${a} style="${i.st==='late'?'border-left:4px solid var(--nok)':i.st==='warn'?'border-left:4px solid var(--warn)':''}"><div class="grow"><div class="nm" style="font-size:15px">${esc(i.t)}</div><div class="meta">${esc(i.d||'')}</div></div>${pill(i)}</button>`};
+  $('#app').innerHTML=`<div class="stack">${n?`<div class="tiles"><div class="tile"><b style="color:${lt?'var(--nok)':'var(--ok)'}">${lt}</b><span>en retard ou échu</span></div><div class="tile"><b style="color:var(--warn)">${S.reduce((s,x)=>s+x.items.filter(i=>i.st==='warn').length,0)}</b><span>à prévoir</span></div><div class="tile"><b>${n}</b><span>point(s) au total</span></div></div>`:''}
+   ${S.length?S.map(s=>`<div class="stack" style="gap:6px"><span class="lbl" style="display:flex;align-items:center;gap:8px">${ico(s.ic,18)} ${esc(s.t)}</span>${s.items.map(btn).join('')}</div>`).join(''):'<div class="card stack" style="align-items:center;text-align:center;padding:28px"><b style="font-size:18px">Tout est à jour</b><span class="hint">Aucun contrôle, action, habilitation ou échéance en attente.</span></div>'}
+   <button class="btn" data-nav="hub">Retour à l'accueil</button></div>`}
+async function todoClick(act,b){if(act!=='todoacts')return false;filt.sit=b.dataset.v||'late';filt.site='';go('actions');return true}
+
+/* ===================== DOSSIER TRAVAILLEUR (accueil, EPI, formations) ===================== */
+function hwWelcome(w){if(w.welcomeId){const x=state.welcomes.find(v=>v.id===w.welcomeId);if(x)return x}if(w.welcomeId===false)return null;
+  const f=habNorm(w.first),l=habNorm(w.last);if(!f||!l)return null;const L=state.welcomes.filter(v=>{const n=habNorm(v.name);return n===f+l||n===l+f||(n.includes(f)&&n.includes(l))});return L.sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null}
+function hwDossierHtml(w){const v=hwWelcome(w);const F=(w.forms||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));const sh=v&&wSheet(v);const EL=v?wEpiList(v):[];
+  const cand=state.welcomes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<span class="lbl">Accueil sécurité</span><div class="card stack" style="gap:8px">${v?`<div class="row"><div class="grow"><b>${esc(wLabel(v))} · ${fmt(v.date)}</b><div class="hint">${esc([v.status,v.company,v.site?site(v.site).name:''].filter(Boolean).join(' · '))}</div></div>${wPill(v)}</div><div class="row"><button class="btn small" data-act="wopen" data-id="${v.id}">Ouvrir l’accueil</button>${w.welcomeId?'':'<span class="hint">rattaché automatiquement par le nom</span>'}</div>`:'<span class="hint">Aucun accueil rattaché.</span>'}
+    <div class="field"><label for="hw-wl">Rattacher un autre accueil</label><select id="hw-wl" data-hwwel="1"><option value="">${v&&!w.welcomeId?'Automatique (par le nom)':'— choisir —'}</option><option value="none" ${w.welcomeId===false?'selected':''}>Aucun accueil</option>${cand.map(x=>`<option value="${x.id}" ${w.welcomeId===x.id?'selected':''}>${esc(wLabel(x)+' · '+(x.name||'?')+' · '+fmt(x.date))}</option>`).join('')}</select></div></div>
+   <span class="lbl">EPI</span><div class="card stack" style="gap:6px">${sh?`<b>Fiche EPI ${esc(sh.code||'')} · ${esc(sh.title||'')}</b><span class="hint">${EL.length?`${wEpiN(v)}/${EL.length} EPI remis lors de l’accueil`:'Aucun EPI listé sur la fiche'}</span>${EL.map((d,i)=>`<span class="hint">${(v.epiR||{})[i]?'✔':'✘'} ${esc(d)}</span>`).join('')}`:'<span class="hint">Pas de fiche EPI liée (elle se choisit dans l’accueil sécurité).</span>'}</div>
+   <span class="lbl">Formations</span><div class="card stack" style="gap:10px">${F.length?F.map(x=>`<div class="stack" style="gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px"><div class="row"><div class="field"><label>Date</label><input type="date" data-hwf="${x.id}|date" value="${esc(x.date||'')}"></div><div class="field"><label>Intitulé</label><input data-hwf="${x.id}|title" value="${esc(x.title||'')}"></div></div>
+      <div class="row"><div class="field"><label>Organisme</label><input data-hwf="${x.id}|org" value="${esc(x.org||'')}"></div><label class="toggle" style="align-self:flex-end"><input type="checkbox" data-act="hwfatt" data-id="${x.id}" ${x.att?'checked':''}> Attestation reçue</label><button class="btn small danger" data-act="hwfdel" data-id="${x.id}" style="align-self:flex-end">Supprimer</button></div></div>`).join(''):'<span class="hint">Aucune formation enregistrée.</span>'}
+    <button class="btn" data-act="hwfadd">+ Ajouter une formation</button></div>`}
+function dosInput(t){if(t.dataset.hwf){const w=hwCur();if(!w)return true;const [id,k]=t.dataset.hwf.split('|');const x=(w.forms||[]).find(y=>y.id===id);if(x){x[k]=t.value;save()}return true}return false}
+function dosChange(t){if(t.dataset&&t.dataset.hwwel){const w=hwCur();if(!w)return true;w.welcomeId=t.value==='none'?false:t.value||undefined;if(!t.value)delete w.welcomeId;save();keepScroll(vHabW);return true}return false}
+async function dosClick(act,b){const w=hwCur();switch(act){
+  case 'hwfadd':{if(!w)return true;(w.forms=w.forms||[]).push({id:uid(),date:today(),title:'',org:'',att:false});save();keepScroll(vHabW);return true}
+  case 'hwfdel':{if(!w)return true;if(await confirmBox('Supprimer cette formation ?','Supprimer')){w.forms=(w.forms||[]).filter(x=>x.id!==b.dataset.id);save();keepScroll(vHabW)}return true}
+  case 'hwfatt':{const x=w&&(w.forms||[]).find(y=>y.id===b.dataset.id);if(x){x.att=b.checked;save()}return true}}return false}
+
+/* ===================== QR des cartes et ouverture directe ===================== */
+function habUrl(w){const base=(location.origin&&location.origin!=='null'&&location.protocol.startsWith('http'))?location.origin+location.pathname:'https://adelafontaine90.github.io/VLT/';return base.replace(/index\.html$/,'')+'#h='+encodeURIComponent(w.card||'')}
+function habQrPdf(pdf,w,x,y,s){try{const M=qrMatrix(habUrl(w)),n=M.length,q=2,k=s/(n+2*q);pdf.rect(x,y,s,s,'#FFFFFF');for(let r=0;r<n;r++){let c=0;while(c<n){if(!M[r][c]){c++;continue}let e=c;while(e<n&&M[r][e])e++;pdf.rect(x+(c+q)*k,y+(r+q)*k,(e-c)*k+0.05,k+0.05,'#000000');c=e}}}catch(e){console.error(e)}}
+function habHashOpen(){const m=(location.hash||'').match(/^#h=(.+)$/);if(!m)return false;const card=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+location.search);
+  const w=state.workers.find(x=>x.card===card);if(w){go('habw',w.id);setTimeout(()=>toast('Carte '+card+' · situation à jour'),300)}else{go('habs');setTimeout(()=>toast('Carte '+card+' inconnue sur cette tablette'),300)}return true}
+
+/* ===================== Graphiques du rapport CPPT ===================== */
+function cpptCharts(pdf,M,CW,y,C2){const D=kpiData();const INK='#262626',RED='#C41E24',OK='#1B7F45',WARN='#C98A12',LATE='#B8301C',GRID='#E3E3E3',MUT='#6B6B6B';
+  const frame=(x,y0,w,h,t,s)=>{pdf.rrect(x,y0,w,h,6,'#F7F7F7');pdf.text(t,x+10,y0+16,{size:9.5,bold:true,color:INK});if(s)pdf.text(s,x+10,y0+27,{size:7.5,color:MUT})};
+  const bars=(x,y0,w,h,lab,series,stack)=>{const L=22,B=16,T=8;const pw=w-L-6,ph=h-T-B;const tot=i=>stack?series.reduce((s,z)=>s+(z.v[i]||0),0):Math.max(...series.map(z=>z.v[i]||0));const mx=kpiNice(Math.max(1,...lab.map((_,i)=>tot(i))));const bw=pw/lab.length;
+    for(let k=0;k<=4;k++){const yy=y0+T+ph-ph*k/4;pdf.line(x+L,yy,x+L+pw,yy,GRID,0.4);pdf.text(String(Math.round(mx*k/4)),x+L-3,yy+2.5,{size:6,align:'right',color:MUT})}
+    lab.forEach((l,i)=>{const x0=x+L+i*bw;if(stack){let acc=0;for(const s of series){const v=s.v[i]||0;if(!v)continue;const hh=ph*v/mx;pdf.rect(x0+bw*0.18,y0+T+ph-acc-hh,bw*0.64,hh,s.c);acc+=hh}const t=tot(i);if(t)pdf.text(String(t),x0+bw/2,y0+T+ph-acc-2.5,{size:6.2,bold:true,align:'center',color:INK})}
+      else{const k=series.length,bw2=bw*0.7/k;series.forEach((s,j)=>{const v=s.v[i]||0;const hh=ph*v/mx;pdf.rect(x0+bw*0.15+j*bw2,y0+T+ph-hh,bw2-0.8,hh,s.c);if(v&&k===1)pdf.text(String(v),x0+bw*0.15+j*bw2+bw2/2,y0+T+ph-hh-2.5,{size:6.2,bold:true,align:'center',color:INK})})}
+      pdf.text(l,x0+bw/2,y0+h-5,{size:6,align:'center',color:MUT})})};
+  const legend=(x,y0,L)=>{let xx=x;for(const [c,t] of L){pdf.rect(xx,y0-5,6,6,c);pdf.text(t,xx+9,y0,{size:6.8,color:MUT});xx+=pdf.tw(t,6.8,false)+22}};
+  const gw=(CW-10)/2,gh=150;const ML=D.M.map(kpiShort);
+  frame(M,y,gw,gh,'Visites par mois','12 derniers mois');bars(M+6,y+32,gw-12,gh-40,ML,[{v:D.ms.map(x=>x.nVisits),c:INK}]);
+  frame(M+gw+10,y,gw,gh,'Actions créées et clôturées','par mois');bars(M+gw+16,y+32,gw-12,gh-52,ML,[{v:D.ms.map(x=>x.created.length),c:RED},{v:D.ms.map(x=>x.closed.length),c:OK}]);legend(M+gw+20,y+gh-8,[[RED,'Créées'],[OK,'Clôturées']]);
+  y+=gh+10;const ab=D.S.map(s=>{const L=D.A.filter(a=>a.site===s.id);return[L.filter(a=>situation(a)==='En retard').length,L.filter(a=>situation(a)==='Ouverte').length,L.filter(a=>a.status==='Clôturée').length]});
+  frame(M,y,gw,gh,'Actions par site','situation actuelle');bars(M+6,y+32,gw-12,gh-52,D.S.map(s=>s.name.length>7?s.name.slice(0,6)+'.':s.name),[{v:ab.map(x=>x[0]),c:LATE},{v:ab.map(x=>x[1]),c:WARN},{v:ab.map(x=>x[2]),c:OK}],true);legend(M+10,y+gh-8,[[LATE,'En retard'],[WARN,'Ouvertes'],[OK,'Clôturées']]);
+  frame(M+gw+10,y,gw,gh,'Visites par site',`${D.Y} · visites terminées`);{const x=M+gw+16,y0=y+36,w=gw-12;const rows=D.S.map(s=>({l:s.name,v:D.visY.filter(v=>v.site===s.id).length}));const mx=kpiNice(Math.max(1,...rows.map(r=>r.v)));const rh=Math.min(12,(gh-44)/rows.length);
+    rows.forEach((r,i)=>{const yy=y0+i*rh;pdf.text(r.l,x+52,yy+rh*0.7,{size:6.6,align:'right',color:INK});pdf.rect(x+56,yy+1.5,w-80,rh-3,'#EBEBEB');pdf.rect(x+56,yy+1.5,(w-80)*r.v/mx,rh-3,INK);pdf.text(String(r.v),x+56+(w-80)*r.v/mx+3,yy+rh*0.7,{size:6.4,bold:true,color:INK})})}
+  return y+gh+12}
 
 /* ===================== PERMIS FEU (modèle A5 Derichebourg) ===================== */
 const PF_INTRO="Le PERMIS FEU est établi dans un but de prévention des dangers d'incendie et d'explosion occasionnés par les travaux par point chaud (soudage, découpage, meulage, arc électrique…) effectués tant par les entreprises extérieures que par les salariés du groupe (hors usage interne de l'atelier de maintenance). Sa durée peut être portée à une semaine MAXIMUM s'il n'y a pas de modification sur son contenu (y compris signataires et intervenants). Il vient en complément d'un PLAN DE PRÉVENTION.";
@@ -2320,9 +2451,9 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
    <div class="lbl" style="margin-top:6px">Terrain</div>
    <div class="mods">${mod('home','visit','Visites sécurité',`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} en ${Y}`,FAMC.terrain)}${mod('controls','ctl','Contrôles internes',ctlDefs().map(d=>d.name.split(' ')[0]).join(' · '),FAMC.terrain)}${mod('reqs','req','Demandes terrain',`${state.requests.filter(rqOpen).length} en attente`,FAMC.terrain)}${mod('sigs','sig','Signalements',`${state.signals.filter(s=>s.status!=='Clôturé').length} ouvert(s)`,FAMC.terrain)}</div>
    <div class="lbl">Accueils, autorisations et documentation</div>
-   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('habs','badge','Habilitations',`${state.workers.length} travailleur(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
+   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('habs','badge','Travailleurs',`${state.workers.length} dossier(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}</div>
    <div class="lbl">Suivi</div>
-   <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('lev','lift','Levage',levData()?`${levSites().reduce((a,[,x])=>a+x.X,0)} à l’arrêt · ${levSites().reduce((a,[,x])=>a+x.crit,0)} critiques`:'à importer',FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF et Word',FAMC.suivi)}${mod('kpi','kpi','Tableau de bord','graphiques et KPI',FAMC.suivi)}${mod('cmt','cmt','Avis du comité',`${state.committee.filter(cmPending).length} à présenter`,FAMC.suivi)}${mod('audits','audit','Audits internes',`${state.audits.filter(x=>x.status!=='done').length} en cours`,FAMC.suivi)}${mod('export','exp','Exports','Excel et tous les PDF',FAMC.suivi)}</div>
+   <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('lev','lift','Levage',levData()?`${levSites().reduce((a,[,x])=>a+x.X,0)} à l’arrêt · ${levSites().reduce((a,[,x])=>a+x.crit,0)} critiques`:'à importer',FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF et Word',FAMC.suivi)}${mod('todo','todo','À faire',(()=>{const n=todoCount();return n?n+' en retard ou échu(s)':'tout est à jour'})(),FAMC.suivi)}${mod('kpi','kpi','Tableau de bord','graphiques et KPI',FAMC.suivi)}${mod('cmt','cmt','Avis du comité',`${state.committee.filter(cmPending).length} à présenter`,FAMC.suivi)}${mod('audits','audit','Audits internes',`${state.audits.filter(x=>x.status!=='done').length} en cours`,FAMC.suivi)}${mod('export','exp','Exports','Excel et tous les PDF',FAMC.suivi)}</div>
   </div>`}
 
 /* ---------- bouton + ---------- */
@@ -2419,6 +2550,7 @@ async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const 
   const card=(row,items)=>{const cw=(CW-8*(items.length-1))/items.length;items.forEach(([n,l,col],i)=>{const x=M+i*(cw+8);pdf.rrect(x,row,cw,58,6,C.soft);pdf.text(String(n),x+cw/2,row+32,{size:20,bold:true,color:col||C.navy,align:'center'});pdf.wrap(l.charAt(0).toUpperCase()+l.slice(1),7.8,false,cw-8).slice(0,2).forEach((t,k)=>pdf.text(t,x+cw/2,row+45+k*8.5,{size:7.8,color:C.muted,align:'center'}))})};
   card(y,[[st.nVisits,'visite(s) sécurité'],[st.score==null?'—':st.score+' %','score moyen',st.score==null?C.navy:st.score>=90?C.ok:st.score>=75?C.warn:C.nok],[st.created.length,'actions créées'],[st.closed.length,'actions clôturées',C.ok],[st.lateEnd.length,'en retard en fin de mois',st.lateEnd.length?C.nok:C.ok]]);y+=66;
   card(y,[[st.openEnd.length,'actions ouvertes en fin de mois'],[st.reqIn.length,'demandes reçues'],[st.reqDone.length,'demandes traitées',C.ok],[st.sigs.length,'signalements',st.sigs.length?C.warn:C.navy],[st.sigs.filter(s=>s.kind==='Presque-accident').length,'presque-accidents',st.sigs.some(s=>s.kind==='Presque-accident')?C.nok:C.ok]]);y+=80;
+  if(y>pdf.H-380)page();head('Tableau de bord (situation actuelle)');y=cpptCharts(pdf,M,CW,y,C);
   const cm=cmMonth(m);if(cm.agenda.length||cm.given.length){head('Points soumis à l’avis du comité');const sub=t=>{if(y>pdf.H-95)page();pdf.text(t,M,y,{size:8.6,bold:true,color:C.ink});y+=13};
     const cmAll=[...cm.agenda,...cm.given];for(const [ty,lab] of [['3 feux verts','Dossiers 3 feux verts'],['Nouvel EPI','Nouveaux EPI'],['Analyse de risques','Analyses de risques nouvelles ou révisées'],[null,'Autres points']]){const L=cmAll.filter(x=>ty?x.type===ty:!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type));if(!L.length)continue;sub(`${lab} (${L.length})`);
       for(const x of L){const pend=cmPending(x);line(`${cmTitle(x)||cmLabel(x)}${x.obj&&pend?' — '+x.obj:''}${!pend&&x.rem?' — '+x.rem:''}${!pend&&x.meet?' ('+fmt(x.meet)+')':''}`,pend?(x.avis==='Reporté'?'reporté':'à présenter'):x.avis.toLowerCase(),pend?C.warn:x.avis==='Favorable'?C.ok:x.avis==='Défavorable'?C.nok:C.warn)}y+=4}
@@ -3535,7 +3667,7 @@ function xpDocs(){const D=[];const add=(fam,k,t,sub,date,site,mk,noPer)=>D.push(
   for(const s of state.epiSheets)add('Documentation','epi:'+s.id,`Fiche EPI ${s.code||''} · ${s.title||''}`,'','','',async()=>pdfF(await buildEpiPdf(s),`Fiche EPI ${s.code} ${safeName(s.title)}.pdf`),true);
   if(state.fds.length){add('Excel','xlsxsub','Inventaire des substances dangereuses','Produits, statut des FDS, pictogrammes, stock par site',today(),'',async()=>new File([buildSubstWorkbook()],`Inventaire substances dangereuses ${today()}.xlsx`,{type:XLSX_T}),true);
     for(const s of state.sites.filter(s=>fdsOfSite(s.id).length))add('Documentation','fdssite:'+s.id,`Fiches simplifiées · ${s.name}`,fdsOfSite(s.id).length+' produit(s) · 1 seul PDF',today(),s.id,async()=>pdfF(await buildFdsSitePdf(s.id),`Fiches simplifiees ${safeName(s.name)} ${today()}.pdf`),true)}
-  if(state.workers.length)add('Excel','habxl','Registre des habilitations',state.workers.length+' travailleur(s) · registre, échéances, catalogue',today(),'',async()=>new File([buildHabWorkbook()],`${today()}_Registre_Tous sites_Habilitations.xlsx`,{type:XLSX_T}),true);
+  if(state.workers.length)add('Excel','habxl','Dossiers travailleurs',state.workers.length+' travailleur(s) · habilitations, accueil, EPI, formations',today(),'',async()=>new File([buildHabWorkbook()],`${today()}_Registre_Tous sites_Dossiers travailleurs.xlsx`,{type:XLSX_T}),true);
   for(const a of state.audits)add('Excel','au:'+a.id,'Audit interne · '+auLabel(a),(a.status==='done'?'Terminé':'En cours')+' · tableau de bord et check-list',a.date||'','',async()=>new File([buildAuditWorkbook(a)],auFileName(a),{type:XLSX_T}),true);
   for(const f of state.fds)add('Documentation','fds:'+f.id,`FDS simplifiée · ${f.name||'produit'}`,'','','',async()=>pdfF(await buildFdsPdf(f),`FDS simplifiee ${safeName(f.name||'produit')}.pdf`),true);
   return D}
@@ -3633,7 +3765,8 @@ function backupBanner(){if(!backupDue())return '';const d=state.settings.lastBac
   return `<div class="card stack" style="border-left:4px solid var(--warn)"><b>Sauvegarde complète à faire</b><span class="hint">${d?`Dernière sauvegarde complète le ${fmt(d)}.`:'Aucune sauvegarde complète enregistrée sur ce téléphone.'} Tes données ne vivent que sur ce téléphone : une sauvegarde par mois suffit.</span><button class="btn small" data-act="fullbackup" style="align-self:flex-start">Créer la sauvegarde complète</button><div class="hint" id="dl-msg"></div></div>`}
 
 /* ===================== DÉMARRAGE ===================== */
-(async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}render()})();
+(async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}render();try{habHashOpen()}catch(e){}})();
+window.addEventListener('hashchange',()=>{try{if(state)habHashOpen()}catch(e){}});
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.className='toast';d.style.cssText+='display:flex;gap:12px;align-items:center';d.innerHTML='Nouvelle version disponible <button class="btn small primary" style="min-height:36px">Mettre à jour</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)});
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}))}
