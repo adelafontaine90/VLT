@@ -1680,7 +1680,7 @@ async function buildFdsPdf(f,ext){const pdf=ext||new PDF();const P0=pdf.pages.le
   const logoSrc=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);y=24;
   if(logoSrc){try{const L=await img(logoSrc,600);const h=34,w=Math.min(130,L.w*h/L.h);pdf.image(L.id,M,y,w,w*L.h/L.w)}catch(e){}}
   const meta=[['Site(s)',fdsSites(f)||'—'],['Révision FDS',f.rev?fmt(f.rev):'—'],['N° mercuriale',f.merc||'—'],['Fournisseur',f.supplier||'—']];
-  meta.forEach(([l,v],i)=>{pdf.text(l+' :',W-M-170,y+8+i*10,{size:7.5,bold:true,color:'#404040'});pdf.text(String(v).slice(0,40),W-M-110,y+8+i*10,{size:7.5,color:INK})});
+  {const LX=W-M-290,VX=W-M-222,VW=222;let yy=y-2;meta.forEach(([l,v],i)=>{let L=pdf.wrap(String(v),7.3,false,VW);if(L.length>(i===0?2:1)){L=L.slice(0,i===0?2:1);let t=L[L.length-1];while(t.length>1&&pdf.tw(t+'…',7.3,false)>VW)t=t.slice(0,-1);L[L.length-1]=t.replace(/[\s,]+$/,'')+'…'}pdf.text(l+' :',LX,yy,{size:7.3,bold:true,color:'#404040'});L.forEach((t,k)=>pdf.text(t,VX,yy+k*8.4,{size:7.3,color:INK}));yy+=8.4*L.length+0.6})}
   y=66;band('FICHE DE DONNÉES SÉCURITÉ SIMPLIFIÉE',BLUE);
   frame(26);pdf.text(f.name||'',W/2,y+18,{size:15,bold:true,align:'center',color:INK});if(f.signal)pdf.text(f.signal.toUpperCase(),W-M-8,y+17,{size:10,bold:true,color:RED,align:'right'});y+=26;
   band('PICTOGRAMMES DE DANGER',BLUE);
