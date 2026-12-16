@@ -297,7 +297,7 @@ let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};for(const w of o.welcomes){if(w.docsV===2)continue;const d={};for(const [k,v] of Object.entries(w.docs||{})){const i=+k;if(i<5)d[i]=v;else if(i>5)d[i-1]=v}w.docs=d;w.docsV=2}
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -2703,6 +2703,8 @@ const WQ=[
  {id:'q30',p:30,t:'Accident',q:'Pendant l’appel au 112, quand raccrocher ?',o:['Jamais de moi-même : j’attends qu’on me le demande','Dès que j’ai donné l’adresse','Après 30 secondes'],e:'Ne jamais raccrocher le téléphone, attendez qu’on vous le demande. Indiquez le lieu, le nombre de victimes et la nature des lésions.'}
 ];
 const WDOCS=['Fiche nouvel intérimaire','Fiche individuelle','Accusé de réception : fiche de poste de travail','Accusé de réception : badge','Jours fériés {Y}','Numéros utiles','Exemple de 1/4 d’H sécurité','Activation du compte MyProtime','Livret sécurité','Validation des compétences'];
+const WDOCS_V1=['Fiche nouvel intérimaire','Fiche individuelle','Accusé de réception : fiche de poste de travail','Accusé de réception : badge','Jours fériés 2026','Feuille demande de congés','Numéros utiles','Exemple de 1/4 d’H sécurité','Activation du compte My Protime','Livret sécurité','Validation des compétences'];
+function wDocs(w){return w&&w.docsV===2?WDOCS:WDOCS_V1}
 
 /* ===================== ACCUEILS SÉCURITÉ ===================== */
 const WSTAT=['Intérimaire','Salarié','Étudiant','Autre'];
@@ -2713,13 +2715,13 @@ function wLast(w){const t=(w.tries||[]).filter(x=>x.score!=null);return t.length
 function wPassed(w){return (w.tries||[]).some(t=>t.score!=null&&t.score>=wPass())}
 function wBest(w){return (w.tries||[]).filter(t=>t.score!=null&&t.score>=wPass())[0]||null}
 function wDocName(d,w){return d.replace('{Y}',((w&&w.date)||today()).slice(0,4))}
-function wDocsN(w){return WDOCS.filter((_,i)=>(w.docs||{})[i]).length}
+function wDocsN(w){return wDocs(w).filter((_,i)=>(w.docs||{})[i]).length}
 function wFails(w){return (w.tries||[]).filter(t=>t.score!=null&&t.score<wPass()).length}
 const W_MAXTRY=3;
 function wStopped(w){return !wPassed(w)&&wFails(w)>=W_MAXTRY}
 function wCppt(w){const t=(w.tries||[]).filter(t=>t.score!=null);if(wPassed(w)){const k=t.indexOf(wBest(w))+1;return 'Réussi en '+k+(k>1?' fois':' fois')}if(wStopped(w))return 'Échec définitif ('+W_MAXTRY+' tentatives)';return t.length?'En cours (tentative '+t.length+' non réussie)':'Test à faire'}
-function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))return (w.sigW&&w.sigH&&wDocsN(w)===WDOCS.length)||w.closed?'Validé':'À finaliser';const l=wLast(w);if(l)return 'Test à refaire';return 'En cours'}
-function wMissing(w){const m=[];const d=WDOCS.filter((_,i)=>!(w.docs||{})[i]).map(x=>wDocName(x,w));if(d.length)m.push(`${d.length} document(s) non coché(s) : ${d.join(' ; ')}`);if(!w.sigW)m.push('Signature de la personne accueillie');if(!w.sigH)m.push('Signature de l’accueillant');return m}
+function wStatus(w){if(wStopped(w))return 'Échec définitif';if(wPassed(w))return (w.sigW&&w.sigH&&wDocsN(w)===wDocs(w).length)||w.closed?'Validé':'À finaliser';const l=wLast(w);if(l)return 'Test à refaire';return 'En cours'}
+function wMissing(w){const m=[];const d=wDocs(w).filter((_,i)=>!(w.docs||{})[i]).map(x=>wDocName(x,w));if(d.length)m.push(`${d.length} document(s) non coché(s) : ${d.join(' ; ')}`);if(!w.sigW)m.push('Signature de la personne accueillie');if(!w.sigH)m.push('Signature de l’accueillant');return m}
 function wCloseAsk(miss){return new Promise(res=>{const m=modal(`<b>L’accueil n’est pas complet</b><ul style="margin:8px 0 12px 18px;padding:0">${miss.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul><span class="hint">Si ces éléments n’étaient pas nécessaires pour cet accueil, tu peux le clôturer quand même : il passera en « Validé ».</span><div class="stack" style="margin-top:12px"><button class="btn primary" data-c="close">Clôturer quand même et générer le PDF</button><button class="btn" data-c="pdf">Générer le PDF sans clôturer</button><button class="btn" data-c="">Annuler</button></div>`);
   m.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){m.remove();res(b.dataset.c||null)}else if(e.target===m)res(null)})})}
 function wPill(w){const s=wStatus(w);return `<span class="pill ${s==='Validé'?'closed':s==='Test à refaire'||s==='Échec définitif'?'late':s==='À finaliser'?'warn':'open'}">${s}</span>`}
@@ -2731,7 +2733,7 @@ function vWelcomes(){const Y=today().slice(0,4);const L=state.welcomes.slice().s
   setHeader('Accueils sécurité',state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length+' en '+Y);
   $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="wnew">${ico('hello',22)} Nouvel accueil</button>
    <div class="card hint">Check-list des ${WDOCS.length} documents remis, test de 10 questions tirées au hasard parmi ${WQ.length} (livret d’accueil sécurité), signatures et attestation PDF. Réussite : ${wPass()}/10, ${W_MAXTRY} tentatives maximum.</div>
-   ${L.length?L.map(w=>{const l=wLast(w);return `<button class="site" data-act="wopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(w.name||'(nom à compléter)')}</div><div class="meta">${wLabel(w)} · ${w.date?fmt(w.date):'—'} · ${esc(w.site?site(w.site).name:'site ?')}${w.status?' · '+esc(w.status):''}</div><div class="meta" style="color:var(--fg)">Documents ${wDocsN(w)}/${WDOCS.length}${l?` · test ${l.score}/10`:''}</div></div>${wPill(w)}</button>`}).join(''):'<div class="empty">Aucun accueil enregistré.</div>'}</div>`}
+   ${L.length?L.map(w=>{const l=wLast(w);return `<button class="site" data-act="wopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(w.name||'(nom à compléter)')}</div><div class="meta">${wLabel(w)} · ${w.date?fmt(w.date):'—'} · ${esc(w.site?site(w.site).name:'site ?')}${w.status?' · '+esc(w.status):''}</div><div class="meta" style="color:var(--fg)">Documents ${wDocsN(w)}/${wDocs(w).length}${l?` · test ${l.score}/10`:''}</div></div>${wPill(w)}</button>`}).join(''):'<div class="empty">Aucun accueil enregistré.</div>'}</div>`}
 
 function wIn(k,label,val,ph,type){return `<div class="field"><label>${label}</label><input type="${type||'text'}" data-wf="${k}" value="${esc(val||'')}" placeholder="${ph||''}"></div>`}
 function wSig(k,label,val){return `<div class="row" style="gap:8px;align-items:center">${val?`<img src="${val}" alt="Signature" style="height:44px;max-width:160px;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}<button type="button" class="btn small" data-act="wsign" data-k="${k}">${val?'Refaire la signature':'Signer : '+label}</button></div>`}
@@ -2747,9 +2749,9 @@ function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accuei
     <div class="row">${wIn('company','Entreprise / agence',w.company,'ex. agence d’intérim')}${wIn('job','Poste',w.job,'ex. trieur')}</div>
     <div class="field"><span class="lbl">Site</span>${siteChips('wset',w.id,w.site)}</div>
     <div class="row">${wIn('date','Date de l’accueil',w.date,'','date')}${wIn('host','Accueillant (nom et qualité)',w.host,'')}</div></div>
-   ${step(2,'Documents remis',n===WDOCS.length)}
-   <div class="card stack" style="gap:0"><div class="row" style="padding-bottom:6px"><span class="grow hint">${n}/${WDOCS.length} remis</span><button class="btn small" data-act="wall">${n===WDOCS.length?'Tout décocher':'Tout cocher'}</button></div>
-    ${WDOCS.map((d,i)=>`<label class="toggle" style="border-top:1px solid var(--line)"><input type="checkbox" data-act="wdoc" data-i="${i}" ${(w.docs||{})[i]?'checked':''}> <span class="hint" style="width:22px">${i+1}.</span> ${esc(wDocName(d,w))}</label>`).join('')}</div>
+   ${step(2,'Documents remis',n===wDocs(w).length)}
+   <div class="card stack" style="gap:0"><div class="row" style="padding-bottom:6px"><span class="grow hint">${n}/${wDocs(w).length} remis</span><button class="btn small" data-act="wall">${n===wDocs(w).length?'Tout décocher':'Tout cocher'}</button></div>
+    ${wDocs(w).map((d,i)=>`<label class="toggle" style="border-top:1px solid var(--line)"><input type="checkbox" data-act="wdoc" data-i="${i}" ${(w.docs||{})[i]?'checked':''}> <span class="hint" style="width:22px">${i+1}.</span> ${esc(wDocName(d,w))}</label>`).join('')}</div>
    ${wEpiHTML(w)}
    ${step(3,'Test de connaissances',pass)}
    <div class="card stack">
@@ -2788,7 +2790,7 @@ async function wClick(act,b){const w=state.welcomes.find(x=>x.id===(b.dataset.id
    case 'wopen':sessionFilter.wtry=null;go('welcome',b.dataset.id);return true;
    case 'wset':{w[b.dataset.k]=w[b.dataset.k]===b.dataset.v&&b.dataset.k!=='site'?'':b.dataset.v;save();keepScroll(vWelcome);return true}
    case 'wdoc':{w.docs=w.docs||{};w.docs[b.dataset.i]=b.checked;save();keepScroll(vWelcome);return true}
-   case 'wall':{const all=wDocsN(w)===WDOCS.length;w.docs={};if(!all)WDOCS.forEach((_,i)=>w.docs[i]=true);save();keepScroll(vWelcome);return true}
+   case 'wall':{const all=wDocsN(w)===wDocs(w).length;w.docs={};if(!all)wDocs(w).forEach((_,i)=>w.docs[i]=true);save();keepScroll(vWelcome);return true}
    case 'wquiz':{if(wStopped(w)||wPassed(w))return true;if(!w.name){toast('Indique d’abord le nom de la personne.');return true}w.tries=(w.tries||[]).filter(t=>t.score!=null);w.tries.push({date:today(),qs:wDraw(w),score:null});save();go('wquiz',w.id);return true}
    case 'wans':{const t=w.tries[w.tries.length-1];const x=t.qs.find(x=>x.a==null);if(!x)return true;x.a=+b.dataset.o;
      if(t.qs.every(x=>x.a!=null)){t.score=t.qs.filter(x=>x.a===0).length;sessionFilter.wtry=null;save();go('wres',w.id)}else{save();go('wquiz',w.id)}return true}
@@ -2823,9 +2825,9 @@ async function buildWelcomePdf(w){const pdf=new PDF();const W=pdf.W,M=48,CW=W-2*
   pdf.text('Tentatives',M,y,{size:11,bold:true,color:INK});y+=8;
   tries.forEach((t,i)=>{const r=t.score>=wPass();if(i%2===0)pdf.rect(M,y,CW,18,'#F4F4F4');pdf.text(`Tentative ${i+1}`,M+8,y+12.5,{size:9.5,bold:true,color:INK});pdf.text(fmt(t.date),M+110,y+12.5,{size:9.5,color:INK});
     pdf.text(t.score+'/10',M+250,y+12.5,{size:9.5,bold:true,color:r?GREEN:RED});pdf.text(r?'Réussi':'Non réussi',M+300,y+12.5,{size:9.5,color:r?GREEN:RED});pdf.text(`détail page ${i+2}`,W-M-8,y+12.5,{size:8,align:'right',color:GREY});y+=18});
-  y+=16;pdf.text('Documents remis',M,y,{size:11,bold:true,color:INK});pdf.text(`${wDocsN(w)}/${WDOCS.length}`,W-M,y,{size:10,bold:true,align:'right',color:wDocsN(w)===WDOCS.length?GREEN:RED});y+=8;
+  y+=16;pdf.text('Documents remis',M,y,{size:11,bold:true,color:INK});pdf.text(`${wDocsN(w)}/${wDocs(w).length}`,W-M,y,{size:10,bold:true,align:'right',color:wDocsN(w)===wDocs(w).length?GREEN:RED});y+=8;
   const rh=tries.length>1?15:17;
-  WDOCS.forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,rh,'#F4F4F4');pdf.rect(M+6,y+(rh-9)/2,9,9,on?INK:null,INK,0.7);if(on){const c=y+(rh-9)/2;pdf.line(M+7.5,c+4.5,M+10,c+7.5,'#FFFFFF',1.4);pdf.line(M+10,c+7.5,M+14,c+1.5,'#FFFFFF',1.4)}
+  wDocs(w).forEach((d,i)=>{const on=(w.docs||{})[i];if(i%2===0)pdf.rect(M,y,CW,rh,'#F4F4F4');pdf.rect(M+6,y+(rh-9)/2,9,9,on?INK:null,INK,0.7);if(on){const c=y+(rh-9)/2;pdf.line(M+7.5,c+4.5,M+10,c+7.5,'#FFFFFF',1.4);pdf.line(M+10,c+7.5,M+14,c+1.5,'#FFFFFF',1.4)}
     pdf.text(`${i+1}. ${wDocName(d,w)}`,M+22,y+rh-4.5,{size:9.5,color:on?INK:GREY});y+=rh});
   const EL=wEpiList(w);if(EL.length){y+=14;pdf.text(`EPI remis (fiche EPI ${(wSheet(w)||{}).code||''})`,M,y,{size:11,bold:true,color:INK});pdf.text(`${wEpiN(w)}/${EL.length}`,W-M,y,{size:10,bold:true,align:'right',color:wEpiN(w)===EL.length?GREEN:RED});y+=6;
     const cw2=CW/2;EL.forEach((d,i)=>{const on=(w.epiR||{})[i];const x=M+(i%2)*cw2;if(i%2===0&&Math.floor(i/2)%2===0)pdf.rect(M,y,CW,14,'#F4F4F4');pdf.rect(x+6,y+2.5,9,9,on?INK:null,INK,0.7);if(on){const c=y+2.5;pdf.line(x+7.5,c+4.5,x+10,c+7.5,'#FFFFFF',1.4);pdf.line(x+10,c+7.5,x+14,c+1.5,'#FFFFFF',1.4)}
@@ -2852,7 +2854,7 @@ function buildWelcomeSheet(){const L=state.welcomes;const Y=today().slice(0,4);c
   S.tiles([{l:`Accueils ${Y}`,v:y.length,cap:'',span:2},{l:'Validés',v:val,tone:'green',cap:'complets et signés',span:2},{l:'Échecs définitifs',v:y.filter(wStopped).length,tone:y.some(wStopped)?'red':'green',cap:'3 tests non réussis',span:2},{l:'Score moyen',v:sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1).replace('.',',')+'/10':'—',cap:'test réussi',span:2},{l:'Réussite 1er essai',v:tested?Math.round(100*first/tested)+' %':'—',cap:`seuil ${wPass()}/10`,span:3}]);S.skip();
   const h=S.head(['N°','Date','Nom','Statut','Entreprise','Poste','Site','Documents','Score','Tentatives','Statut accueil']);
   for(const w of L.slice().sort((a,b)=>b.num-a.num)){const st=wStatus(w),b=wBest(w)||wLast(w),n=(w.tries||[]).filter(t=>t.score!=null).length,d=wDocsN(w);
-    S.row([{v:wLabel(w),s:X.num},w.date?{v:w.date,d:1,s:X.date}:{v:'',s:X.txt},{v:w.name||'',s:X.txt},{v:w.status||'',s:X.txt},{v:w.company||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:`${d}/${WDOCS.length}`,s:d===WDOCS.length?X.green:X.yellow},{v:b?b.score+'/10':'',s:b?(b.score>=wPass()?X.green:X.red):X.txt},{v:n||'',s:X.num},{v:st,s:st==='Validé'?X.green:st==='Test à refaire'||st==='Échec définitif'?X.red:st==='À finaliser'?X.yellow:X.blue}])}
+    S.row([{v:wLabel(w),s:X.num},w.date?{v:w.date,d:1,s:X.date}:{v:'',s:X.txt},{v:w.name||'',s:X.txt},{v:w.status||'',s:X.txt},{v:w.company||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:`${d}/${wDocs(w).length}`,s:d===wDocs(w).length?X.green:X.yellow},{v:b?b.score+'/10':'',s:b?(b.score>=wPass()?X.green:X.red):X.txt},{v:n||'',s:X.num},{v:st,s:st==='Validé'?X.green:st==='Test à refaire'||st==='Échec définitif'?X.red:st==='À finaliser'?X.yellow:X.blue}])}
   if(!L.length)S.note('Aucun accueil pour le moment.');S.sh.freeze={row:h+1};if(L.length)S.sh.filter=`A${h+1}:K${S.r}`;return S.sh}
 
 
