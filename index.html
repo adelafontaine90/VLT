@@ -232,6 +232,7 @@ details.cfg>.in{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
 <input type="file" id="photoInput" class="photo-in" accept="image/*" capture="environment">
 <input type="file" id="galInput" class="photo-in" accept="image/*">
 <input type="file" id="logoInput" class="photo-in" accept="image/*">
+<input type="file" id="fvInputX" class="photo-in" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <input type="file" id="arInput" class="photo-in" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <input type="file" id="importInput" class="photo-in" accept=".json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 
@@ -327,7 +328,7 @@ let view='hub', viewArg=null, openSec=null;
 /* ---------- navigation : pile des pages, bouton retour de l'appli et d'Android ----------
    NAV[0] est toujours l'accueil. Chaque page ouverte ajoute une étape à l'historique du navigateur. */
 const NAV=[{v:'hub',a:undefined,y:0}];let navD=0,navSkip=0,navRoot=false,navIn=false;
-const NAV_FORM=new Set(['setup','visit','finish','bxcheck','fxcheck','tpcheck','spcheck','fdsedit','cmtedit','wquiz']);
+const NAV_FORM=new Set(['setup','visit','finish','bxcheck','fxcheck','tpcheck','spcheck','fdsedit','cmtedit','cmmeet','wquiz']);
 document.addEventListener('click',e=>{navRoot=!!(e.target.closest&&e.target.closest('nav.bottom [data-nav],[data-drawer]'))},true);
 function navShow(y){const f=NAV[navD];view=f.v;viewArg=f.a;navIn=true;try{render()}finally{navIn=false}navBtn();window.scrollTo(0,y||0)}
 function navBtn(){const b=$('#backBtn');if(b)b.hidden=navD===0}
@@ -355,8 +356,8 @@ try{history.replaceState({d:0},'')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.stopPropagation();navBack()}},true);
 
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -1476,8 +1477,8 @@ function actionBlock(prefix,o){const ac=o.actionId&&state.actions.find(a=>a.id==
    <div class="prio-out">${pr?`<span class="pill ${pr}">${PRIO_INFO[pr].label}</span><span>Échéance ${fmt(dueOf(today(),pr))}</span>`:'<span class="hint">Choisis gravité et probabilité.</span>'}</div>
    <div class="field"><span class="lbl">Responsable</span><div class="chips">${respChips(a.resp,r=>`data-act="xaresp" data-key="${k}" data-r="${esc(r)}"`)}</div></div>
    <div class="row"><button class="btn primary grow" data-act="xacreate" data-key="${k}">Créer l'action</button><button class="btn" data-act="xacoff" data-key="${k}">Annuler</button></div></div>`}
-function xObj(key){const [p,id]=key.split(':');if(p==='au')return auFind(id);if(p==='sp')return spFind(id);if(p==='fv')return fvAdaptFind(id);return p==='rq'?state.requests.find(r=>r.id===id):state.signals.find(r=>r.id===id)}
-function xRefresh(key){const y=window.scrollY;(key.startsWith('au')?vAudit:key.startsWith('sp')?vSpCheck:key.startsWith('fv')?vFvS:key.startsWith('rq')?vReq:vSig)();window.scrollTo(0,y)}
+function xObj(key){const [p,id]=key.split(':');if(p==='au')return auFind(id);if(p==='sp')return spFind(id);if(p==='fv')return fvAdaptFind(id);if(p==='f3'){const d=state.fv.find(x=>x.id===id);return d?fvS(d,3):null}return p==='rq'?state.requests.find(r=>r.id===id):state.signals.find(r=>r.id===id)}
+function xRefresh(key){const y=window.scrollY;(key.startsWith('au')?vAudit:key.startsWith('sp')?vSpCheck:key.startsWith('fv')||key.startsWith('f3')?vFvS:key.startsWith('rq')?vReq:vSig)();window.scrollTo(0,y)}
 function vReq(){const r=state.requests.find(x=>x.id===viewArg);if(!r)return go('reqs');setHeader('Demande '+rqLabel(r),fmt(r.date));
   $('#app').innerHTML=`<div class="stack">
    <div class="field"><label for="rq-date">Date</label><input type="date" id="rq-date" data-rqf="date" value="${r.date}"></div>
@@ -1525,7 +1526,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await dosClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await dosClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1553,12 +1554,12 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t))return true;
+  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
   return false}
-async function p360Photo(f){if(!photoKey||!(photoKey.startsWith('rq:')||photoKey.startsWith('sg:')))return false;const key=photoKey;const o=xObj(key);if(!f||!o)return true;
+async function p360Photo(f){if(!photoKey||!(photoKey.startsWith('rq:')||photoKey.startsWith('sg:')||photoKey.startsWith('f3:')))return false;const key=photoKey;const o=xObj(key);if(!f||!o)return true;
   try{const data=await compress(f,1280,0.72);const id=uid();await kvSet('photo:'+id,data);o.ph=o.ph||[];o.ph.push(id);save();xRefresh(key)}catch(e){toast("La photo n'a pas pu être lue.")}return true}
 
 /* ---------- Excel : demandes et signalements ---------- */
@@ -2756,7 +2757,7 @@ function monthStats(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const 
 function vCppt(){setHeader('Rapport CPPT','PDF mensuel');const months=[];let m=ym(today());for(let i=0;i<12;i++){months.push(m);m=addMonths(m+'-01',-1).slice(0,7)}const sel=sessionFilter.cppt||months[0];const st=monthStats(sel);
   $('#app').innerHTML=`<div class="stack"><div class="field"><label for="cm">Mois</label><select id="cm" data-cpptm="1">${months.map(x=>`<option value="${x}" ${x===sel?'selected':''}>${monthLabel(x)}</option>`).join('')}</select></div>
    <div class="tiles"><div class="tile"><b>${st.nVisits}</b><span>visite(s)</span></div><div class="tile"><b>${st.created.length}</b><span>actions créées</span></div><div class="tile"><b style="color:var(--ok)">${st.closed.length}</b><span>actions clôturées</span></div><div class="tile"><b style="color:${st.lateEnd.length?'var(--nok)':'var(--ok)'}">${st.lateEnd.length}</b><span>en retard fin de mois</span></div></div>
-   <div class="card hint">Le rapport (PDF ou Word) reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu), les points soumis à l’avis du comité, toutes les actions ouvertes en fin de mois, les actions clôturées dans le mois et les échéances à venir. Le Word se complète avant la réunion (section Divers). Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
+   ${cmCount(sel)}<div class="card hint">Le rapport (PDF ou Word) reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu), les points soumis à l’avis du comité, toutes les actions ouvertes en fin de mois, les actions clôturées dans le mois et les échéances à venir. Le Word se complète avant la réunion (section Divers). Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
    <button class="btn primary big" data-act="cpptpdf">Rapport CPPT de ${monthLabel(sel)} (PDF)</button><button class="btn big" data-act="cpptdocx">Rapport CPPT de ${monthLabel(sel)} (Word modifiable)</button><div class="hint" id="dl-msg"></div></div>`}
 async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;let y;const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
   const page=()=>{pdf.page();if(logo){const h=30,w=Math.min(110,logo.w*h/logo.h);pdf.image(logo.id,W-M-w,22,w,w*logo.h/logo.w)}y=66};
@@ -3223,7 +3224,7 @@ function fvStepNo(){return +(String(viewArg||'').split('|')[1]||1)}
 function fvS(d,s){d['fv'+s]=d['fv'+s]||{checks:{},rem:{}};const o=d['fv'+s];o.checks=o.checks||{};o.rem=o.rem||{};return o}
 function fvAvis(d,s){return (d['fv'+s]||{}).avis||null}
 function fvStatus(d){const a=[1,2,3].map(s=>fvAvis(d,s));
-  if(a.includes('def'))return ['Refusé','late'];if(a[2])return ['Mis en service','closed'];if(a[1])return ['Mise en service à valider','open'];if(a[0])return ['Livraison à contrôler','open'];return ['Avis avant achat à donner','warn']}
+  if(a.includes('def'))return ['Refusé','late'];if(a[2])return ['Mis en service','closed'];if(d.terrain)return [a[1]||!a[0]?'Mise en service à valider':'Livraison attendue','open'];if(a[1])return ['Mise en service à valider','open'];if(a[0])return ['Livraison à contrôler','open'];return ['Avis avant achat à donner','warn']}
 function fvStepPill(d,s){const a=fvAvis(d,s);const c={fav:'closed',rem:'warn',def:'late'}[a]||'na';return `<span class="pill ${c}">FV${s}${a?' ✓':''}</span>`}
 function fvIn(path,label,val,type,ph){return `<div class="field"><label>${esc(label)}</label><input type="${type||'text'}" data-fvf="${path}" value="${esc(val||'')}" placeholder="${esc(ph||'')}"></div>`}
 function fvTa(path,label,val){return `<div class="field"><label>${esc(label)}</label><textarea data-fvf="${path}">${esc(val||'')}</textarea></div>`}
@@ -3233,22 +3234,13 @@ function fvChk(s,k,label,hint,o){const v=o.checks[k];const b=(val,t,col)=>`<butt
    ${v==='N'||o.rem[k]?`<input type="text" data-fvf="fv${s}.rem.${k}" value="${esc(o.rem[k]||'')}" placeholder="Remarque" style="margin-top:6px">`:''}</div>`}
 function fvAvisChips(s,o){return `<div class="stack" style="gap:8px">${FV_AVIS[s].map(([k,l])=>`<button type="button" class="chip" data-act="fvavis" data-s="${s}" data-v="${k}" aria-pressed="${o.avis===k}" style="justify-content:flex-start;min-height:46px;border-left:6px solid ${k==='fav'?'var(--ok)':k==='rem'?'#E0A100':'var(--nok)'}">${esc(l)}</button>`).join('')}</div>`}
 
-function vFvList(){const L=state.fv.slice().sort((a,b)=>(b.year-a.year)||(b.num-a.num));const enc=L.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length;
-  setHeader('3 feux verts',enc+' dossier(s) en cours');
-  $('#app').innerHTML=`<div class="stack"><div class="card hint">Achat → livraison → mise en service : chaque équipement, EPI, EPC ou produit dangereux passe par les trois feux verts avant d’être utilisé.</div>
-   <button class="btn primary big" data-act="fvnew">+ Nouveau dossier 3 feux verts</button>
-   ${L.length?L.map(d=>{const [st,c]=fvStatus(d);return `<button class="site" data-act="fvopen" data-id="${d.id}"><div class="grow"><div class="nm">${fvLabel(d)} · ${esc(d.designation||'(sans nom)')}</div><div class="meta">${esc(d.site?site(d.site).name:'site ?')} · ${esc((fvType(d)||[,'type ?'])[1])}</div><div class="row" style="gap:6px;margin-top:6px">${[1,2,3].map(s=>fvStepPill(d,s)).join('')}</div></div><span class="pill ${c}">${st}</span></button>`}).join(''):'<div class="empty">Aucun dossier pour l’instant.</div>'}</div>`}
 function vFvD(){const d=fvCur();if(!d)return go('fvlist');setHeader(fvLabel(d),fvStatus(d)[0]);
-  const step=s=>{const o=d['fv'+s]||{};const a=o.avis;const lbl=a?FV_AVIS[s].find(x=>x[0]===a)[1]:'À faire';const locked=s>1&&!fvAvis(d,s-1);
+  const step=s=>{const o=d['fv'+s]||{};const a=o.avis;const lbl=a?FV_AVIS[s].find(x=>x[0]===a)[1]:'À faire';const locked=s>1&&!d.terrain&&!fvAvis(d,s-1);if(o.office)return `<div class="card stack"><div class="row" style="align-items:center"><span class="grow"><b>${FV_STEP[s][0]} · ${FV_STEP[s][1]}</b><br><span class="hint">Fait au bureau</span></span>${fvStepPill(d,s)}</div>${fvIn('fv'+s+'.date','Date',o.date,'date')}<button class="btn small" data-act="fvoff" data-id="${d.id}" data-s="${s}" style="align-self:flex-start">Annuler « fait au bureau »</button></div>`;
     return `<div class="card stack"><div class="row" style="align-items:center"><span class="grow"><b>${FV_STEP[s][0]} · ${FV_STEP[s][1]}</b><br><span class="hint">${o.date?fmt(o.date)+' · ':''}${esc(lbl)}</span></span>${fvStepPill(d,s)}</div>
-     <div class="row"><button class="btn ${a?'':'primary'} grow" data-act="fvstep" data-id="${d.id}" data-s="${s}" ${locked?'aria-describedby="fvlock'+s+'"':''}>${a?'Voir / modifier':'Remplir'}</button>${a?`<button class="btn grow" data-act="fvpdf" data-id="${d.id}" data-s="${s}">PDF</button>`:''}</div>
+     <div class="row"><button class="btn ${a?'':'primary'} grow" data-act="fvstep" data-id="${d.id}" data-s="${s}" ${locked?'aria-describedby="fvlock'+s+'"':''}>${a?'Voir / modifier':'Remplir'}</button>${a?`<button class="btn grow" data-act="fvpdf" data-id="${d.id}" data-s="${s}">PDF</button>`:s<3?`<button class="btn grow" data-act="fvoff" data-id="${d.id}" data-s="${s}">Déjà fait au bureau</button>`:''}</div>${s!==2&&a?fvCmCard(d,s):''}
      ${locked?`<span class="hint" id="fvlock${s}">Le feu vert précédent n’est pas encore donné.</span>`:''}</div>`};
   $('#app').innerHTML=`<div class="stack">
-   <div class="field"><span class="lbl">Type d’achat</span><div class="chips">${FV_TYPES.map(([k,l])=>`<button type="button" class="chip" data-act="fvset" data-k="type" data-v="${k}" aria-pressed="${d.type===k}">${esc(l)}</button>`).join('')}</div></div>
-   <div class="field"><span class="lbl">Site</span>${siteChips('fvset',d.id,d.site)}</div>
-   ${fvIn('designation','Désignation',d.designation,'text','ex. Presse à paquets, gants anti-coupure…')}
-   <div class="row">${fvIn('marque','Marque / modèle',d.marque)}${fvIn('serie','N° de série / code produit',d.serie)}</div>
-   <div class="row">${fvIn('fournisseur','Fournisseur',d.fournisseur)}${fvIn('demandeur','Demandeur',d.demandeur)}</div>
+   ${fvTypeHTML(d)}<span class="hint">Choisi une seule fois : les trois formulaires s’y adaptent.</span>${fvIdentHTML(d)}${fvIn('demandeur','Demandeur',d.demandeur)}
    ${[1,2,3].map(step).join('')}
    <button class="btn danger" data-act="fvdel" data-id="${d.id}">Supprimer ce dossier</button></div>`}
 function vFvS(){const d=fvCur();if(!d)return go('fvlist');const s=fvStepNo();const o=fvS(d,s);setHeader(`${FV_STEP[s][0]} · ${fvLabel(d)}`,FV_STEP[s][1]);
@@ -3262,43 +3254,36 @@ function vFvS(){const d=fvCur();if(!d)return go('fvlist');const s=fvStepNo();con
     <div class="card">${FV1_EXIG.filter(e=>fvFor(e[3],d)).map(([k,l,h])=>fvChk(1,k,l,h,o)).join('')}</div>${fvIn('fv1.exAutre','Autre exigence',o.exAutre)}
     <h2>Risques à anticiper</h2><div class="tgl">${FV1_RISK.map(([k,l])=>fvTgl('fv1.risk.'+k,l,(o.risk||{})[k])).join('')}</div>${fvIn('fv1.riskAutre','Autre risque',o.riskAutre)}
     <div class="tgl">${fvTgl('fv1.ar','Analyse des risques jointe',o.ar)}${fvTgl('fv1.med','Avis du conseiller-médecin du travail demandé',o.med,d.type==='EPI'?'(obligatoire pour les EPI)':'')}</div>
-    <h2>Avis du conseiller en prévention</h2>${fvAvisChips(1,o)}${fvTa('fv1.remarques','Remarques / motif',o.remarques)}
+    <h2>Avis du conseiller en prévention</h2><div class="tgl">${fvTgl('fv1.cp','À présenter au comité avant l’achat',d.type==='EPI'?o.cp!==false:o.cp,d.type==='EPI'?'(avis préalable du comité : art. IX.2-11)':'(machine ou changement important)')}</div>${fvAvisChips(1,o)}${fvCmCard(d,1)}${fvTa('fv1.remarques','Remarques / motif',o.remarques)}
     <div class="tgl">${fvTgl('fv1.bdcVise','Bon de commande visé par le conseiller en prévention',o.bdcVise)}</div>${fvIn('fv1.bdcNum','N° de bon de commande',o.bdcNum)}`}
   if(s===2){body=`<div class="card hint">À la livraison : ce qui arrive correspond-il au bon de commande, et les documents exigés sont-ils là ?</div>
     <div class="row">${fvIn('fv2.date','Date de livraison',o.date,'date')}${fvIn('fv2.annee','Année de fabrication',o.annee)}</div>${fvIn('fv2.bdc','N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum)}
     ${FV2_CHK.map(([g,items])=>{const it=items.filter(e=>fvFor(e[3],d));return it.length?`<h2>${esc(g)}</h2><div class="card">${it.map(([k,l,h])=>fvChk(2,k,l,h,o)).join('')}</div>`:''}).join('')}
     <h2>Conclusion</h2>${fvAvisChips(2,o)}${fvTa('fv2.reserves','Réserves / documents manquants',o.reserves)}${fvIn('fv2.recep','Réceptionnaire (site)',o.recep)}`}
-  if(s===3){const F=fvForm(d);body=`<div class="card hint">Avant la première utilisation : installation, organisation et formation. Formulaire : ${esc(FV3_LABEL[F])}.</div>
-    <div class="row">${fvIn('fv3.date','Date de la visite',o.date,'date')}${fvIn('fv3.prevue','Mise en service prévue le',o.prevue,'date')}</div>${fvIn('fv3.empl','Emplacement',o.empl)}
-    ${FV3_CHK[F].map(([g,items])=>`<h2>${esc(g)}</h2><div class="card">${items.map(([k,l,h])=>fvChk(3,k,l,h,o)).join('')}</div>`).join('')}
-    <h2>Analyse des risques</h2><div class="tgl">${fvTgl('fv3.ar','Analyse des risques réalisée et jointe',o.ar)}${F!=='EPI'&&F!=='SD'?fvTgl('fv3.fiche','Fiche de poste / fiche machine mise à jour',o.fiche):''}</div>${fvIn('fv3.cppt','Présenté au CPPT le',o.cppt,'date')}
-    <h2>Avis du conseiller en prévention</h2>${fvAvisChips(3,o)}
-    <h2>Adaptations</h2><span class="hint">Chaque adaptation devient une action de ton plan d’actions, avec sa priorité et son échéance.</span>
-    ${(o.adapt||[]).map(a=>`<div class="stack" style="gap:6px">${actionBlock('fv',a)}<button class="btn small" data-act="fvadel" data-a="${a.id}" style="align-self:flex-start">Retirer cette adaptation</button></div>`).join('')}
-    <button class="btn" data-act="fvadd">+ Ajouter une adaptation</button>`}
+  if(s===3)body=fv3Body(d,o);
   $('#app').innerHTML=`<div class="stack">${body}${sig}
    <div class="row"><button class="btn primary grow" data-act="fvpdf" data-id="${d.id}" data-s="${s}">PDF du ${FV_STEP[s][0]}</button><button class="btn grow" data-act="fvopen" data-id="${d.id}">Retour au dossier</button></div></div>`}
 
 function fvAdaptFind(id){for(const d of state.fv){const a=((d.fv3||{}).adapt||[]).find(x=>x.id===id);if(a){a.site=d.site;a.dossier=d.id;return a}}return null}
 async function fvClick(act,b){const d=fvCur()||state.fv.find(x=>x.id===b.dataset.id);
   switch(act){
-   case 'fvnew':{const y=+today().slice(0,4);const n=state.fv.filter(x=>x.year===y).reduce((m,x)=>Math.max(m,x.num),0)+1;
+   case 'fvnew':{const y=+today().slice(0,4);const n=fvNext(y);
      const o={id:uid(),year:y,num:n,type:'',site:'',designation:'',created:today(),fv1:{date:today(),checks:{},rem:{}}};state.fv.push(o);save();go('fvd',o.id);return true}
-   case 'fvopen':go('fvd',b.dataset.id);return true;
-   case 'fvset':{d[b.dataset.k]=b.dataset.v;save();keepScroll(vFvD);return true}
+   case 'fvopen':cmSync();sessionFilter.fvid=null;go('fvd',b.dataset.id);return true;
+   case 'fvset':{d[b.dataset.k]=b.dataset.v;if(b.dataset.k==='site')delete d.sites;cmSync();save();if(view==='fvs')sessionFilter.fvid=d.id;keepScroll(view==='fvs'?vFvS:vFvD);return true}
    case 'fvstep':go('fvs',b.dataset.id+'|'+b.dataset.s);return true;
    case 'fvchk':{const o=fvS(d,+b.dataset.s);o.checks[b.dataset.k]=o.checks[b.dataset.k]===b.dataset.v?null:b.dataset.v;save();keepScroll(vFvS);return true}
-   case 'fvavis':{const o=fvS(d,+b.dataset.s);o.avis=o.avis===b.dataset.v?null:b.dataset.v;if(o.avis&&!o.date)o.date=today();save();keepScroll(vFvS);return true}
+   case 'fvavis':{const o=fvS(d,+b.dataset.s);o.avis=o.avis===b.dataset.v?null:b.dataset.v;if(o.avis&&!o.date)o.date=today();cmSync();save();keepScroll(vFvS);return true}
    case 'fvval':{const cur_=getP(d,b.dataset.p);setP(d,b.dataset.p,cur_===b.dataset.v?null:b.dataset.v);save();keepScroll(vFvS);return true}
-   case 'fvtgl':{setP(d,b.dataset.p,b.checked);save();return true}
-   case 'fvsign':{const s=await signPad('conseiller en prévention');if(s){setP(d,b.dataset.path,s);save();keepScroll(vFvS)}return true}
+   case 'fvtgl':{setP(d,b.dataset.p,b.checked);cmSync();save();return true}
+   case 'fvsign':{const s=await signPad(b.dataset.path==='fv3.sigR'?'responsable de site':'conseiller en prévention');if(s){setP(d,b.dataset.path,s);save();keepScroll(vFvS)}return true}
    case 'fvadd':{const o=fvS(d,3);o.adapt=o.adapt||[];o.adapt.push({id:uid(),site:d.site,act:{on:true,text:''}});save();keepScroll(vFvS);return true}
    case 'fvadel':{const o=fvS(d,3);const a=(o.adapt||[]).find(x=>x.id===b.dataset.a);if(a&&a.actionId&&!await confirmBox('Retirer cette adaptation ? L’action déjà créée reste dans le plan d’actions.','Retirer'))return true;o.adapt=(o.adapt||[]).filter(x=>x.id!==b.dataset.a);save();keepScroll(vFvS);return true}
    case 'fvpdf':{const s=+b.dataset.s;try{const bytes=await buildFvPdf(d,s);const file=new File([bytes],`${fvLabel(d)} FV${s} ${safeName(d.designation||'')}.pdf`,{type:'application/pdf'});
        if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fvLabel(d)+' FV'+s});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file)}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
-   case 'fvdel':{if(await confirmBox('Supprimer ce dossier 3 feux verts ?','Supprimer')){state.fv=state.fv.filter(x=>x!==d);save();toast('Dossier supprimé');go('fvlist')}return true}
+   case 'fvdel':{if(await confirmBox('Supprimer ce dossier 3 feux verts ?','Supprimer')){for(const p of (d.fv3||{}).ph||[])await kvDel('photo:'+p);state.fv=state.fv.filter(x=>x!==d);cmSync();save();toast('Dossier supprimé');go('fvlist')}return true}
   }return false}
-function fvInput(t){if(!t.dataset.fvf)return false;const d=fvCur();if(!d)return true;const p=t.dataset.fvf;
+function fvInput(t){if(!t.dataset.fvf)return false;const d=fvCur();if(!d)return true;const p=t.dataset.fvf;if(p==='num'){const n=parseInt(t.value,10);if(n>0&&n!==d.num){if(state.fv.some(x=>x!==d&&x.year===d.year&&x.num===n)){t.style.outline='3px solid var(--nok)';return true}d.num=n;setHeader($('#title').textContent.replace(/3FV-\d{4}-\d+/,fvLabel(d)),$('#subtitle').textContent);save()}t.style.outline='';return true}
   if(/^fv[123]\./.test(p))fvS(d,+p[2]);setP(d,p,t.value);if(p==='designation'||p==='marque')setHeader(fvLabel(d),fvStatus(d)[0]);save();return true}
 
 /* ----- PDF ----- */
@@ -3308,7 +3293,7 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   const foot=()=>{pdf.line(M,pdf.H-30,W-M,pdf.H-30,LINE,0.5);pdf.text(`${state.settings.company||''} · Service prévention · ${legal}`,M,pdf.H-20,{size:6.5,color:GREY});pdf.text(`${ref} · page ${page}`,W-M,pdf.H-20,{size:6.5,color:GREY,align:'right'})};
   const head=()=>{if(page)foot();pdf.page();page++;if(logo){const h=30,w=Math.min(100,logo.w*h/logo.h);pdf.image(logo.id,M,22,w,w*logo.h/logo.w)}
     pdf.text(kick,W/2,30,{size:7.5,bold:true,color:RED,align:'center',spacing:1});pdf.text(title,W/2,48,{size:15,bold:true,color:INK,align:'center'});pdf.text(sub,W/2,60,{size:8,color:GREY,align:'center'});
-    pdf.text('Dossier '+fvLabel(d),W-M,30,{size:7.5,bold:true,color:INK,align:'right'});pdf.text('Réf. '+ref+' · V02',W-M,41,{size:7,color:GREY,align:'right'});pdf.text(fmt(today()),W-M,52,{size:7,color:GREY,align:'right'});
+    pdf.text('Dossier '+fvLabel(d),W-M,30,{size:7.5,bold:true,color:INK,align:'right'});pdf.text('Réf. '+ref+(s===3?' · V03':' · V02'),W-M,41,{size:7,color:GREY,align:'right'});pdf.text(fmt(today()),W-M,52,{size:7,color:GREY,align:'right'});
     pdf.line(M,70,W-M,70,RED,1.2);y=86};
   const need=h=>{if(y+h>pdf.H-44)head()};
   let secN=0;const sec=t=>{need(56);y+=12;secN++;pdf.text(String(secN),M,y,{size:11,bold:true,color:RED});pdf.text(t.toUpperCase(),M+16,y,{size:9.5,bold:true,color:INK,spacing:0.5});pdf.line(M,y+5,W-M,y+5,RED,0.8);y+=18};
@@ -3323,7 +3308,7 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   const choices=(items)=>{const cw=CW/2;for(let i=0;i<items.length;i+=2){need(16);for(let k=0;k<2;k++){const it=items[i+k];if(!it)continue;box(M+k*cw,y+9,it[1]);pdf.text(it[0],M+k*cw+14,y+9,{size:8.5,color:INK})}y+=15}y+=6};
   const avis=()=>{for(const [k,l] of FV_AVIS[s]){need(22);const col=k==='fav'?OK:k==='rem'?AMB:RED;pdf.rect(M,y,4,20,col);pdf.rect(M+4,y,CW-4,20,null,LINE,0.4);box(M+12,y+14,o.avis===k);pdf.text(l,M+28,y+13.5,{size:9,bold:true,color:INK});y+=20}y+=10};
   const signs=async(roles)=>{need(90);const n=roles.length,cw=CW/n;roles.forEach((r,i)=>{const x=M+i*cw;pdf.rect(x,y,cw,16,INK);pdf.text(r[0],x+4,y+11,{size:7.5,bold:true,color:'#FFFFFF'});pdf.rect(x,y+16,cw,64,null,LINE,0.4);pdf.text('Nom : '+(r[1]||''),x+4,y+28,{size:7.5,color:INK});pdf.text('Date : '+(r[2]?fmt(r[2]):''),x+4,y+40,{size:7.5,color:INK})});
-    const sg=roles[0][3];if(sg){try{const im=await dataUrlToJpeg(sg,300);const id=pdf.addJpeg(im.bytes,im.w,im.h);const k=Math.min((cw-10)/im.w,30/im.h);pdf.image(id,M+4,y+46,im.w*k,im.h*k)}catch(e){}}y+=90};
+    for(let i=0;i<n;i++){const sg=roles[i][3];if(!sg)continue;try{const im=await dataUrlToJpeg(sg,300);const id=pdf.addJpeg(im.bytes,im.w,im.h);const k=Math.min((cw-10)/im.w,30/im.h);pdf.image(id,M+i*cw+4,y+46,im.w*k,im.h*k)}catch(e){}}y+=90};
   head();
   const objectif={1:'Avant de commander, le conseiller en prévention valide l’achat et fixe les exigences de sécurité à imposer au fournisseur. Ces exigences sont reprises dans le bon de commande, que le conseiller en prévention vise.',2:'À la livraison, on vérifie que ce qui arrive correspond au bon de commande et que le fournisseur a remis les documents exigés au 1er feu vert.',3:'Avant la première utilisation, le conseiller en prévention vérifie l’installation, l’organisation et la formation, puis donne son avis.'}[s];
   {const ls=pdf.wrap(objectif,8.5,false,CW-24);pdf.rect(M,y,CW,ls.length*11+22,'#F2F2F2');pdf.rect(M,y,4,ls.length*11+22,RED);pdf.text('À QUOI SERT CE DOCUMENT',M+14,y+12,{size:6.5,bold:true,color:RED,spacing:1});ls.forEach((l,i)=>pdf.text(l,M+14,y+24+i*11,{size:8.5,color:INK}));y+=ls.length*11+34}
@@ -3340,12 +3325,15 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Réceptionnaire (site)',o.recep]])}
   if(s===3){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série',d.serie],['Emplacement',o.empl],['Fournisseur',d.fournisseur],['Mise en service prévue',o.prevue?fmt(o.prevue):''],['Date de la visite',o.date?fmt(o.date):'']]);
     sec('Points de contrôle');table(FV3_CHK[F]);
-    sec('Analyse des risques');choices([['Analyse des risques réalisée et jointe',o.ar],...(F!=='EPI'&&F!=='SD'?[['Fiche de poste / fiche machine mise à jour',o.fiche]]:[]),[`Présenté au CPPT${o.cppt?' le '+fmt(o.cppt):''}`,!!o.cppt]]);
+    sec('Nouveaux risques générés par l’installation');choices([['Non',o.nr==='N'],['Oui',o.nr==='O']]);if(o.nr==='O'){para('Risques',FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1]).join(', '));para('Précisions',o.nrTxt)}
+    sec('Analyse des risques');choices([['Analyse des risques réalisée et jointe'+(o.arRef?' · '+o.arRef:''),o.ar],...(F!=='EPI'&&F!=='SD'?[['Fiche de poste / fiche machine mise à jour',o.fiche]]:[]),[`Présenté au CPPT${o.cppt?' le '+fmt(o.cppt):''}`,!!o.cppt]]);
     sec('Avis du conseiller en prévention');avis();
     const ad=(o.adapt||[]).map(a=>{const ac=a.actionId&&state.actions.find(x=>x.id===a.actionId);return ac?[ac.text,ac.resp,ac.due?fmt(ac.due):'','N° '+ac.num]:[(a.act||{}).text||'',(a.act||{}).resp||'','','']}).filter(r=>r[0]);
     if(ad.length){need(40);const cw=[CW-110-70-60,110,70,60];pdf.rect(M,y,CW,15,INK);let x=M;['Adaptation à réaliser','Responsable','Échéance','Action'].forEach((t,i)=>{pdf.text(t,x+4,y+10.5,{size:7,bold:true,color:'#FFFFFF'});x+=cw[i]});y+=15;
       for(const r of ad){const tl=pdf.wrap(r[0],8,false,cw[0]-8);const rh=Math.max(16,tl.length*10+6);need(rh);pdf.rect(M,y,CW,rh,null,LINE,0.4);x=M;tl.forEach((t,i)=>pdf.text(t,x+4,y+11+i*10,{size:8,color:INK}));x+=cw[0];[r[1],r[2],r[3]].forEach((t,i)=>{pdf.text(t,x+4,y+11,{size:7.5,color:INK});x+=cw[i+1]});y+=rh}y+=10}
-    sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],...(F==='EPI'?[['Conseiller-médecin du travail']]:[]),['Responsable de site',st&&d.site?st.resp:''],['Direction (pour accord)']])}
+    const ims=[];for(const id of o.ph||[]){const D=await kvGet('photo:'+id);if(D)try{ims.push(await dataUrlToJpeg(D,900))}catch(e){}}
+    if(ims.length){need(200);sec('Photos');const pw=(CW-12)/2,ph=150;for(let i=0;i<ims.length;i+=2){need(ph+10);for(let k=0;k<2;k++){const im=ims[i+k];if(!im)continue;const id=pdf.addJpeg(im.bytes,im.w,im.h);const z=Math.min(pw/im.w,ph/im.h);pdf.image(id,M+k*(pw+12),y,im.w*z,im.h*z)}y+=ph+10}}
+    sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],...(F==='EPI'?[['Conseiller-médecin du travail']]:[]),['Responsable de site',o.respNom||(st&&d.site?st.resp:''),o.sigR?o.date:'',o.sigR],['Direction (pour accord)']])}
   foot();return pdf.output()}
 
 /* ===================== GRAPHIQUES EXCEL ===================== */
@@ -3702,7 +3690,7 @@ async function readBackupFromXlsx(buf){const z=await unzip(buf);const wb=await z
 
 /* ===================== AVIS DU COMITÉ (CPPT) ===================== */
 IC.cmt='<path d="M4 5h16v10H8l-4 4z"/><path d="M8.5 10l2 2 4-4"/>';
-const CM_TYPES=['Analyse de risques','Nouvel EPI','3 feux verts','Procédure / instruction','Autre'];
+const CM_TYPES=['3 feux verts','Nouvel EPI','Analyse de risques','Procédure / instruction','Plan / politique','Produit dangereux','Formation / accueil','Service ou organisme externe','Aménagement / nouvelle technologie','Autre'];
 const CM_AVIS=['Favorable','Favorable avec remarques','Défavorable','Reporté'];
 const cmLabel=x=>'C-'+String(x.num).padStart(3,'0');
 function cmCur(){return state.committee.find(x=>x.id===viewArg)}
@@ -3710,21 +3698,22 @@ function cmPending(x){return !x.avis||x.avis==='Reporté'}
 function cmStatus(x){return cmPending(x)?(x.avis==='Reporté'?'Reporté':'À présenter'):x.avis}
 function cmPill(x){const st=cmStatus(x);return `<span class="pill ${st==='Favorable'?'closed':st==='Favorable avec remarques'?'warn':st==='Défavorable'?'late':st==='Reporté'?'warn':'open'}">${esc(st)}</span>`}
 function cmTitle(x){return [x.ref,x.title].filter(Boolean).join(' · ')+(x.ver?' · '+x.ver:'')}
-function vCmt(){const L=state.committee;const f=sessionFilter.cmf||'À présenter';const Y=today().slice(0,4);
+function vCmt(){cmSync();const L=state.committee;const f=sessionFilter.cmf||'À présenter';const Y=today().slice(0,4);
   const pend=L.filter(cmPending),done=L.filter(x=>!cmPending(x)),doneY=done.filter(x=>(x.meet||'').slice(0,4)===Y);
   const list=(f==='À présenter'?pend:f==='Avis rendus'?done:L).slice().sort((a,b)=>f==='Avis rendus'?((b.meet||'')<(a.meet||'')?-1:1):b.num-a.num);
   setHeader('Avis du comité','Points à soumettre au CPPT');
   $('#app').innerHTML=`<div class="stack">
    <div class="tiles"><div class="tile"><b style="color:${pend.length?'var(--warn)':'var(--ok)'}">${pend.length}</b><span>à présenter</span></div><div class="tile"><b style="color:${pend.some(x=>x.avis==='Reporté')?'var(--warn)':'var(--fg)'}">${pend.filter(x=>x.avis==='Reporté').length}</b><span>dont reportés</span></div><div class="tile"><b>${doneY.length}</b><span>avis rendus ${Y}</span></div><div class="tile"><b style="color:${doneY.some(x=>x.avis==='Défavorable')?'var(--nok)':'var(--ok)'}">${doneY.filter(x=>x.avis==='Défavorable').length}</b><span>défavorables ${Y}</span></div></div>
-   <button class="btn primary big" data-act="cmnew">+ Ajouter un point à soumettre</button>
+   ${pend.length?`<button class="btn primary big" data-act="cmmeet">Encoder les avis de la réunion (${pend.length})</button>`:''}<button class="btn ${pend.length?'':'primary big'}" data-act="cmnew">+ Ajouter un autre point</button>
    <div class="chips">${['À présenter','Avis rendus','Tous'].map(v=>`<button class="chip" data-act="cmflt" data-v="${v}" aria-pressed="${f===v}">${v}</button>`).join('')}</div>
    <div class="stack">${list.length?list.map(x=>`<button class="act" data-act="cmopen" data-id="${x.id}"><div class="m"><b>${cmLabel(x)}</b><span>${esc(x.type||'Type ?')}</span>${cmPill(x)}</div><div class="t">${esc(cmTitle(x)||'(sans intitulé)')}</div><div class="m"><span>Inscrit le ${fmt(x.date)}</span>${x.meet?`<span>Comité du ${fmt(x.meet)}</span>`:''}</div></button>`).join(''):`<div class="empty">${f==='À présenter'?'Rien à présenter pour le moment.':'Aucun point pour ce filtre.'}</div>`}</div>
-   <div class="card hint">Inscris ici les analyses de risques, nouveaux EPI, dossiers 3 feux verts… à faire valider. Le rapport CPPT mensuel reprend automatiquement les points à présenter (ordre du jour) et les avis rendus dans le mois.</div></div>`}
+   ${cmYearHTML()}
+   <div class="card hint">Les 3e feux verts donnés et les analyses de risques non validées arrivent ici tout seuls. Le rapport CPPT du mois reprend les points à présenter et les avis rendus.</div></div>`}
 function vCmtEdit(){const x=cmCur();if(!x)return go('cmt');setHeader(cmLabel(x),'Avis du comité');
   const inp=(k,l,ph,type)=>`<div class="field"><label for="cm-${k}">${l}</label><input type="${type||'text'}" id="cm-${k}" data-cmf="${k}" value="${esc(x[k]||'')}" placeholder="${esc(ph||'')}"></div>`;
   $('#app').innerHTML=`<div class="stack">
    <div class="card stack"><b>Point à soumettre</b>
-    <span class="lbl">Type</span>${chipRow('cmset',x.id,'type',CM_TYPES,x.type)}
+    ${x.src&&/^(fv|ar)/.test(x.src)?`<span class="hint">Inscrit d’office ${x.src.startsWith('ar')?'à l’import de l’analyse des risques':'par le dossier 3 feux verts'}.</span>`:''}<span class="lbl">Type</span>${chipRow('cmset',x.id,'type',CM_TYPES,x.type)}
     ${inp('ref','Référence','ex. AR-EQP-009')}${inp('title','Intitulé','ex. Meuleuse d’angle')}${inp('ver','Version','ex. V02')}
     ${inp('date','Inscrit le','','date')}
     <div class="field"><label for="cm-obj">Ce qui est demandé au comité (facultatif)</label><textarea id="cm-obj" data-cmf="obj" rows="2" placeholder="ex. Validation de la nouvelle version">${esc(x.obj||'')}</textarea></div></div>
@@ -3732,7 +3721,7 @@ function vCmtEdit(){const x=cmCur();if(!x)return go('cmt');setHeader(cmLabel(x),
     ${inp('meet','Date de la réunion CPPT','','date')}
     <span class="lbl">Avis</span>${chipRow('cmset',x.id,'avis',CM_AVIS,x.avis)}
     <div class="field"><label for="cm-rem">Remarques du comité</label><textarea id="cm-rem" data-cmf="rem" rows="3">${esc(x.rem||'')}</textarea></div>
-    <div class="row" style="align-items:center"><span class="grow hint">Statut</span>${cmPill(x)}</div></div>
+    <div class="row" style="align-items:center"><span class="grow hint">Statut</span>${cmPill(x)}</div>${/^ar:/.test(x.src||'')&&!cmPending(x)?'<span class="hint">À reporter dans l’Excel de l’analyse : « validée par » et date de validation, en page de garde.</span>':''}</div>
    <button class="btn" data-nav="cmt">Revenir à la liste</button>
    <button class="btn danger" data-act="cmdel" data-id="${x.id}">Supprimer ce point</button></div>`}
 async function cmClick(act,b){switch(act){
@@ -3740,11 +3729,11 @@ async function cmClick(act,b){switch(act){
   case 'cmnew':{const x={id:uid(),num:state.settings.nextCm||1,type:'',ref:'',title:'',ver:'',date:today(),obj:'',meet:'',avis:'',rem:''};state.settings.nextCm=x.num+1;state.committee.push(x);save();go('cmtedit',x.id);return true}
   case 'cmopen':go('cmtedit',b.dataset.id);return true;
   case 'cmflt':sessionFilter.cmf=b.dataset.v;vCmt();return true;
-  case 'cmset':{const x=state.committee.find(y=>y.id===b.dataset.id);if(!x)return true;const k=b.dataset.k,v=b.dataset.v;x[k]=x[k]===v?'':v;if(k==='avis'&&x.avis&&x.avis!=='Reporté'&&!x.meet)x.meet=today();save();const y=window.scrollY;vCmtEdit();window.scrollTo(0,y);return true}
-  case 'cmdel':{if(await confirmBox('Supprimer ce point du suivi du comité ?','Supprimer')){state.committee=state.committee.filter(y=>y.id!==b.dataset.id);save();toast('Point supprimé');go('cmt')}return true}
+  case 'cmset':{const x=state.committee.find(y=>y.id===b.dataset.id);if(!x)return true;const k=b.dataset.k,v=b.dataset.v;x[k]=x[k]===v?'':v;if(k==='avis'&&x.avis&&x.avis!=='Reporté'&&!x.meet)x.meet=today();cmSync();save();const y=window.scrollY;vCmtEdit();window.scrollTo(0,y);return true}
+  case 'cmdel':{if(await confirmBox('Supprimer ce point du suivi du comité ?','Supprimer')){const dx=state.committee.find(y=>y.id===b.dataset.id);if(dx&&/^(fv|ar)/.test(dx.src||''))(state.settings.cmSkip=state.settings.cmSkip||[]).push(dx.src+'|'+(dx.key||''));state.committee=state.committee.filter(y=>y.id!==b.dataset.id);save();toast('Point supprimé');go('cmt')}return true}
  }return false}
 function cmInput(t){if(!t.dataset.cmf)return false;const x=cmCur();if(!x)return true;x[t.dataset.cmf]=t.value;save();return true}
-function cmMonth(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const last=iso(d0);const L=state.committee;
+function cmMonth(m){cmSync();const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const last=iso(d0);const L=state.committee;
   return{agenda:L.filter(x=>cmPending(x)&&(x.date||'')<=last).sort((a,b)=>a.num-b.num),given:L.filter(x=>!cmPending(x)&&(x.meet||'').slice(0,7)===m).sort((a,b)=>(a.meet||'')<(b.meet||'')?-1:1)}}
 function buildCmtSheet(){const L=state.committee;const Y=today().slice(0,4);const S=XS('Avis du comité',[9,20,18,34,9,12,13,20,44],FAM.pilot);
   const pend=L.filter(cmPending),doneY=L.filter(x=>!cmPending(x)&&(x.meet||'').slice(0,4)===Y);
@@ -3789,9 +3778,9 @@ async function buildCpptDocx(m){const A=cpptActs(m),st=A.st,cm=cmMonth(m);const 
   // 2. comité : 3 tableaux de 5 lignes minimum (lignes vides à compléter)
   H('Points soumis à l’avis du comité');const cmAll=[...cm.agenda,...cm.given];
   const cmRows=(L,n)=>{const r=L.map(x=>[x.ref||cmLabel(x),x.title||'',x.ver||'',{t:cmPending(x)?(x.avis==='Reporté'?'Reporté':'À présenter'):x.avis,b:true,color:cmPending(x)?WARN:x.avis==='Favorable'?OK:x.avis==='Défavorable'?NOK:WARN},(x.meet?fmt(x.meet)+(x.rem?' · ':''):'')+(x.rem||x.obj||'')]);while(r.length<n)r.push(['','','','','']);return r};
-  const CMC=[1700,3306,900,1700,2300];
+  const CMC=[1500,2706,900,1400,3400];
   for(const [ty,lab,refh] of [['3 feux verts','Dossiers 3 feux verts','Réf. dossier'],['Nouvel EPI','Nouveaux EPI','Réf. / code'],['Analyse de risques','Analyses de risques nouvelles ou révisées','Réf. AR']]){
-    const L=cmAll.filter(x=>x.type===ty);sub(`${lab} (${L.length})`);table(CMC,[refh,'Intitulé',ty==='3 feux verts'?'Étape':'Version','Avis du comité','Réunion · remarques'],cmRows(L,5))}
+    const L=cmAll.filter(x=>x.type===ty);sub(`${lab} (${L.length})`);table(CMC,[refh,'Intitulé',ty==='Analyse de risques'?'Version':'Étape','Avis du comité','Réunion · remarques'],cmRows(L,5))}
   const oth=cmAll.filter(x=>!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type));if(oth.length){sub(`Autres points (${oth.length})`);table(CMC,['Réf.','Intitulé','Version','Avis du comité','Réunion · remarques'],cmRows(oth,0))}
   // levage
   if(levSites().length){H(`Contrôles légaux levage (${levData().q})`);table([1500,1400,1000,1100,1300,1306,1300],['Site','Dernier contrôle','Contrôlés','À l’arrêt (X)','Rem. ouvertes','dont critiques','Prochain'],levSites().map(([s,x])=>[s.name,{t:fmt(x.date)+(x.q!==levData().q?' ('+x.q+')':''),color:x.q!==levData().q?WARN:DARK},{t:x.ctl,al:'center'},{t:x.X,al:'center',b:true,color:x.X?NOK:OK},{t:x.open,al:'center'},{t:x.crit,al:'center',b:true,color:x.crit?NOK:OK},{t:levNextDisp(x.next),al:'center',color:levNextState(x.next)==='past'?NOK:levNextState(x.next)==='soon'?WARN:DARK}]))}
@@ -3879,7 +3868,7 @@ function xpDocs(){const D=[];const add=(fam,k,t,sub,date,site,mk,noPer)=>D.push(
   for(const s of state.sites){add('Sites et plans d’actions','site:'+s.id,`Fiche site 360° · ${s.name}`,'',today(),s.id,async()=>pdfF(await buildSitesPdf([s.id]),`Fiche site ${safeName(s.name)} ${today()}.pdf`),true);
     add('Sites et plans d’actions','plan:'+s.id,`Plan d’actions · ${s.name}`,'',today(),s.id,async()=>pdfF(await buildSitePlanPdf(s.id),`Plan d actions ${safeName(s.name)} ${today()}.pdf`),true)}
   for(const p of state.permits)add('Autorisations','pf:'+p.id,`Permis feu ${pfLabel(p)}${p.site?' · '+site(p.site).name:''}`,pfStatus(p),p.start||'',p.site||'',async()=>pdfF(await buildPermitPdf(p),`Permis feu ${pfLabel(p)} ${safeName(p.site?site(p.site).name:'')} ${p.start||''}.pdf`));
-  for(const d of state.fv)for(const s of [1,2,3])if(fvAvis(d,s))add('Autorisations',`fv:${d.id}:${s}`,`${fvLabel(d)} · ${FV_STEP[s][0]}`,d.designation||'',(d['fv'+s]||{}).date||'',d.site||'',async()=>pdfF(await buildFvPdf(d,s),`${fvLabel(d)} FV${s} ${safeName(d.designation||'')}.pdf`));
+  for(const d of state.fv)for(const s of [1,2,3])if(fvAvis(d,s)&&!fvOffice(d,s))add('Autorisations',`fv:${d.id}:${s}`,`${fvLabel(d)} · ${FV_STEP[s][0]}`,d.designation||'',(d['fv'+s]||{}).date||'',d.site||'',async()=>pdfF(await buildFvPdf(d,s),`${fvLabel(d)} FV${s} ${safeName(d.designation||'')}.pdf`));
   for(const r of state.requests.filter(r=>r.site))add('Demandes et signalements','rq:'+r.id,`Demande ${rqLabel(r)} · ${site(r.site).name}`,r.status||'',r.date||'',r.site,async()=>pdfF(await buildTerrainPdf('rq',r),`Demande terrain ${rqLabel(r)} ${safeName(site(r.site).name)} ${r.date||''}.pdf`));
   for(const r of state.signals.filter(r=>r.site))add('Demandes et signalements','sg:'+r.id,`Signalement ${sgLabel(r)} · ${site(r.site).name}`,r.kind||'',r.date||'',r.site,async()=>pdfF(await buildTerrainPdf('sg',r),`Signalement ${sgLabel(r)} ${safeName(site(r.site).name)} ${r.date||''}.pdf`));
   for(const w of state.welcomes.filter(w=>wPassed(w)||wStopped(w)))add('Accueils sécurité','w:'+w.id,`${wPassed(w)?'Attestation':'Rapport d’évaluation'} ${wLabel(w)}`,w.name||'',w.date||'',w.site||'',async()=>pdfF(await buildWelcomePdf(w),`${wPassed(w)?'Attestation':'Rapport evaluation'} accueil securite ${wLabel(w)} ${safeName(w.name||'')} ${w.date||''}.pdf`));
@@ -4039,9 +4028,9 @@ async function arImport(files){const ok=[],upd=[],no=[];toast(`Lecture de ${file
       if(i>=0){const k=ok.indexOf(ARS[i]),u=upd.indexOf(ARS[i]);if(k>=0)ok[k]=a;else if(u>=0)upd[u]=a;else upd.push(a);ARS[i]=a}else{ok.push(a);ARS.push(a)}
       if(noRef)no.push([a.title||f.name,'importée, mais sans référence en page de garde'])}
     catch(e){no.push([f.name,e.message==='ancien modèle'?'ancien modèle d’AR, non repris':e.message==='aucun risque encodé'?'aucun risque encodé':'fichier illisible'])}}
-  await arSave();document.querySelectorAll('.toast:not(#upd)').forEach(t=>t.remove());render();
+  await arSave();const cm0=state.committee.length;cmSync();const cmN=state.committee.length-cm0;document.querySelectorAll('.toast:not(#upd)').forEach(t=>t.remove());render();
   const li=l=>l.map(a=>`<div class="hint">${esc(a.ref||'Sans réf.')} · ${esc(a.title)} (${esc(a.ver||'?')})</div>`).join('');
-  const m=modal(`<b style="font-size:18px">Import terminé</b>${ok.length?`<div class="stack" style="gap:2px"><b style="color:var(--ok)">${ok.length} ajoutée(s)</b>${li(ok)}</div>`:''}${upd.length?`<div class="stack" style="gap:2px"><b>${upd.length} mise(s) à jour</b>${li(upd)}</div>`:''}${no.length?`<div class="stack" style="gap:2px"><b style="color:var(--warn)">À vérifier</b>${no.map(([n,w])=>`<div class="hint">${esc(n)} : ${esc(w)}</div>`).join('')}</div>`:''}<button class="btn primary block" data-c="1">Fermer</button>`);
+  const m=modal(`<b style="font-size:18px">Import terminé</b>${ok.length?`<div class="stack" style="gap:2px"><b style="color:var(--ok)">${ok.length} ajoutée(s)</b>${li(ok)}</div>`:''}${upd.length?`<div class="stack" style="gap:2px"><b>${upd.length} mise(s) à jour</b>${li(upd)}</div>`:''}${no.length?`<div class="stack" style="gap:2px"><b style="color:var(--warn)">À vérifier</b>${no.map(([n,w])=>`<div class="hint">${esc(n)} : ${esc(w)}</div>`).join('')}</div>`:''}${cmN>0?`<span class="hint">${cmN} analyse(s) non validée(s) ajoutée(s) aux points à présenter au comité.</span>`:''}<button class="btn primary block" data-c="1">Fermer</button>`);
   m.addEventListener('click',e=>{if(e.target.closest('[data-c]'))m.remove()})}
 
 /* ---------- cartographie des risques ---------- */
@@ -4108,7 +4097,7 @@ function arRisks(a){const f=sessionFilter.arf||'';const l=a.risks.filter(x=>!f||
 function vAr(){const a=ARS.find(x=>x.id===viewArg);if(!a)return go('ars');setHeader(a.ref||'Analyse des risques',a.title);const f=sessionFilter.arf||'',o=sessionFilter.aro||'r',E=arEpis(a),cats=[...new Set(a.risks.map(x=>x.cat).filter(Boolean))],ac=arOpenActs(a),hi=arHigh(a,'r0');
   const tile=(n,l,c)=>`<div class="tile" style="cursor:default"><b style="color:${c}">${n}</b><span>${l}</span></div>`;
   $('#app').innerHTML=`<div class="stack">
-   <div class="card stack" style="gap:8px;border-top:4px solid var(--brand)"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow stack" style="gap:6px"><b style="font-size:22px;font-family:var(--f-display);line-height:1.15">${esc(a.title)}</b><span class="hint">${[a.type,a.site,a.ver&&a.ver+(a.date?' du '+fmt(a.date):''),a.by].filter(Boolean).map(esc).join(' · ')}</span><div>${arValid(a)}</div></div>${a.photo?`<img src="${a.photo}" alt="Photo" class="ar-big" data-act="arphoto" data-id="${esc(a.id)}">`:''}</div>
+   <div class="card stack" style="gap:8px;border-top:4px solid var(--brand)"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow stack" style="gap:6px"><b style="font-size:22px;font-family:var(--f-display);line-height:1.15">${esc(a.title)}</b><span class="hint">${[a.type,a.site,a.ver&&a.ver+(a.date?' du '+fmt(a.date):''),a.by].filter(Boolean).map(esc).join(' · ')}</span><div class="row" style="gap:6px">${arValid(a)}${arCm(a)}</div></div>${a.photo?`<img src="${a.photo}" alt="Photo" class="ar-big" data-act="arphoto" data-id="${esc(a.id)}">`:''}</div>
     ${a.equip.length?`<div class="hint">${a.equip.slice(0,4).map(esc).join('<br>')}${a.equip.length>4?`<br>… et ${a.equip.length-4} autre(s)`:''}</div>`:''}</div>
    <div class="card stack" style="gap:8px;border-left:4px solid var(--brand)"><span class="lbl">EPI à porter selon les risques</span>${E.length?`<div class="row" style="gap:8px">${E.map(e=>`<span class="ar-epi">${esc(e)}</span>`).join('')}</div>`:'<span class="hint">Aucun EPI indiqué dans l’analyse.</span>'}</div>
    <div class="tiles">${tile(a.risks.length,'risques','var(--fg)')}${tile(hi,'élevés avant mesures',hi?'var(--nok)':'var(--ok)')}${tile(arHigh(a,'r1'),'élevés après mesures',arHigh(a,'r1')?'var(--warn)':'var(--ok)')}${tile(ac.length,'actions ouvertes',ac.length?'var(--warn)':'var(--ok)')}</div>
@@ -4130,7 +4119,7 @@ async function arClick(act,b){if(act==='kpizoom'&&b.dataset.id==='ar'){go('arcar
   case 'arcat':sessionFilter.arc=b.dataset.v;vArs();return true;
   case 'arord':sessionFilter.aro=b.dataset.v;keepScroll(vAr);return true;
   case 'arphoto':{const a=ARS.find(x=>x.id===b.dataset.id);const m=modal(`<img src="${a.photo}" alt="Photo" style="width:100%;border-radius:8px"><button class="btn block" data-c="1">Fermer</button>`);m.addEventListener('click',e=>{if(e.target.closest('[data-c]'))m.remove()});return true}
-  case 'ardel':{const a=ARS.find(x=>x.id===b.dataset.id);if(a&&await confirmBox(`Retirer « ${a.title} » de l’appli ? L’Excel n’est pas touché.`,'Retirer')){ARS=ARS.filter(x=>x!==a);await arSave();go('ars');toast('Analyse retirée')}return true}
+  case 'ardel':{const a=ARS.find(x=>x.id===b.dataset.id);if(a&&await confirmBox(`Retirer « ${a.title} » de l’appli ? L’Excel n’est pas touché.`,'Retirer')){ARS=ARS.filter(x=>x!==a);await arSave();cmSync();go('ars');toast('Analyse retirée')}return true}
  }return false}
 function arInputEv(t){if(t.dataset.arq){sessionFilter.arq=t.value;const el=$('#ar-list');if(el)el.innerHTML=arListHTML(arFiltered());return true}
   if(t.dataset.arsite){sessionFilter.ars=t.value;const el=$('#ar-list');if(el)el.innerHTML=arListHTML(arFiltered());return true}
@@ -4139,8 +4128,144 @@ $('#arInput').addEventListener('change',e=>{const f=[...e.target.files];if(f.len
 
 let arOri=innerWidth>=innerHeight;window.addEventListener('resize',()=>{const o=innerWidth>=innerHeight;if(o!==arOri){arOri=o;if(view==='kpi')vKpi()}});
 
+/* ===================== 3E FEU VERT SUR PLACE + INSCRIPTION AUTOMATIQUE AU COMITÉ ===================== */
+const FV_NEWRISK=[['cir','Circulation / coactivité'],['coi','Coincement / écrasement'],['chu','Chute / trébuchement'],['ele','Électricité'],['bru','Bruit / vibrations'],['emi','Fumées / poussières / vapeurs'],['inc','Incendie / explosion'],['erg','Ergonomie / manutention'],['sub','Produit dangereux'],['aut','Autre']];
+const fvOffice=(d,s)=>!!(d['fv'+s]||{}).office;
+function fvNext(y){return Math.max((state.settings.fvMax||{})[y]||0,state.fv.filter(x=>x.year===y).reduce((m,x)=>Math.max(m,x.num),0))+1}
+function fvMake(o){const y=+today().slice(0,4);const d=Object.assign({id:uid(),year:y,num:fvNext(y),type:'',site:'',designation:'',created:today()},o);state.fv.push(d);return d}
+const fv3All=d=>FV3_CHK[fvForm(d)].flatMap(g=>g[1]);
+function fv3Prog(d){const o=fvS(d,3),A=fv3All(d);return{n:A.length,done:A.filter(([k])=>o.checks[k]).length,non:A.filter(([k])=>o.checks[k]==='N')}}
+const fvOnSite=d=>!fvAvis(d,3)&&(d.terrain||fvAvis(d,1));
+function fvTypeHTML(d){return `<div class="field"><span class="lbl">Type d’achat</span><div class="chips">${FV_TYPES.map(([k,l])=>`<button type="button" class="chip" data-act="fvset" data-k="type" data-v="${k}" aria-pressed="${d.type===k}">${esc(l)}</button>`).join('')}</div></div>`}
+function fvIdentHTML(d){return `<div class="field"><span class="lbl">Site</span>${siteChips('fvset',d.id,d.site)}</div>
+   ${fvIn('designation','Désignation',d.designation,'text','ex. Presse à paquets, gants anti-coupure…')}
+   <div class="row">${fvIn('marque','Marque / modèle',d.marque)}${fvIn('serie','N° de série / code produit',d.serie)}</div>
+   <div class="row">${fvIn('fournisseur','Fournisseur',d.fournisseur)}${fvIn('num',`N° de dossier (3FV-${d.year}-…)`,String(d.num).padStart(3,'0'))}</div>`}
+/* le type, choisi une seule fois, n'est plus redemandé : il est rappelé en tête du formulaire */
+function fv3Head(d){const miss=!d.type||!d.site||!d.designation;const open=miss||sessionFilter.fvid===d.id;if(miss)sessionFilter.fvid=d.id;
+  return `<details class="cfg" ${open?'open':''}><summary>${esc(d.designation||'Identification')} <span class="hint">· ${esc((fvType(d)||[,'type à choisir'])[1])} · ${esc(d.site?site(d.site).name:'site à choisir')}</span></summary><div class="in stack">${fvTypeHTML(d)}${fvIdentHTML(d)}</div></details>`}
+function fv3Prior(d){const r=d.fv1||{};const L=FV1_RISK.filter(([k])=>(r.risk||{})[k]).map(x=>x[1]);if(r.riskAutre)L.push(r.riskAutre);const z=(d.fv2||{}).reserves;
+  return L.length||z||r.remarques&&r.avis==='rem'?`<div class="card stack" style="gap:4px;border-left:4px solid var(--brand)"><b>À vérifier d’après les feux verts précédents</b>${L.length?`<span class="hint">Risques anticipés : ${esc(L.join(', '))}</span>`:''}${r.avis==='rem'&&r.remarques?`<span class="hint">Remarques avant achat : ${esc(r.remarques)}</span>`:''}${z?`<span class="hint">Réserves à la livraison : ${esc(z)}</span>`:''}</div>`:''}
+function fv3Risks(d,o){const on=o.nr==='O';const b=(v,t,c)=>`<button type="button" class="chip grow" data-act="fvval" data-p="fv3.nr" data-v="${v}" aria-pressed="${o.nr===v}" style="justify-content:center;min-height:46px;border-left:6px solid ${c}">${t}</button>`;
+  return `<h2>Nouveaux risques</h2><div class="card stack"><b>L’installation crée-t-elle de nouveaux risques ici ?</b><div class="row">${b('N','Non','var(--ok)')}${b('O','Oui','var(--nok)')}</div>
+   ${on?`<div class="chips">${FV_NEWRISK.map(([k,l])=>`<button type="button" class="chip" data-act="fvrk" data-k="${k}" aria-pressed="${!!(o.nrk||{})[k]}">${esc(l)}</button>`).join('')}</div>${fvTa('fv3.nrTxt','Lesquels, et où ?',o.nrTxt)}
+   ${(o.adapt||[]).some(a=>a.k==='ar')?'<span class="hint">La révision de l’analyse des risques est dans les adaptations ci-dessous.</span>':'<button type="button" class="btn small" data-act="fvfix" data-k="ar" style="align-self:flex-start">+ Ajouter « Réviser l’analyse des risques »</button>'}`:''}</div>`}
+function fv3Ar(d,o){const L=ARS.slice().sort((a,b)=>String(a.ref).localeCompare(String(b.ref)));
+  return `<h2>Analyse des risques</h2><div class="card stack">${L.length?`<div class="field"><label>Analyse des risques liée</label><select data-fvf="fv3.arRef"><option value="">Aucune / pas encore faite</option>${L.map(a=>`<option value="${esc(a.ref)}" ${a.ref===o.arRef?'selected':''}>${esc(a.ref)} · ${esc(a.title)}</option>`).join('')}${o.arRef&&!L.some(a=>a.ref===o.arRef)?`<option selected>${esc(o.arRef)}</option>`:''}</select></div>`:fvIn('fv3.arRef','Référence de l’analyse des risques',o.arRef,'text','ex. AR-EQP-009')}
+   <div class="tgl">${fvTgl('fv3.ar','Analyse des risques réalisée et jointe',o.ar)}${!['EPI','SD'].includes(fvForm(d))?fvTgl('fv3.fiche','Fiche de poste / fiche machine mise à jour',o.fiche):''}</div></div>`}
+function fv3Warn(d,o){const p=fv3Prog(d),left=p.n-p.done;const m=[];if(o.avis&&left)m.push(`${left} point(s) pas encore contrôlé(s)`);if(o.avis==='fav'&&p.non.length)m.push(`${p.non.length} point(s) à « Non » : « moyennant des adaptations » serait plus juste`);if(o.avis==='fav'&&o.nr==='O')m.push('de nouveaux risques sont signalés');if(o.avis&&!o.nr)m.push('la question des nouveaux risques est sans réponse');
+  return m.length?`<div class="card stack" style="gap:4px;border-left:4px solid var(--warn)"><b>Avant de signer</b>${m.map(x=>`<span class="hint">${esc(x.charAt(0).toUpperCase()+x.slice(1))}</span>`).join('')}</div>`:''}
+function fvCmCard(d,s){const x=state.committee.find(y=>y.src===`fv${s}:${d.id}`);
+  return x?`<button class="act" data-act="cmopen" data-id="${x.id}"><div class="m"><b>Comité · ${cmLabel(x)}</b>${cmPill(x)}</div><div class="t">${cmPending(x)?'Inscrit d’office dans les points à présenter au CPPT':'Avis rendu le '+fmt(x.meet)}</div></button>`:s===3?'<div class="card hint">Dès que l’avis est donné, le dossier s’inscrit seul dans les points à présenter au CPPT.</div>':''}
+function fv3Body(d,o){const p=fv3Prog(d);
+  return `${fv3Head(d)}${!d.type?'<div class="card hint">Choisis d’abord le type d’achat : les bons points de contrôle s’affichent ensuite.</div>':`${fv3Prior(d)}
+    <div class="row">${fvIn('fv3.date','Date de la visite',o.date,'date')}${fvIn('fv3.prevue','Mise en service prévue le',o.prevue,'date')}</div>${fvIn('fv3.empl','Emplacement exact',o.empl,'text','ex. Hall 2, à côté de la presse')}
+    <div class="card row" style="align-items:center"><span class="grow"><b>${p.done} / ${p.n}</b> points contrôlés</span>${p.non.length?`<span class="pill late">${p.non.length} non</span>`:''}${p.done===p.n?'<span class="pill closed">Complet</span>':''}</div>
+    ${FV3_CHK[fvForm(d)].map(([g,items])=>`<h2>${esc(g)}</h2><div class="card">${items.map(([k,l,h])=>fvChk(3,k,l,h,o)+(o.checks[k]==='N'?`<div style="padding:0 0 8px">${(o.adapt||[]).some(a=>a.k===k)?'<span class="hint">Adaptation ajoutée, à compléter plus bas.</span>':`<button type="button" class="btn small" data-act="fvfix" data-k="${k}">+ En faire une adaptation</button>`}</div>`:'')).join('')}</div>`).join('')}
+    ${fv3Risks(d,o)}
+    <h2>Photos</h2>${photoBlock('f3',{id:d.id,ph:o.ph})}
+    ${fv3Ar(d,o)}
+    <h2>Adaptations</h2><span class="hint">Chaque adaptation devient une action de ton plan d’actions, avec sa priorité et son échéance.</span>
+    ${(o.adapt||[]).map(a=>`<div class="stack" style="gap:6px">${actionBlock('fv',a)}<button class="btn small" data-act="fvadel" data-a="${a.id}" style="align-self:flex-start">Retirer cette adaptation</button></div>`).join('')}
+    <button class="btn" data-act="fvadd">+ Ajouter une adaptation</button>
+    <h2>Avis du conseiller en prévention</h2>${fvAvisChips(3,o)}${fv3Warn(d,o)}${fvCmCard(d,3)}
+    <div class="card stack"><b>Responsable de site, pour prise de connaissance</b>${fvIn('fv3.respNom','Nom',o.respNom||(d.site?site(d.site).resp:''))}${sigBtn('fv3.sigR','responsable de site',o.sigR).replace('data-act="pfsign"','data-act="fvsign"')}</div>`}`}
+
+function vFvList(){const f=sessionFilter.fvf||'À faire sur place';const all=state.fv.slice().sort((a,b)=>(b.year-a.year)||(b.num-a.num));const F={'À faire sur place':fvOnSite,'En cours':d=>['open','warn'].includes(fvStatus(d)[1]),'Terminés':d=>!!fvAvis(d,3)||fvStatus(d)[0]==='Refusé','Tous':()=>true};const L=all.filter(F[f]);
+  setHeader('3 feux verts',all.filter(F['En cours']).length+' dossier(s) en cours');
+  $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="fv3new">+ 3e feu vert sur place</button>
+   <div class="row"><button class="btn grow" data-act="fvnew">+ Nouveau dossier (1er feu vert)</button><button class="btn grow" data-act="fvimp">${ico('xlsx',20)} Importer mon suivi 3FV</button></div>
+   <div class="chips">${Object.keys(F).map(k=>`<button class="chip" data-act="fvflt" data-v="${k}" aria-pressed="${f===k}">${k} · ${all.filter(F[k]).length}</button>`).join('')}</div>
+   ${L.length?L.map(d=>{const [st,c]=fvStatus(d);return `<button class="site" data-act="fvopen" data-id="${d.id}"><div class="grow"><div class="nm">${fvLabel(d)} · ${esc(d.designation||'(sans nom)')}</div><div class="meta">${[d.sites||(d.site?site(d.site).name:'site ?'),(fvType(d)||[,'type ?'])[1],d.marque].filter(Boolean).map(esc).join(' · ')}</div><div class="row" style="gap:6px;margin-top:6px">${[1,2,3].map(s=>fvStepPill(d,s)).join('')}</div></div><span class="pill ${c}">${st}</span></button>`}).join(''):`<div class="empty">${all.length?'Aucun dossier ici.':'Aucun dossier pour l’instant. Importe ton Excel « Suivi 3FV » pour retrouver les dossiers ouverts au bureau.'}</div>`}</div>`}
+
+/* ---------- import du suivi 3FV (Excel) : les dossiers encore ouverts ---------- */
+async function xlGrid(file,name){const z=await arBytes(await file.arrayBuffer());const wb=await z.xml('xl/workbook.xml');if(!wb)throw new Error('lecture');const rel=await arRels(z,'xl/workbook.xml');let t=null;
+  arTag(wb,'sheet').forEach(s=>{const id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id');if(s.getAttribute('name')===name&&rel[id])t=rel[id].t});if(!t)throw new Error('feuille');
+  const ss=await z.xml('xl/sharedStrings.xml');const S=ss?arTag(ss,'si').map(si=>arTag(si,'t').filter(x=>x.parentNode.localName!=='rPh').map(x=>x.textContent).join('')):[];const o={};let max=0;
+  arTag(await z.xml(t),'c').forEach(c=>{const ty=c.getAttribute('t'),v=arTag(c,'v')[0];let s=ty==='inlineStr'?arTag(c,'t').map(y=>y.textContent).join(''):v?v.textContent:'';if(ty==='s')s=S[+s]||'';if(ty==='e')s='';const r=c.getAttribute('r');if(s!==''){o[r]=s.trim();max=Math.max(max,+r.replace(/\D/g,''))}});return{g:k=>o[k]||'',max}}
+const fvNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function fvTypeOf(t){const n=fvNorm(t);return n.startsWith('equipementdetravail')?'ET':n.startsWith('outillage')?'OUT':n.startsWith('engin')?'EL':n.startsWith('accessoire')?'AL':n==='epi'?'EPI':n==='epc'?'EPC':n.startsWith('substance')?'SD':n.includes('incendie')?'INC':n.startsWith('modification')?'MOD':n?'AUT':''}
+function fvSiteOf(t){const n=fvNorm(t);let best=null,p=1e9;for(const s of state.sites)for(const k of [s.name,s.id]){const i=k?n.indexOf(fvNorm(k)):-1;if(i>=0&&i<p){p=i;best=s.id}}
+  if(!best){const A={gand:'gent',gent:'gand',quaidesrusses:'qdr',qdr:'quaidesrusses'};for(const [a,b] of Object.entries(A))if(n.includes(a)){const s=state.sites.find(x=>fvNorm(x.name).includes(b)||fvNorm(x.id)===b);if(s)best=s.id}}return best||''}
+async function fvImport(file){let G;try{G=await xlGrid(file,'Suivi 3FV')}catch(e){toast(e.message==='feuille'?'Ce fichier n’a pas de feuille « Suivi 3FV ».':'Le fichier n’a pas pu être lu.');return}
+  const g=G.g;let h=0;const col={};for(let r=1;r<=12&&!h;r++)for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')if(fvNorm(g(c+r))==='ndossier'||fvNorm(g(c+r))==='nodossier'){h=r;break}
+  if(!h){toast('Les titres de colonnes du suivi n’ont pas été trouvés.');return}
+  for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const t=fvNorm(g(c+h));for(const [k,p] of [['no','ndossier'],['eq','equipement'],['mo','modele'],['ma','marque'],['ty','type'],['se','ndeserie'],['si','site'],['f1','fv1'],['f2','fv2'],['f3','fv3'],['st','statut'],['ar','refar']])if(!col[k]&&t.startsWith(p))col[k]=c}
+  if(['no','eq','ty','f1','f2','f3'].some(k=>!col[k])){toast('Des colonnes du suivi 3FV manquent dans ce fichier.');return}
+  const date=v=>{const n=arNum(v);return n>30000&&/^[\d.,]+$/.test(v)?iso(new Date(1899,11,30+Math.round(n))):/^\d{4}-\d\d-\d\d/.test(v)?v.slice(0,10):''};
+  const add=[],up=[],bad=[];let fin=0,no=0;const mx=state.settings.fvMax=state.settings.fvMax||{};
+  for(let r=h+1;r<=G.max;r++){const v=k=>col[k]?g(col[k]+r):'';const m=/3FV-(\d{4})-(\d+)/.exec(v('no'));if(!m||!v('eq'))continue;const year=+m[1],num=+m[2];mx[year]=Math.max(mx[year]||0,num);
+    const f1=date(v('f1')),f2=date(v('f2'))||(/pasbesoin/.test(fvNorm(v('f2')))?'-':''),f3=date(v('f3')),dead=/pascommande/.test(fvNorm(v('f2')));
+    const ex=state.fv.find(x=>x.year===year&&x.num===num);
+    if(ex){if(ex.designation&&fvNorm(ex.designation)!==fvNorm(v('eq'))){bad.push(`${fvLabel(ex)} : « ${v('eq')} » dans l’Excel, « ${ex.designation} » dans l’appli`);continue}
+      let ch=0;[[1,f1],[2,f2],[3,f3]].forEach(([s,dt])=>{if(dt&&!fvAvis(ex,s)&&!(s===3&&ex.fv3&&Object.keys(ex.fv3.checks||{}).some(k=>ex.fv3.checks[k]))){ex['fv'+s]={office:true,avis:'fav',date:dt==='-'?'':dt,checks:{},rem:{}};ch=1}});
+      if(!ex.serie&&v('se')){ex.serie=v('se');ch=1}if(ch)up.push(ex);continue}
+    if(f3){fin++;continue}if(dead){no++;continue}
+    const st=fvSiteOf(v('si'));const d={id:uid(),year,num,type:fvTypeOf(v('ty')),site:st,designation:v('eq'),marque:[v('ma'),v('mo')].filter(Boolean).join(' '),serie:v('se'),created:today(),terrain:true};
+    if(v('si')&&st&&fvNorm(v('si'))!==fvNorm(site(st).name))d.sites=v('si');
+    if(f1)d.fv1={office:true,avis:'fav',date:f1,checks:{},rem:{}};if(f2)d.fv2={office:true,avis:'fav',date:f2==='-'?'':f2,checks:{},rem:{}};if(v('ar'))d.fv3={arRef:v('ar'),checks:{},rem:{}};
+    state.fv.push(d);add.push(d)}
+  cmSync();save();render();const li=l=>l.map(d=>`<div class="hint">${fvLabel(d)} · ${esc(d.designation)}</div>`).join('');
+  const M=modal(`<b style="font-size:18px">Suivi 3FV importé</b>${add.length?`<div class="stack" style="gap:2px"><b style="color:var(--ok)">${add.length} dossier(s) à terminer sur place</b>${li(add)}</div>`:'<span class="hint">Aucun nouveau dossier ouvert.</span>'}${up.length?`<div class="stack" style="gap:2px"><b>${up.length} mis à jour</b>${li(up)}</div>`:''}${bad.length?`<div class="stack" style="gap:2px"><b style="color:var(--warn)">Numéro déjà pris, non repris</b>${bad.map(x=>`<div class="hint">${esc(x)}</div>`).join('')}</div>`:''}${fin||no?`<span class="hint">Non repris : ${[fin&&fin+' déjà mis en service',no&&no+' pas commandé(s)'].filter(Boolean).join(', ')}.</span>`:''}<button class="btn primary block" data-c="1">Fermer</button>`);
+  M.addEventListener('click',e=>{if(e.target.closest('[data-c]'))M.remove()})}
+$('#fvInputX').addEventListener('change',e=>{if(e.target.files[0])fvImport(e.target.files[0])});
+
+async function fv3Click(act,b){const d=fvCur();switch(act){
+  case 'fv3new':{const o=fvMake({terrain:true});o.fv3={date:today(),checks:{},rem:{}};save();go('fvs',o.id+'|3');return true}
+  case 'fvimp':$('#fvInputX').value='';$('#fvInputX').click();return true;
+  case 'fvflt':sessionFilter.fvf=b.dataset.v;vFvList();return true;
+  case 'fvoff':{const s=+b.dataset.s;if(fvOffice(d,s))delete d['fv'+s];else d['fv'+s]=Object.assign(fvS(d,s),{office:true,avis:'fav',date:(d['fv'+s]||{}).date||''});cmSync();save();keepScroll(vFvD);return true}
+  case 'fvrk':{const o=fvS(d,3);o.nrk=o.nrk||{};o.nrk[b.dataset.k]=!o.nrk[b.dataset.k];save();keepScroll(vFvS);return true}
+  case 'fvfix':{const o=fvS(d,3),k=b.dataset.k;o.adapt=o.adapt||[];if(o.adapt.some(a=>a.k===k))return true;const it=fv3All(d).find(x=>x[0]===k);
+    const text=k==='ar'?`Réviser l’analyse des risques${o.arRef?' '+o.arRef:''} : ${[...FV_NEWRISK.filter(([z])=>(o.nrk||{})[z]).map(x=>x[1]),o.nrTxt].filter(Boolean).join(', ')||'nouveaux risques constatés à l’installation'} (${d.designation||'équipement'})`:`${d.designation||'Équipement'} · ${it[1]} : ${o.rem[k]||'à mettre en ordre'}`;
+    o.adapt.push({id:uid(),k,site:d.site,act:{on:true,text}});save();keepScroll(vFvS);toast('Adaptation ajoutée plus bas');return true}
+ }return false}
+
+/* ---------- inscription automatique au comité ---------- */
+function cmWant(){const W=[];
+  for(const d of state.fv)for(const s of [1,3]){const o=d['fv'+s]||{};if(!['fav','rem'].includes(o.avis))continue;if(s===1&&!(o.cp===true||(d.type==='EPI'&&o.cp!==false&&!o.office)))continue;
+    const n=(o.adapt||[]).length;const nr=o.nr==='O'?'nouveaux risques : '+([...FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1].toLowerCase()),o.nrTxt].filter(Boolean).join(', ')||'oui'):'';
+    W.push({src:`fv${s}:${d.id}`,key:'FV'+s,type:d.type==='EPI'?'Nouvel EPI':'3 feux verts',ref:fvLabel(d),title:[d.designation,d.marque].filter(Boolean).join(' '),ver:'FV'+s,date:o.date||today(),
+      obj:[d.sites||(d.site?site(d.site).name:''),s===1?'avis avant achat':o.office?'mise en service':o.avis==='rem'?`mise en service moyennant ${n||'des'} adaptation${n===1?'':'s'}`:'peut être mis en service',nr,o.arRef].filter(Boolean).join(' · ')})}
+  for(const a of ARS)if(!a.valDate)W.push({src:'ar:'+a.id,key:a.ver||'',type:'Analyse de risques',ref:a.ref||'',title:a.title||'',ver:a.ver||'',date:a.imported||today(),obj:[a.site,`${a.risks.length} risques, dont ${arHigh(a,"r1")} encore élevé(s) après mesures`].filter(Boolean).join(' · ')});
+  return W}
+function cmSync(){const W=cmWant(),C=state.committee,skip=new Set(state.settings.cmSkip||[]);let ch=0;const keep=new Set();
+  for(const w of W){const id=w.src+'|'+w.key;if(skip.has(id))continue;
+    let x=C.find(y=>y.src===w.src&&cmPending(y))||C.find(y=>y.src===w.src&&y.key===w.key);
+    if(!x&&w.ref){x=C.find(y=>!y.src&&y.ref&&fvNorm(y.ref)===fvNorm(w.ref)&&(y.type===w.type||!y.type)&&(cmPending(y)?(!y.ver||!/^FV/.test(w.ver)||fvNorm(y.ver)===fvNorm(w.ver)):(!y.ver||fvNorm(y.ver)===fvNorm(w.ver))));if(x){x.src=w.src;x.key=w.key;x.hand=true;if(!x.type)x.type=w.type;if(!x.ver)x.ver=w.ver;ch=1}}
+    if(!x){x={id:uid(),num:state.settings.nextCm||1,meet:'',avis:'',rem:'',src:w.src,key:w.key,date:w.date,type:w.type,ref:w.ref,title:w.title,ver:w.ver,obj:w.obj,au:{title:w.title,obj:w.obj}};state.settings.nextCm=x.num+1;C.push(x);ch=1}
+    keep.add(x.id);
+    if(cmPending(x)){if(x.key!==w.key){x.key=w.key;x.ver=w.ver;ch=1}if(!x.hand){x.au=x.au||{};for(const k of ['title','obj'])if(x[k]===x.au[k]&&x[k]!==w[k]){x[k]=w[k];x.au[k]=w[k];ch=1}for(const k of ['type','ref'])if(x[k]!==w[k]){x[k]=w[k];ch=1}}}
+  }
+  const n=C.length;state.committee=C.filter(x=>!(x.src&&/^(fv|ar)/.test(x.src)&&!x.hand&&!x.avis&&!keep.has(x.id)));if(state.committee.length!==n)ch=1;
+  for(const x of state.committee){const m=/^fv3:(.+)$/.exec(x.src||'');const d=m&&state.fv.find(y=>y.id===m[1]);if(d&&d.fv3){const v=cmPending(x)?'':x.meet||'';if((d.fv3.cppt||'')!==v&&(v||d.fv3.cpptAuto)){d.fv3.cppt=v;d.fv3.cpptAuto=!!v;ch=1}}}
+  if(ch)save();return ch}
+const arCm=a=>{const x=state.committee.find(y=>y.src==='ar:'+a.id&&y.key===(a.ver||''));return x&&!a.valDate?`<button type="button" class="pill ${cmPending(x)?'open':x.avis==='Défavorable'?'late':x.avis==='Favorable'?'closed':'warn'}" style="border:0;cursor:pointer" data-act="cmopen" data-id="${x.id}">Comité : ${esc(cmStatus(x).toLowerCase())}${cmPending(x)?'':' le '+fmt(x.meet)}</button>`:''};
+
+/* ---------- rendez-vous annuels du comité ---------- */
+function cmYear(){const Y=+today().slice(0,4);return [['paa:'+(Y+1),'Plan / politique',`Plan annuel d’action ${Y+1}`,`À soumettre avant le 1er novembre ${Y}`],['visite:'+Y,'Autre',`Visite annuelle des lieux de travail ${Y}`,'Avec une délégation du comité, au moins une fois par an'],['reint:'+Y,'Plan / politique',`Politique de réintégration ${Y}`,'Examen au moins une fois par an, avec le médecin du travail'],['sipp:'+Y,'Plan / politique',`Rapport annuel du service interne ${Y}`,'À présenter au comité']]}
+function cmYearHTML(){return `<details class="cfg"><summary>Rendez-vous annuels du comité</summary><div class="in stack">${cmYear().map(([k,t,l,h])=>{const x=state.committee.find(y=>y.src==='an:'+k);return `<div class="row" style="align-items:center;flex-wrap:nowrap"><span class="grow"><b>${esc(l)}</b><br><span class="hint">${esc(h)}</span></span>${x?`<button class="btn small" data-act="cmopen" data-id="${x.id}">${esc(cmStatus(x))}</button>`:`<button class="btn small" data-act="cmyear" data-k="${k}">Inscrire</button>`}</div>`}).join('')}<span class="hint">Déjà passé au comité ? Inscris-le puis encode la date et l’avis : il ne sera plus proposé.</span></div></details>`}
+
+/* ---------- réunion : tous les avis sur une seule page ---------- */
+function vCmMeet(){const dt=sessionFilter.cmd=sessionFilter.cmd||today();const seen=sessionFilter.cmSeen||(sessionFilter.cmSeen=state.committee.filter(cmPending).map(x=>x.id));const L=state.committee.filter(x=>seen.includes(x.id)||cmPending(x)).sort((a,b)=>a.num-b.num);const left=L.filter(cmPending).length;
+  setHeader('Réunion du comité',`${L.length-left} avis encodé(s) sur ${L.length}`);const C={'Favorable':'var(--ok)','Favorable avec remarques':'#E0A100','Défavorable':'var(--nok)','Reporté':'var(--na)'},S={'Favorable avec remarques':'Avec remarques'};
+  const T=[...new Set([...CM_TYPES,...L.map(x=>x.type)])].filter(t=>L.some(x=>(x.type||'')===(t||'')));
+  $('#app').innerHTML=`<div class="stack"><div class="field"><label for="cmd">Date de la réunion</label><input type="date" id="cmd" data-cmd="1" value="${dt}"></div>
+   ${L.length?T.map(t=>`<h2>${esc(t||'Sans type')} (${L.filter(x=>(x.type||'')===(t||'')).length})</h2>${L.filter(x=>(x.type||'')===(t||'')).map(x=>`<div class="card stack" style="gap:8px"><div><b>${esc(cmTitle(x)||cmLabel(x))}</b>${x.obj?`<br><span class="hint">${esc(x.obj)}</span>`:''}</div><div class="chips">${CM_AVIS.map(a=>`<button type="button" class="chip" data-act="cmq" data-id="${x.id}" data-v="${a}" aria-pressed="${x.avis===a}" style="border-left:6px solid ${C[a]}">${S[a]||a}</button>`).join('')}</div>${x.avis&&x.avis!=='Favorable'||x.rem?`<input type="text" data-cmr="${x.id}" value="${esc(x.rem||'')}" placeholder="Remarques, avis divergents, conditions…" aria-label="Remarques du comité">`:''}</div>`).join('')}`).join(''):'<div class="empty">Rien à présenter pour le moment.</div>'}
+   ${left>1?`<button class="btn" data-act="cmqall">Avis favorable pour les ${left} points restants</button>`:''}<button class="btn primary" data-nav="cmt">Terminer</button></div>`}
+async function cm2Click(act,b){switch(act){
+  case 'cmmeet':sessionFilter.cmSeen=null;go('cmmeet');return true;
+  case 'cmq':{const x=state.committee.find(y=>y.id===b.dataset.id);if(!x)return true;x.avis=x.avis===b.dataset.v?'':b.dataset.v;x.meet=x.avis?(sessionFilter.cmd||today()):'';cmSync();save();keepScroll(vCmMeet);return true}
+  case 'cmqall':{const L=state.committee.filter(cmPending);if(await confirmBox(`Encoder un avis favorable pour ${L.length} point(s), réunion du ${fmt(sessionFilter.cmd)} ?`,'Encoder',false)){L.forEach(x=>{x.avis='Favorable';x.meet=sessionFilter.cmd});cmSync();save();keepScroll(vCmMeet)}return true}
+  case 'cmyear':{const r=cmYear().find(z=>z[0]===b.dataset.k);const x={id:uid(),num:state.settings.nextCm||1,type:r[1],ref:'',title:r[2],ver:'',date:today(),obj:'',meet:'',avis:'',rem:'',src:'an:'+r[0],hand:true};state.settings.nextCm=x.num+1;state.committee.push(x);save();go('cmtedit',x.id);return true}
+ }return false}
+function cm2Input(t){if(t.dataset.cmd){if(!t.value)return true;const o=sessionFilter.cmd;sessionFilter.cmd=t.value;state.committee.forEach(x=>{if((sessionFilter.cmSeen||[]).includes(x.id)&&x.avis&&x.meet===o)x.meet=t.value});cmSync();save();return true}
+  if(t.dataset.cmr){const x=state.committee.find(y=>y.id===t.dataset.cmr);if(x){x.rem=t.value;save()}return true}return false}
+function cmCount(m){const c=cmMonth(m),A=[...c.agenda,...c.given],n=t=>A.filter(x=>x.type===t).length;const o=A.filter(x=>!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type)).length;
+  return `<button class="act" data-nav="cmt"><div class="m"><b>Points pour le comité dans ce rapport</b></div><div class="t">${A.length?[[n('3 feux verts'),'3 feux verts'],[n('Nouvel EPI'),'nouvel EPI'],[n('Analyse de risques'),'analyse de risques'],[o,'autre']].filter(z=>z[0]).map(z=>`${z[0]} × ${z[1]}`).join(' · '):'Aucun'}</div></button>`}
+
 /* ===================== DÉMARRAGE ===================== */
-(async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}try{ARS=(await kvGet('ars'))||[]}catch(e){ARS=[]}render();try{habHashOpen()}catch(e){}})();
+(async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}try{ARS=(await kvGet('ars'))||[]}catch(e){ARS=[]}try{cmSync()}catch(e){console.error(e)}render();try{habHashOpen()}catch(e){}})();
 window.addEventListener('hashchange',()=>{try{if(state)habHashOpen()}catch(e){}});
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.className='toast';d.style.cssText+='display:flex;gap:12px;align-items:center';d.innerHTML='Nouvelle version disponible <button class="btn small primary" style="min-height:36px">Mettre à jour</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)});
