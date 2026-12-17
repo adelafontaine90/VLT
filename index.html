@@ -3293,15 +3293,15 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   const foot=()=>{pdf.line(M,pdf.H-30,W-M,pdf.H-30,LINE,0.5);pdf.text(`${state.settings.company||''} · Service prévention · ${legal}`,M,pdf.H-20,{size:6.5,color:GREY});pdf.text(`${ref} · page ${page}`,W-M,pdf.H-20,{size:6.5,color:GREY,align:'right'})};
   const head=()=>{if(page)foot();pdf.page();page++;if(logo){const h=30,w=Math.min(100,logo.w*h/logo.h);pdf.image(logo.id,M,22,w,w*logo.h/logo.w)}
     pdf.text(kick,W/2,30,{size:7.5,bold:true,color:RED,align:'center',spacing:1});pdf.text(title,W/2,48,{size:15,bold:true,color:INK,align:'center'});pdf.text(sub,W/2,60,{size:8,color:GREY,align:'center'});
-    pdf.text('Dossier '+fvLabel(d),W-M,30,{size:7.5,bold:true,color:INK,align:'right'});pdf.text('Réf. '+ref+(s===3?' · V03':' · V02'),W-M,41,{size:7,color:GREY,align:'right'});pdf.text(fmt(today()),W-M,52,{size:7,color:GREY,align:'right'});
+    pdf.text('Dossier '+fvLabel(d),W-M,30,{size:7.5,bold:true,color:INK,align:'right'});pdf.text('Réf. '+ref+(s===3?' · V04':' · V03'),W-M,41,{size:7,color:GREY,align:'right'});pdf.text(fmt(today()),W-M,52,{size:7,color:GREY,align:'right'});
     pdf.line(M,70,W-M,70,RED,1.2);y=86};
   const need=h=>{if(y+h>pdf.H-44)head()};
-  let secN=0;const sec=t=>{need(56);y+=12;secN++;pdf.text(String(secN),M,y,{size:11,bold:true,color:RED});pdf.text(t.toUpperCase(),M+16,y,{size:9.5,bold:true,color:INK,spacing:0.5});pdf.line(M,y+5,W-M,y+5,RED,0.8);y+=18};
+  let secN=0;const sec=t=>{need(125);y+=12;secN++;pdf.text(String(secN),M,y,{size:11,bold:true,color:RED});pdf.text(t.toUpperCase(),M+16,y,{size:9.5,bold:true,color:INK,spacing:0.5});pdf.line(M,y+5,W-M,y+5,RED,0.8);y+=18};
   const box=(x,yy,on)=>{pdf.rect(x,yy-7.5,9,9,null,INK,0.7);if(on){pdf.line(x+1.5,yy-6,x+7.5,yy,INK,1);pdf.line(x+7.5,yy-6,x+1.5,yy,INK,1)}};
   const kv=(pairs)=>{const lw=95,cw=CW/2;for(let i=0;i<pairs.length;i+=2){need(18);for(let k=0;k<2;k++){const p=pairs[i+k];if(!p)continue;const x=M+k*cw;pdf.rect(x,y,lw,17,'#F2F2F2',LINE,0.4);pdf.rect(x+lw,y,cw-lw,17,null,LINE,0.4);pdf.text(p[0],x+4,y+11,{size:7,bold:true,color:INK});pdf.text(pdf.wrap(String(p[1]||''),8,false,cw-lw-8)[0]||'',x+lw+4,y+11,{size:8,color:INK})}y+=17}y+=8};
   const para=(label,t)=>{if(!t)return;const ls=pdf.wrap(t,8.5,false,CW-8);need(14+ls.length*11);pdf.text(label,M,y,{size:7.5,bold:true,color:GREY});y+=11;ls.forEach(l=>{pdf.text(l,M,y,{size:8.5,color:INK});y+=11});y+=6};
   const table=(groups)=>{const cw=[CW-170-150,40,40,40,150];const hdr=()=>{pdf.rect(M,y,CW,15,INK);let x=M;['Point de contrôle','Oui','Non','NA','Remarques'].forEach((t,i)=>{pdf.text(t,i?x+cw[i]/2:x+4,y+10.5,{size:7,bold:true,color:'#FFFFFF',align:i&&i<4?'center':'left'});x+=cw[i]});y+=15};need(40);hdr();
-    for(const [g,items] of groups){if(!items.length)continue;if(g){need(30);pdf.rect(M,y,CW,13,'#FBECEC');pdf.text(g.toUpperCase(),M+4,y+9,{size:6.8,bold:true,color:RED,spacing:0.5});y+=13}
+    for(const [g,items] of groups){if(!items.length)continue;if(g){need(48);pdf.rect(M,y,CW,13,'#FBECEC');pdf.text(g.toUpperCase(),M+4,y+9,{size:6.8,bold:true,color:RED,spacing:0.5});y+=13}
       for(const [k,l,h] of items){const tl=pdf.wrap(l,8,false,cw[0]-8),hl=h?pdf.wrap(h,6.5,false,cw[0]-8):[],rl=pdf.wrap(o.rem[k]||'',7,false,cw[4]-8);const rh=Math.max(16,tl.length*10+hl.length*8+6,rl.length*9+6);
         if(y+rh>pdf.H-44){head();hdr()}let x=M;pdf.rect(M,y,CW,rh,null,LINE,0.4);tl.forEach((t,i)=>pdf.text(t,M+4,y+11+i*10,{size:8,color:INK}));hl.forEach((t,i)=>pdf.text(t,M+4,y+11+tl.length*10+i*8-1,{size:6.5,color:GREY}));
         x=M+cw[0];['O','N','NA'].forEach((v,i)=>{box(x+cw[i+1]/2-4.5,y+rh/2+4,o.checks[k]===v);x+=cw[i+1]});rl.forEach((t,i)=>pdf.text(t,x+4,y+11+i*9,{size:7,color:INK}));y+=rh}}y+=10};
@@ -3315,8 +3315,9 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   const CP=state.settings.author||'Arnaud Delafontaine';const st=site(d.site);const siteName=d.site?st.name:'';const typ=(fvType(d)||[,''])[1];
   if(s===1){sec('Informations générales');kv([['Site',siteName],['Date de la demande',o.date?fmt(o.date):''],['Demandeur',d.demandeur],['Fournisseur',d.fournisseur],['Type d’achat',typ],['Désignation',d.designation]]);
     sec('Description et utilisation');para('Description',o.desc);kv([['Poste(s) et utilisateurs',o.users],['Lieu d’utilisation',o.lieu],['Quantité',o.qte],['Motif',o.motif]]);
+    
+    sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med],['À présenter au comité avant l’achat',d.type==='EPI'?o.cp!==false:!!o.cp]]);para('Autre risque',o.riskAutre);
     sec('Exigences à imposer au fournisseur');table([[null,FV1_EXIG.filter(e=>fvFor(e[3],d))]]);para('Autre exigence',o.exAutre);
-    sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med]]);para('Autre risque',o.riskAutre);
     sec('Avis du conseiller en prévention');avis();para('Remarques / motif',o.remarques);choices([[`Bon de commande visé${o.bdcNum?' · n° '+o.bdcNum:''}`,o.bdcVise]]);
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Conseiller-médecin du travail'],['Demandeur',d.demandeur]])}
   if(s===2){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série / code',d.serie],['Année de fabrication',o.annee],['Fournisseur',d.fournisseur],['N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum],['Date de livraison',o.date?fmt(o.date):''],['Type d’achat',typ]]);
@@ -3325,7 +3326,7 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Réceptionnaire (site)',o.recep]])}
   if(s===3){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série',d.serie],['Emplacement',o.empl],['Fournisseur',d.fournisseur],['Mise en service prévue',o.prevue?fmt(o.prevue):''],['Date de la visite',o.date?fmt(o.date):'']]);
     sec('Points de contrôle');table(FV3_CHK[F]);
-    sec('Nouveaux risques générés par l’installation');choices([['Non',o.nr==='N'],['Oui',o.nr==='O']]);if(o.nr==='O'){para('Risques',FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1]).join(', '));para('Précisions',o.nrTxt)}
+    sec('Nouveaux risques');choices([['Non',o.nr==='N'],['Oui',o.nr==='O']]);if(o.nr==='O'){para('Risques',FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1]).join(', '));para('Précisions',o.nrTxt)}
     sec('Analyse des risques');choices([['Analyse des risques réalisée et jointe'+(o.arRef?' · '+o.arRef:''),o.ar],...(F!=='EPI'&&F!=='SD'?[['Fiche de poste / fiche machine mise à jour',o.fiche]]:[]),[`Présenté au CPPT${o.cppt?' le '+fmt(o.cppt):''}`,!!o.cppt]]);
     sec('Avis du conseiller en prévention');avis();
     const ad=(o.adapt||[]).map(a=>{const ac=a.actionId&&state.actions.find(x=>x.id===a.actionId);return ac?[ac.text,ac.resp,ac.due?fmt(ac.due):'','N° '+ac.num]:[(a.act||{}).text||'',(a.act||{}).resp||'','','']}).filter(r=>r[0]);
@@ -4147,7 +4148,7 @@ function fv3Head(d){const miss=!d.type||!d.site||!d.designation;const open=miss|
 function fv3Prior(d){const r=d.fv1||{};const L=FV1_RISK.filter(([k])=>(r.risk||{})[k]).map(x=>x[1]);if(r.riskAutre)L.push(r.riskAutre);const z=(d.fv2||{}).reserves;
   return L.length||z||r.remarques&&r.avis==='rem'?`<div class="card stack" style="gap:4px;border-left:4px solid var(--brand)"><b>À vérifier d’après les feux verts précédents</b>${L.length?`<span class="hint">Risques anticipés : ${esc(L.join(', '))}</span>`:''}${r.avis==='rem'&&r.remarques?`<span class="hint">Remarques avant achat : ${esc(r.remarques)}</span>`:''}${z?`<span class="hint">Réserves à la livraison : ${esc(z)}</span>`:''}</div>`:''}
 function fv3Risks(d,o){const on=o.nr==='O';const b=(v,t,c)=>`<button type="button" class="chip grow" data-act="fvval" data-p="fv3.nr" data-v="${v}" aria-pressed="${o.nr===v}" style="justify-content:center;min-height:46px;border-left:6px solid ${c}">${t}</button>`;
-  return `<h2>Nouveaux risques</h2><div class="card stack"><b>L’installation crée-t-elle de nouveaux risques ici ?</b><div class="row">${b('N','Non','var(--ok)')}${b('O','Oui','var(--nok)')}</div>
+  return `<h2>Nouveaux risques</h2><div class="card stack"><b>${{EPI:'Le port de cet EPI crée-t-il de nouveaux risques ?',SD:'Le produit crée-t-il de nouveaux risques à cet endroit ?'}[fvForm(d)]||'L’installation crée-t-elle de nouveaux risques à cet endroit ?'}</b><div class="row">${b('N','Non','var(--ok)')}${b('O','Oui','var(--nok)')}</div>
    ${on?`<div class="chips">${FV_NEWRISK.map(([k,l])=>`<button type="button" class="chip" data-act="fvrk" data-k="${k}" aria-pressed="${!!(o.nrk||{})[k]}">${esc(l)}</button>`).join('')}</div>${fvTa('fv3.nrTxt','Lesquels, et où ?',o.nrTxt)}
    ${(o.adapt||[]).some(a=>a.k==='ar')?'<span class="hint">La révision de l’analyse des risques est dans les adaptations ci-dessous.</span>':'<button type="button" class="btn small" data-act="fvfix" data-k="ar" style="align-self:flex-start">+ Ajouter « Réviser l’analyse des risques »</button>'}`:''}</div>`}
 function fv3Ar(d,o){const L=ARS.slice().sort((a,b)=>String(a.ref).localeCompare(String(b.ref)));
