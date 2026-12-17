@@ -3254,7 +3254,7 @@ function vFvS(){const d=fvCur();if(!d)return go('fvlist');const s=fvStepNo();con
     <div class="card">${FV1_EXIG.filter(e=>fvFor(e[3],d)).map(([k,l,h])=>fvChk(1,k,l,h,o)).join('')}</div>${fvIn('fv1.exAutre','Autre exigence',o.exAutre)}
     <h2>Risques à anticiper</h2><div class="tgl">${FV1_RISK.map(([k,l])=>fvTgl('fv1.risk.'+k,l,(o.risk||{})[k])).join('')}</div>${fvIn('fv1.riskAutre','Autre risque',o.riskAutre)}
     <div class="tgl">${fvTgl('fv1.ar','Analyse des risques jointe',o.ar)}${fvTgl('fv1.med','Avis du conseiller-médecin du travail demandé',o.med,d.type==='EPI'?'(obligatoire pour les EPI)':'')}</div>
-    <h2>Avis du conseiller en prévention</h2><div class="tgl">${fvTgl('fv1.cp','À présenter au comité avant l’achat',d.type==='EPI'?o.cp!==false:o.cp,d.type==='EPI'?'(avis préalable du comité : art. IX.2-11)':'(machine ou changement important)')}</div>${fvAvisChips(1,o)}${fvCmCard(d,1)}${fvTa('fv1.remarques','Remarques / motif',o.remarques)}
+    <h2>Avis du conseiller en prévention</h2><div class="tgl">${fvTgl('fv1.cp','À présenter au comité avant l’achat',['EPI','INC'].includes(d.type)?o.cp!==false:o.cp,d.type==='EPI'?'(avis préalable du comité : art. IX.2-11)':d.type==='INC'?'(avis préalable du comité : art. III.3-16)':'(machine ou changement important)')}</div>${fvAvisChips(1,o)}${fvCmCard(d,1)}${fvTa('fv1.remarques','Remarques / motif',o.remarques)}
     <div class="tgl">${fvTgl('fv1.bdcVise','Bon de commande visé par le conseiller en prévention',o.bdcVise)}</div>${fvIn('fv1.bdcNum','N° de bon de commande',o.bdcNum)}`}
   if(s===2){body=`<div class="card hint">À la livraison : ce qui arrive correspond-il au bon de commande, et les documents exigés sont-ils là ?</div>
     <div class="row">${fvIn('fv2.date','Date de livraison',o.date,'date')}${fvIn('fv2.annee','Année de fabrication',o.annee)}</div>${fvIn('fv2.bdc','N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum)}
@@ -3316,7 +3316,7 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   if(s===1){sec('Informations générales');kv([['Site',siteName],['Date de la demande',o.date?fmt(o.date):''],['Demandeur',d.demandeur],['Fournisseur',d.fournisseur],['Type d’achat',typ],['Désignation',d.designation]]);
     sec('Description et utilisation');para('Description',o.desc);kv([['Poste(s) et utilisateurs',o.users],['Lieu d’utilisation',o.lieu],['Quantité',o.qte],['Motif',o.motif]]);
     
-    sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med],['À présenter au comité avant l’achat',d.type==='EPI'?o.cp!==false:!!o.cp]]);para('Autre risque',o.riskAutre);
+    sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med],['À présenter au comité avant l’achat',['EPI','INC'].includes(d.type)?o.cp!==false:!!o.cp]]);para('Autre risque',o.riskAutre);
     sec('Exigences à imposer au fournisseur');table([[null,FV1_EXIG.filter(e=>fvFor(e[3],d))]]);para('Autre exigence',o.exAutre);
     sec('Avis du conseiller en prévention');avis();para('Remarques / motif',o.remarques);choices([[`Bon de commande visé${o.bdcNum?' · n° '+o.bdcNum:''}`,o.bdcVise]]);
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Conseiller-médecin du travail'],['Demandeur',d.demandeur]])}
@@ -4224,7 +4224,7 @@ async function fv3Click(act,b){const d=fvCur();switch(act){
 
 /* ---------- inscription automatique au comité ---------- */
 function cmWant(){const W=[];
-  for(const d of state.fv)for(const s of [1,3]){const o=d['fv'+s]||{};if(!['fav','rem'].includes(o.avis))continue;if(s===1&&!(o.cp===true||(d.type==='EPI'&&o.cp!==false&&!o.office)))continue;
+  for(const d of state.fv)for(const s of [1,3]){const o=d['fv'+s]||{};if(!['fav','rem'].includes(o.avis))continue;if(s===1&&!(o.cp===true||(['EPI','INC'].includes(d.type)&&o.cp!==false&&!o.office)))continue;
     const n=(o.adapt||[]).length;const nr=o.nr==='O'?'nouveaux risques : '+([...FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1].toLowerCase()),o.nrTxt].filter(Boolean).join(', ')||'oui'):'';
     W.push({src:`fv${s}:${d.id}`,key:'FV'+s,type:d.type==='EPI'?'Nouvel EPI':'3 feux verts',ref:fvLabel(d),title:[d.designation,d.marque].filter(Boolean).join(' '),ver:'FV'+s,date:o.date||today(),
       obj:[d.sites||(d.site?site(d.site).name:''),s===1?'avis avant achat':o.office?'mise en service':o.avis==='rem'?`mise en service moyennant ${n||'des'} adaptation${n===1?'':'s'}`:'peut être mis en service',nr,o.arRef].filter(Boolean).join(' · ')})}
