@@ -131,6 +131,7 @@ nav.bottom .plus svg{width:28px;height:28px}
 .dr-i[aria-current="page"] svg{color:var(--brand)}
 .dr-i.soon{color:var(--muted)}
 .dr-i em{font-style:normal;font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:2px 8px}
+.tb-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:6px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}.tb-head{border-radius:12px;color:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.tb-head span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.tb-head b{font-family:var(--f-display);font-size:28px;line-height:1.1}.tb-head em{font-style:normal;font-size:16px}.tb-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.tb-ths .chip{min-height:40px;padding:6px 12px;font-size:14px}.tb-w{border-bottom:1px solid var(--line);padding:6px 0}.tb-w input{flex:none}@media (min-width:900px) and (orientation:landscape){.kpi-cards.tb-kc{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(190px,1fr));height:auto}}@media (orientation:portrait) and (min-width:561px){.kpi-cards.tb-kc{grid-template-rows:none;grid-auto-rows:210px;height:auto}}
 .soon-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 18px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quick .btn{min-height:64px;flex-direction:column;gap:4px;font-size:15px}
@@ -294,13 +295,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null,tbSess:[],tbAdd:[],tbTh:[],tbOv:{}}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks','tbSess','tbAdd','tbTh'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.tbOv||typeof o.tbOv!=='object'||Array.isArray(o.tbOv))o.tbOv={};if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -356,8 +357,8 @@ try{history.replaceState({d:0},'')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.stopPropagation();navBack()}},true);
 
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -483,7 +484,8 @@ function vSettings(){setHeader('Réglages');const S=state.settings;
   <div class="card stack"><b>Rédacteur</b>
    <div class="field"><label for="s-author">Nom</label><input type="text" id="s-author" value="${esc(S.author)}" data-sfield="author"></div>
    <div class="field"><label for="s-role">Fonction</label><input type="text" id="s-role" value="${esc(S.role)}" data-sfield="role"></div>
-   <div class="field"><label for="s-alert">Alerte « À visiter » après (jours sans visite)</label><input type="number" id="s-alert" min="7" max="365" value="${S.alertDays}" data-sfield="alertDays"></div></div>
+   <div class="field"><label for="s-alert">Alerte « À visiter » après (jours sans visite)</label><input type="number" id="s-alert" min="7" max="365" value="${S.alertDays}" data-sfield="alertDays"></div>
+   <div class="field"><label for="s-tbg">Toolbox : objectif par ouvrier et par an</label><input type="number" id="s-tbg" min="1" max="24" value="${S.tbGoal||6}" data-sfield="tbGoal"></div></div>
   <div class="card stack"><b>Rapport</b>
    <div class="field"><label for="s-company">Entreprise (pied de page et Excel)</label><input type="text" id="s-company" value="${esc(S.company)}" data-sfield="company"></div>
    <span class="lbl">Logo du rapport</span>
@@ -657,7 +659,7 @@ document.addEventListener('input',e=>{const t=e.target;if(p360Input(t))return;co
   else if(t.dataset.sfield){state.settings[t.dataset.sfield]=t.dataset.sfield==='alertDays'?(+t.value||45):t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(habChange(t)||dosChange(t))return;
+  if(tbChange(t)||habChange(t)||dosChange(t))return;
   if(t.dataset.field==='resp'){const v=cur();const a=v.answers[t.dataset.key];a.act.resp=t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}
   else if(t.dataset.act==='fsite'){filt.site=t.value;vActions()}});
@@ -1420,7 +1422,6 @@ const SOON={
  permisfeu:{t:'Permis feu',ic:'fire',d:"Permis feu signé sur l'écran par le donneur d'ordre, l'exécutant et la surveillance après travaux, avec rapport PDF.",need:'ton modèle actuel de permis feu'},
  travail:{t:'Permis de travail',ic:'work',d:'Autorisation de travail (hauteur, espace confiné, entreprise extérieure…), signée sur place.',need:'tes modèles existants'},
  consignation:{t:'Consignation',ic:'lock',d:'Fiche de consignation / déconsignation des énergies, équipement par équipement.',need:'ta procédure de consignation'},
- causeries:{t:'Causeries sécurité',ic:'talk',d:'Sujet, site, participants qui signent sur l’écran, feuille de présence PDF et suivi dans l’Excel.',need:'tes sujets de causerie'},
  accueils:{t:'Accueils sécurité',ic:'hello',d:'Accueil des nouveaux, intérimaires et sous-traitants : ta check-list, signée par la personne.',need:'ta check-list d’accueil'},
  lmra:{t:'Observations / LMRA',ic:'eye',d:'Observation de comportement au poste, positive ou à corriger, comptée par site.',need:'tes critères d’observation'},
  fds:{t:'Fiches de données de sécurité',ic:'fds',d:'Produits par site, pictogrammes, date de révision, FDS consultable hors ligne (importée dans l’appareil, jamais mise en ligne).',need:'ta liste de produits et les PDF'},
@@ -1432,9 +1433,9 @@ const MENU=[
  [null,[['hub','Accueil','home']]],
  ['Terrain',[['home','Visites sécurité','visit'],['controls','Contrôles internes','ctl'],['reqs','Demandes terrain','req'],['sigs','Signalements','sig']]],
  ['Autorisations',[['permits','Permis feu','fire'],['fvlist','3 feux verts','fv'],['soon:travail'],['soon:consignation']]],
- ['Animation',[['soon:causeries'],['welcomes','Accueils sécurité','hello'],['habs','Travailleurs et habilitations','badge'],['soon:lmra']]],
+ ['Animation',[['tb','Toolbox','talk'],['welcomes','Accueils sécurité','hello'],['habs','Travailleurs et habilitations','badge'],['soon:lmra']]],
  ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['ars','Analyses des risques','ar'],['soon:consignes']]],
- ['Suivi',[['kpi','Tableau de bord','kpi'],['arcarto','Cartographie des risques','ar'],['todo','À faire','todo'],['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['cmt','Avis du comité','cmt'],['lev','Levage (contrôles légaux)','lift'],['audits','Audits internes','audit'],['soon:evac'],['export','Exports','exp']]],
+ ['Suivi',[['kpi','Tableau de bord','kpi'],['tbkpi','Tableau de bord toolbox','kpi'],['arcarto','Cartographie des risques','ar'],['todo','À faire','todo'],['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['cmt','Avis du comité','cmt'],['lev','Levage (contrôles légaux)','lift'],['audits','Audits internes','audit'],['soon:evac'],['export','Exports','exp']]],
  [null,[['settings','Réglages','set']]]];
 function drawerHTML(){return `<div class="dr-head"><span class="dr-logo">${APP_MARK}</span><div><b>Prévention 360</b><span>Outil de terrain · prévention</span></div></div>`+MENU.map(([t,items])=>`${t?`<div class="dr-t">${t}</div>`:'<div class="dr-sep"></div>'}`+items.map(([k,l,ic])=>{if(k.startsWith('soon:')){const s=SOON[k.slice(5)];return `<button class="dr-i soon" data-drawer="${k}">${ico(s.ic)}<span class="grow">${s.t}</span><em>Bientôt</em></button>`}
    return `<button class="dr-i" data-drawer="${k}" ${view===k?'aria-current="page"':''}>${ico(ic)}<span class="grow">${l}</span></button>`}).join('')).join('')}
@@ -1526,7 +1527,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await dosClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await dosClick(act,b))return true;if(await tbClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1554,7 +1555,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t))return true;
+  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t)||tbInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -1923,14 +1924,16 @@ function habState(w,h){const e=habEnd(w,h);if(e===null)return null;if(e==='nodur
 function habEndTxt(e){return e==='none'?'Sans échéance':e==='nodur'?'Durée de validité à définir':e?fmt(e):'Date à encoder'}
 function hwStats(w){const L=habCat().map(h=>habState(w,h)).filter(Boolean);return{n:L.length,past:L.filter(s=>s==='past').length,soon:L.filter(s=>s==='soon').length,nod:L.filter(s=>s==='nodate').length,dur:L.filter(s=>s==='nodur').length}}
 function hwPills(w){const s=hwStats(w);return `<span class="pill">${s.n} habilitation(s)</span>${s.past?`<span class="pill late">${s.past} échue(s)</span>`:''}${s.soon?`<span class="pill warn">${s.soon} à renouveler</span>`:''}${s.nod?`<span class="pill na">${s.nod} date(s) à encoder</span>`:''}${s.dur?`<span class="pill na">${s.dur} durée(s) à définir</span>`:''}`}
-function vHabs(){setHeader('Travailleurs',state.workers.length+' dossier(s) · habilitations, accueil, EPI, formations');const q=habNorm(sessionFilter.habq||'');const fs=sessionFilter.habsite||'';
-  const L=state.workers.filter(w=>(!q||habNorm(w.first+w.last+w.job).includes(q))&&(!fs||w.site===fs)).sort(hwSort);
-  const all=state.workers.map(hwStats);const past=all.reduce((s,x)=>s+x.past,0),soon=all.reduce((s,x)=>s+x.soon,0);
+function vHabs(){setHeader('Travailleurs',state.workers.filter(tbAct).length+' actif(s) · habilitations, toolbox, accueil, EPI, formations');const q=habNorm(sessionFilter.habq||'');const fs=sessionFilter.habsite||'';
+  const nOut=state.workers.filter(w=>!tbAct(w)).length;const L=state.workers.filter(w=>(tbAct(w)!==!!sessionFilter.habout)&&(!q||habNorm(w.first+w.last+w.job).includes(q))&&(!fs||w.site===fs)).sort(hwSort);
+  const all=state.workers.filter(tbAct).map(hwStats);const past=all.reduce((s,x)=>s+x.past,0),soon=all.reduce((s,x)=>s+x.soon,0);
   $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="hwnew">${ico('badge',22)} Nouveau travailleur</button>
    ${past||soon?`<div class="card stack" style="gap:6px"><b>À surveiller</b><div class="row" style="gap:6px;flex-wrap:wrap">${past?`<span class="pill late">${past} habilitation(s) échue(s)</span>`:''}${soon?`<span class="pill warn">${soon} à renouveler dans les ${HAB_SOON} jours</span>`:''}</div></div>`:''}
    <div class="field"><label for="habq">Rechercher</label><input id="habq" data-habq value="${esc(sessionFilter.habq||'')}" placeholder="Nom, prénom, fonction"></div>
    <div class="chips"><button type="button" class="chip" data-act="habsite" data-v="" aria-pressed="${!fs}">Tous les sites</button>${state.sites.map(s=>`<button type="button" class="chip" data-act="habsite" data-v="${esc(s.id)}" aria-pressed="${fs===s.id}">${esc(s.name)}</button>`).join('')}</div>
-   <div class="stack" id="hablist">${L.length?L.map(w=>`<button class="site" data-act="hwopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(hwName(w))}</div><div class="meta">${esc([w.job,w.site?site(w.site).name:''].filter(Boolean).join(' · ')||'Fonction et site à compléter')}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${hwPills(w)}</div></div></button>`).join(''):'<div class="empty">Aucun travailleur. Ajoute-en un ou importe le registre Excel.</div>'}</div>
+   ${nOut?`<button type="button" class="chip" data-act="tbsorti" aria-pressed="${!!sessionFilter.habout}" style="align-self:flex-start">Personnes sorties (${nOut})</button>`:''}
+   <div class="stack" id="hablist">${L.length?L.map(w=>`<button class="site" data-act="hwopen" data-id="${w.id}"><div class="grow"><div class="nm">${esc(hwName(w))}</div><div class="meta">${esc([w.job,w.site?site(w.site).name:''].filter(Boolean).join(' · ')||'Fonction et site à compléter')}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill na">Toolbox</span>${tbStPill(tbW(w,today().slice(0,4)))}${hwPills(w)}</div></div></button>`).join(''):'<div class="empty">Aucun travailleur. Ajoute-en un ou importe le registre Excel.</div>'}</div>
+   <div class="card stack"><b>Liste du personnel</b><span class="hint">Un Excel avec au moins NOM et Prénom, et si possible Fonction, Site, Statut.</span><button class="btn" data-act="tbimp">Importer la liste du personnel (Excel)</button><button class="btn" data-act="tbtpl">Modèle de liste à compléter</button></div>
    <div class="card stack"><b>Cartes et registre</b>
     <button class="btn" data-act="habsheet" data-v="${esc(fs)}">Planche de cartes A4 (PDF)${fs?' · '+esc(site(fs).name):' · tous les sites'}</button>
     <button class="btn" data-act="habxl">Dossiers travailleurs (Excel)</button>
@@ -1941,6 +1944,7 @@ function vHabW(){const w=hwCur();if(!w)return go('habs');setHeader(hwName(w),w.c
   const f=(k,l,ph)=>`<div class="field"><label for="hw-${k}">${l}</label><input id="hw-${k}" data-hw="${k}" value="${esc(w[k]||'')}" placeholder="${ph||''}"></div>`;
   $('#app').innerHTML=`<div class="stack"><div class="card stack"><div class="row">${f('first','Prénom')}${f('last','NOM')}</div>${f('job','Fonction','Grutier, chauffeur, trieur…')}
     <div class="field"><span class="lbl">Site</span>${siteChips('hwsite',w.id,w.site)}</div></div>
+   ${tbWorkerHtml(w)}
    <span class="lbl">Habilitations</span>
    ${C.map(h=>{const x=(w.hab||{})[h.id]||{};const st=habState(w,h);const e=habEnd(w,h);
      return `<div class="card stack" style="gap:8px;${st==='past'?'border-color:var(--nok)':st==='soon'?'border-color:var(--warn)':''}"><label class="toggle"><input type="checkbox" data-act="hwhab" data-h="${h.id}" ${x.on?'checked':''}> <b>${esc(h.name)}</b><span class="hint" style="margin-left:auto">${h.months===''||h.months==null?'durée à définir':+h.months?'validité '+h.months+' mois':'sans échéance'}</span></label>
@@ -1974,7 +1978,7 @@ async function habClick(act,b){if(!/^(hw|hab|hcat)/.test(act))return false;const
    case 'habsite':sessionFilter.habsite=b.dataset.v;vHabs();return true;
    case 'hwsite':{const x=state.workers.find(y=>y.id===b.dataset.id);if(x){x.site=x.site===b.dataset.v?'':b.dataset.v;save();keepScroll(vHabW)}return true}
    case 'hwhab':{if(!w)return true;w.hab=w.hab||{};const h=b.dataset.h;w.hab[h]=w.hab[h]||{};w.hab[h].on=b.checked;save();keepScroll(vHabW);return true}
-   case 'hwdel':{if(w&&await confirmBox('Supprimer '+hwName(w)+' et ses habilitations ?','Supprimer')){state.workers=state.workers.filter(x=>x!==w);save();toast('Travailleur supprimé');go('habs')}return true}
+   case 'hwdel':{if(w&&await confirmBox(tbOfW(w).length?hwName(w)+' a déjà reçu des toolbox. Pour garder son historique, marque-le plutôt comme sorti. Supprimer quand même ?':'Supprimer '+hwName(w)+' et ses habilitations ?','Supprimer')){state.workers=state.workers.filter(x=>x!==w);save();toast('Travailleur supprimé');go('habs')}return true}
    case 'hwcard':{if(!w)return true;if(!w.first&&!w.last){toast('Indique d’abord le nom.');return true}const L=habCard(w);if(!L.ok.length){toast('Aucune habilitation valide à imprimer.');return true}
      if(L.skip.length)toast(L.skip.length+' habilitation(s) non imprimée(s) : échue, sans date ou durée de validité à définir.');if(!w.card){w.card='HAB-'+String(state.settings.nextHab||1).padStart(4,'0');state.settings.nextHab=(state.settings.nextHab||1)+1;w.issued=today();save()}
      try{await saveFile(`Carte habilitation ${safeName(hwName(w))}.pdf`,new Blob([await buildHabCardPdf([w],false)],{type:'application/pdf'}));keepScroll(vHabW)}catch(e){console.error(e);toast("La carte n'a pas pu être créée.")}return true}
@@ -2186,9 +2190,11 @@ function todoData(){const T=today(),m=ym(T),Y=T.slice(0,4);const S=[];const sec=
   // visites
   sec('vi','Sites à visiter','visit',state.sites.map(s=>{const lv=lastVisitDate(s.id);const d=lv?daysBetween(lv,T):null;return d===null||d>state.settings.alertDays?{t:s.name,d:lv?`dernière visite il y a ${d} jours`:'aucune visite enregistrée',st:'warn',p:lv?fmt(lv):'—',act:'newvisit',site:s.id}:null}).filter(Boolean));
   // habilitations
-  const hi=[];for(const w of state.workers)for(const h of habCat()){const s=habState(w,h);if(!s||s==='ok')continue;const e=habEnd(w,h);hi.push({t:`${hwName(w)} · ${h.name}`,d:s==='past'?'habilitation échue':s==='soon'?'à renouveler':s==='nodur'?'durée de validité à définir dans le catalogue':'date de formation à encoder',st:s==='past'?'late':s==='soon'?'warn':'na',p:s==='past'||s==='soon'?fmt(e):'à compléter',act:'hwopen',id:w.id,o:s==='past'?0:s==='soon'?1:2})}
+  const hi=[];for(const w of state.workers.filter(tbAct))for(const h of habCat()){const s=habState(w,h);if(!s||s==='ok')continue;const e=habEnd(w,h);hi.push({t:`${hwName(w)} · ${h.name}`,d:s==='past'?'habilitation échue':s==='soon'?'à renouveler':s==='nodur'?'durée de validité à définir dans le catalogue':'date de formation à encoder',st:s==='past'?'late':s==='soon'?'warn':'na',p:s==='past'||s==='soon'?fmt(e):'à compléter',act:'hwopen',id:w.id,o:s==='past'?0:s==='soon'?1:2})}
   hi.sort((a,b)=>a.o-b.o);const hd=hi.filter(x=>x.o<2),hn=hi.filter(x=>x.o===2);
   sec('hb','Habilitations','badge',hd.concat(hn.length?[{t:`${hn.length} donnée(s) à compléter`,d:'dates de formation ou durées de validité manquantes',st:'na',p:'',nav:'habs'}]:[]));
+  // toolbox
+  {const Dt=tbStats(Y);sec('tb','Toolbox : ouvriers en retard','talk',state.sites.map(s=>({s,n:Dt.W.filter(x=>tbAct(x.w)&&x.w.site===s.id&&x.s.st==='late').length})).filter(x=>x.n).map(x=>({t:x.s.name,d:`${x.n} ouvrier(s) sous le rythme attendu`,st:'warn',p:'',nav:'tbkpi'})).concat(state.tbSess.filter(s=>s.status==='draft').map(s=>({t:'Séance non validée',d:s.tb?tbLine(tbGet(s.tb)):'toolbox à choisir',st:'warn',p:fmt(s.date),act:'tbopen',id:s.id}))))}
   // accueils
   sec('wa','Accueils sécurité à finaliser','hello',state.welcomes.filter(w=>['À finaliser','Test à refaire','En cours'].includes(wStatus(w))).map(w=>({t:`${wLabel(w)} · ${w.name||'(nom à compléter)'}`,d:(w.site?site(w.site).name+' · ':'')+fmt(w.date),st:wStatus(w)==='Test à refaire'?'late':'warn',p:wStatus(w),act:'wopen',id:w.id})));
   // FDS
@@ -2667,14 +2673,14 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
    <div class="lbl" style="margin-top:6px">Terrain</div>
    <div class="mods">${mod('home','visit','Visites sécurité',`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} en ${Y}`,FAMC.terrain)}${mod('controls','ctl','Contrôles internes',ctlDefs().map(d=>d.name.split(' ')[0]).join(' · '),FAMC.terrain)}${mod('reqs','req','Demandes terrain',`${state.requests.filter(rqOpen).length} en attente`,FAMC.terrain)}${mod('sigs','sig','Signalements',`${state.signals.filter(s=>s.status!=='Clôturé').length} ouvert(s)`,FAMC.terrain)}</div>
    <div class="lbl">Accueils, autorisations et documentation</div>
-   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('habs','badge','Travailleurs',`${state.workers.length} dossier(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}${mod('ars','ar','Analyses des risques',ARS.length?`${ARS.length} analyse(s)`:'à importer',FAMC.doc)}</div>
+   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('tb','talk','Toolbox',`${tbDone(Y).length} séance(s) en ${Y}`,FAMC.auto)}${mod('habs','badge','Travailleurs',`${state.workers.filter(tbAct).length} actif(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}${mod('ars','ar','Analyses des risques',ARS.length?`${ARS.length} analyse(s)`:'à importer',FAMC.doc)}</div>
    <div class="lbl">Suivi</div>
    <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('lev','lift','Levage',levData()?`${levSites().reduce((a,[,x])=>a+x.X,0)} à l’arrêt · ${levSites().reduce((a,[,x])=>a+x.crit,0)} critiques`:'à importer',FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF et Word',FAMC.suivi)}${mod('todo','todo','À faire',(()=>{const n=todoCount();return n?n+' en retard ou échu(s)':'tout est à jour'})(),FAMC.suivi)}${mod('kpi','kpi','Tableau de bord','graphiques et KPI',FAMC.suivi)}${mod('cmt','cmt','Avis du comité',`${state.committee.filter(cmPending).length} à présenter`,FAMC.suivi)}${mod('audits','audit','Audits internes',`${state.audits.filter(x=>x.status!=='done').length} en cours`,FAMC.suivi)}${mod('export','exp','Exports','Excel et tous les PDF',FAMC.suivi)}</div>
   </div>`}
 
 /* ---------- bouton + ---------- */
 function plusSheet(){const m=modal(`<b>Créer</b><div class="stack" style="gap:8px">
-  ${[['home','visit','Une visite sécurité'],['controls','ctl','Un contrôle interne'],['rqnew','req','Une demande terrain'],['sgnew','sig','Un signalement'],['wnew','hello','Un accueil sécurité'],['pfnew','fire','Un permis feu']].map(([k,ic,l])=>`<button class="btn block" data-plus="${k}" style="justify-content:flex-start;gap:12px">${ico(ic,22)} ${l}</button>`).join('')}
+  ${[['home','visit','Une visite sécurité'],['controls','ctl','Un contrôle interne'],['rqnew','req','Une demande terrain'],['sgnew','sig','Un signalement'],['tbnew','talk','Un toolbox'],['wnew','hello','Un accueil sécurité'],['pfnew','fire','Un permis feu']].map(([k,ic,l])=>`<button class="btn block" data-plus="${k}" style="justify-content:flex-start;gap:12px">${ico(ic,22)} ${l}</button>`).join('')}
   <button class="btn block" data-plus="">Annuler</button></div>`);
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-plus]');if(!b)return;m.remove();const k=b.dataset.plus;if(!k)return;
     if(k==='home'||k==='controls')go(k);else await p360Click(k,{dataset:{}})})}
@@ -2740,6 +2746,7 @@ function gSearch(q){const el=$('#sres');if(!el)return;q=q.trim().toLowerCase();i
   add('Analyses des risques',ARS.filter(a=>hit(`ar analyse ${a.ref} ${a.title} ${a.equip.join(' ')} ${a.risks.map(x=>x.d).join(' ')}`)).map(a=>`<button class="todo" data-act="aropen" data-id="${esc(a.id)}"><span class="dot todo"></span><span class="grow">${esc(a.ref||'')} · ${esc(a.title)}</span></button>`));
   add('Demandes terrain',state.requests.filter(r=>hit(`demande ${rqLabel(r)} ${r.text} ${r.who} ${r.type} ${r.site?site(r.site).name:''}`)).map(r=>`<button class="todo" data-act="rqopen" data-id="${r.id}"><span class="dot ${rqOpen(r)?'todo':'ok'}"></span><span class="grow">${rqLabel(r)} · ${esc((r.text||'').slice(0,70))}</span></button>`));
   add('Signalements',state.signals.filter(r=>hit(`signalement ${r.worker||''} ${r.rule||''} ${sgLabel(r)} ${r.text} ${r.place} ${r.kind} ${r.site?site(r.site).name:''}`)).map(r=>`<button class="todo" data-act="sgopen" data-id="${r.id}"><span class="dot ${r.status==='Clôturé'?'ok':'late'}"></span><span class="grow">${sgLabel(r)} · ${esc((r.text||'').slice(0,70))}</span></button>`));
+  add('Toolbox',tbCat().filter(x=>!x.off&&hit(`toolbox ${x.id} ${x.t} ${tbTh(x.th).n}`)).map(x=>`<button class="todo" data-act="tbitem" data-v="${x.id}">${tbTag(x.th,x.id)}<span class="grow">${esc(x.t)}</span></button>`));
   add('Accueils sécurité',state.welcomes.filter(w=>hit(`accueil ${wLabel(w)} ${w.name} ${w.company} ${w.job} ${w.status} ${w.site?site(w.site).name:''}`)).map(w=>`<button class="todo" data-act="wopen" data-id="${w.id}"><span class="dot todo"></span><span class="grow">${wLabel(w)} · ${esc(w.name||'')} · ${esc(w.site?site(w.site).name:'')}</span></button>`));
   add('Permis feu',state.permits.filter(p=>hit(`permis feu ${pfLabel(p)} ${p.loc} ${p.desc} ${getP(p,'int.company')} ${p.site?site(p.site).name:''}`)).map(p=>`<button class="todo" data-act="pfopen" data-id="${p.id}"><span class="dot todo"></span><span class="grow">${pfLabel(p)} · ${esc(getP(p,'int.company')||'')} · ${esc(p.loc||'')}</span></button>`));
   el.innerHTML=G.length?G.join(''):'<div class="empty">Aucun résultat.</div>'}
@@ -2905,6 +2912,7 @@ function vWelcome(){const w=wCur();if(!w)return go('welcomes');setHeader('Accuei
    ${pass&&w.closed&&wMissing(w).length?`<div class="card stack" style="gap:6px"><span class="pill closed" style="align-self:flex-start">Clôturé le ${fmt(w.closed)}</span><span class="hint">Clôturé malgré : ${esc(wMissing(w).join(' · '))}</span><button class="btn small" data-act="wreopen" style="align-self:flex-start">Rouvrir l’accueil</button></div>`:''}
    ${pass?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Attestation d’accueil (PDF)</button>`:wStopped(w)?`<button class="btn primary big" data-act="wpdf" data-id="${w.id}">Rapport d’évaluation (PDF)</button>`:`<div class="card hint">L’attestation est disponible quand le test est réussi (${wPass()}/10 minimum). Elle reprendra aussi les tests ratés.</div>`}
    <div class="hint" id="dl-msg"></div>
+   ${tbWelcomeHtml(w)}
    <button class="btn" data-nav="welcomes">Revenir à la liste</button>
    <button class="btn danger" data-act="wdel" data-id="${w.id}">Supprimer cet accueil</button></div>`}
 
@@ -3539,13 +3547,13 @@ async function unzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e
 
 /* ===================== EXCEL (générateur intégré) ===================== */
 const X={def:0,head:1,txt:2,date:3,num:4,pct:5,title:6,sub:7,red:8,green:9,blue:10,P1:11,P2:12,P3:13,P4:14,kpi:15,kpil:16,bold:17,yellow:18,plain:19,kpipct:20,redc:21,greenc:22,yellowc:23,boldnum:24,section:25};
-function stylesXml(){const fills=['none','gray125','2B2B2B','C6EFCE','FFC7CE','FFEB9C','DDEBF7','F2F2F2','C00000','F4B084','FFE699','A9D08E','262626','F7F7F7','EEF3F8'];
+function stylesXml(){const fills=['none','gray125','2B2B2B','C6EFCE','FFC7CE','FFEB9C','DDEBF7','F2F2F2','C00000','F4B084','FFE699','A9D08E','262626','F7F7F7','EEF3F8',...tbThs().map(t=>t.col.replace('#','').toUpperCase())];
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="0%"/></numFmts>
 <fonts count="18"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="16"/><color rgb="FF1A1A1A"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><i/><sz val="9"/><color rgb="FF595959"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF9C0006"/><name val="Arial"/></font><font><b/><sz val="22"/><color rgb="FF1A1A1A"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FF1A1A1A"/><name val="Arial"/></font><font><b/><sz val="18"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FFC9C9C9"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FF595959"/><name val="Arial"/></font><font><b/><sz val="22"/><color rgb="FFC41E24"/><name val="Arial"/></font><font><b/><sz val="22"/><color rgb="FF2E7D4F"/><name val="Arial"/></font><font><b/><sz val="22"/><color rgb="FFB7791F"/><name val="Arial"/></font><font><i/><sz val="8"/><color rgb="FF7F7F7F"/><name val="Arial"/></font><font><u/><sz val="10"/><color rgb="FF0563C1"/><name val="Arial"/></font><font><sz val="9"/><color rgb="FF8C8C8C"/><name val="Arial"/></font><font><b/><sz val="13"/><color rgb="FF262626"/><name val="Arial"/></font></fonts>
 <fills count="${fills.length}">${fills.map(f=>f==='none'||f==='gray125'?`<fill><patternFill patternType="${f}"/></fill>`:`<fill><patternFill patternType="solid"><fgColor rgb="FF${f}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills>
 <borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FFC41E24"/></bottom><diagonal/></border><border><left style="medium"><color rgb="FFFFFFFF"/></left><right style="medium"><color rgb="FFFFFFFF"/></right><top style="medium"><color rgb="FFFFFFFF"/></top><bottom style="medium"><color rgb="FFFFFFFF"/></bottom><diagonal/></border></borders>
-<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="43">
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${44+tbThs().length}">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
@@ -3588,7 +3596,7 @@ function stylesXml(){const fills=['none','gray125','2B2B2B','C6EFCE','FFC7CE','F
 <xf numFmtId="0" fontId="15" fillId="14" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf numFmtId="0" fontId="16" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
 <xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>${tbThs().map((t,i)=>`<xf numFmtId="0" fontId="1" fillId="${15+i}" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>`).join('')}<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}
 const xesc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
 function colL(n){let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function serial(s){return Math.round((Date.UTC(...s.split('-').map((x,i)=>i===1?x-1:+x))-Date.UTC(1899,11,30))/86400000)}
@@ -3604,9 +3612,9 @@ function workbookZip(sheets){const extra=[];let extraCt='',nc=0,nd=0;const RELNS
   extra.push(['xl/drawings/_rels/drawing'+nd+'.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${RELNS}">${rl}</Relationships>`])});
  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"${s.hidden?' state="hidden"':''}/>`).join('')}</sheets>${sheets.some(s=>s.filter)?`<definedNames>${sheets.map((s,i)=>s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xesc(s.name).replace(/'/g,"''")}'!$${s.filter.split(':')[0].replace(/(\d+)/,'\$$1')}:$${s.filter.split(':')[1].replace(/(\d+)/,'\$$1')}</definedName>`:'').join('')}</definedNames>`:''}</workbook>`;
  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
- const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${extraCt}</Types>`;
- const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
- return zip([['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',stylesXml()],...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s)]),...extra])}
+ const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${extraCt}</Types>`;
+ const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
+ return zip([['[Content_Types].xml',ct],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',rels],['xl/styles.xml',sheets.font?stylesXml().replace(/name val="Arial"/g,`name val="${sheets.font}"`):stylesXml()],['docProps/core.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Arnaud D.</dc:creator><cp:lastModifiedBy>Arnaud D.</cp:lastModifiedBy></cp:coreProperties>`],...sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s)]),...extra])}
 
 function buildWorkbookOld(){const T=today(),Y=+T.slice(0,4);const A=state.actions;const done=state.visits.filter(v=>v.status==='done');
  const closedDelays=A.filter(a=>a.status==='Clôturée'&&a.closed&&a.created).map(a=>daysBetween(a.created,a.closed));
@@ -3877,10 +3885,12 @@ function xpDocs(){const D=[];const add=(fam,k,t,sub,date,site,mk,noPer)=>D.push(
   if(state.fds.length){add('Excel','xlsxsub','Inventaire des substances dangereuses','Produits, statut des FDS, pictogrammes, stock par site',today(),'',async()=>new File([buildSubstWorkbook()],`Inventaire substances dangereuses ${today()}.xlsx`,{type:XLSX_T}),true);
     for(const s of state.sites.filter(s=>fdsOfSite(s.id).length))add('Documentation','fdssite:'+s.id,`Fiches simplifiées · ${s.name}`,fdsOfSite(s.id).length+' produit(s) · 1 seul PDF',today(),s.id,async()=>pdfF(await buildFdsSitePdf(s.id),`Fiches simplifiees ${safeName(s.name)} ${today()}.pdf`),true)}
   if(state.workers.length)add('Excel','habxl','Dossiers travailleurs',state.workers.length+' travailleur(s) · habilitations, accueil, EPI, formations',today(),'',async()=>new File([buildHabWorkbook()],`${today()}_Registre_Tous sites_Dossiers travailleurs.xlsx`,{type:XLSX_T}),true);
+  add('Excel','tbxl','Suivi des toolbox '+tbYear(),'Tableau de bord, 12 mois par ouvrier, catalogue, journal',today(),'',async()=>new File([buildTbWorkbook()],`${today()}_Registre_Tous sites_Suivi toolbox ${tbYear()}.xlsx`,{type:XLSX_T}),true);
+  {const g={};for(const s of tbDone())if(s.mode!=='pap'){const k=s.tb+'|'+s.date.slice(0,4);if(!g[k]||g[k]<s.date)g[k]=s.date}for(const [k,d] of Object.entries(g)){const [id,y]=k.split('|');add('Toolbox','tbf:'+k,`Liste de présence ${id} · ${y}`,tbGet(id).t,d,'',()=>tbFormFile(id,y))}for(const s of tbDone())if(s.mode==='pap'&&s.ph.length)add('Toolbox','tbp:'+s.id,`Feuille papier ${s.tb} · ${site(s.site).name}`,tbGet(s.tb).t,s.date,s.site,()=>tbPaperFile(s))}
   for(const a of state.audits)add('Excel','au:'+a.id,'Audit interne · '+auLabel(a),(a.status==='done'?'Terminé':'En cours')+' · tableau de bord et check-list',a.date||'','',async()=>new File([buildAuditWorkbook(a)],auFileName(a),{type:XLSX_T}),true);
   for(const f of state.fds)add('Documentation','fds:'+f.id,`FDS simplifiée · ${f.name||'produit'}`,'','','',async()=>pdfF(await buildFdsPdf(f),`FDS simplifiee ${safeName(f.name||'produit')}.pdf`),true);
   return D}
-const XP_FAMS=['Excel','Visites sécurité','Contrôles internes','Levage','Rapports CPPT','Sites et plans d’actions','Autorisations','Demandes et signalements','Accueils sécurité','Documentation'];
+const XP_FAMS=['Excel','Visites sécurité','Contrôles internes','Levage','Rapports CPPT','Sites et plans d’actions','Autorisations','Demandes et signalements','Accueils sécurité','Toolbox','Documentation'];
 function xpFiltered(){const per=sessionFilter.xpper||'3',st=sessionFilter.xpsite||'';const lim=per==='0'?'':iso(new Date(new Date().getFullYear(),new Date().getMonth()-(+per-1),1));
   return xpDocs().filter(d=>(d.noPer||!lim||(d.date||'')>=lim)&&(!st||d.fam==='Excel'||d.k==='sitesall'||!d.site||d.site===st)&&(!st||d.fam!=='Documentation'))}
 function xpSel(){return sessionFilter.xpsel||(sessionFilter.xpsel=new Set())}
@@ -4266,6 +4276,469 @@ function cmCount(m){const c=cmMonth(m),A=[...c.agenda,...c.given],n=t=>A.filter(
   return `<button class="act" data-nav="cmt"><div class="m"><b>Points pour le comité dans ce rapport</b></div><div class="t">${A.length?[[n('3 feux verts'),'3 feux verts'],[n('Nouvel EPI'),'nouvel EPI'],[n('Analyse de risques'),'analyse de risques'],[o,'autre']].filter(z=>z[0]).map(z=>`${z[0]} × ${z[1]}`).join(' · '):'Aucun'}</div></button>`}
 
 /* ===================== DÉMARRAGE ===================== */
+/* ===================== TOOLBOX · CATALOGUE =====================
+   Référence = thème + numéro (ex. CIR-03). Le numéro d'un toolbox ne change jamais : ajouter à la fin de la liste du thème.
+   [titre, métiers (T = tout le monde), message clé, saison] */
+const TB_TH=[
+ {c:'CUL',n:'Culture sécurité',col:'#262626'},
+ {c:'SEC',n:'Premiers secours',col:'#C41E24'},
+ {c:'CIR',n:'Circulation et engins',col:'#1B7F45'},
+ {c:'INC',n:'Incendie et explosion',col:'#C9500F'},
+ {c:'EPI',n:'Équipements de protection',col:'#1D4E9E'},
+ {c:'MAN',n:'Manutention et postures',col:'#6E7F10'},
+ {c:'LEV',n:'Levage',col:'#1E7FB0'},
+ {c:'MAC',n:'Machines et consignation',col:'#6B3FA0'},
+ {c:'CHA',n:'Chargement et conteneurs',col:'#0F7C86'},
+ {c:'HAU',n:'Hauteur et chutes',col:'#8A5A2B'},
+ {c:'DAN',n:'Matières dangereuses',col:'#A67C00'},
+ {c:'OUT',n:'Outillage, découpe et soudure',col:'#5F6B73'},
+ {c:'SAN',n:'Santé et bien-être',col:'#C2407A'}];
+const TB_PUB=[['T','Tout le monde'],['CAM','Chauffeurs de camion'],['ENG','Conducteurs d’engins et grutiers'],['REC','Réceptionnaires et bascule'],['TRI','Trieurs (bandes et MNF)'],['POL','Manœuvres et polyvalents'],['CHL','Découpeurs au chalumeau'],['IND','Opérateurs broyeur, cisaille, presse'],['MEC','Mécaniciens et soudeurs'],['VHU','Opérateurs VHU'],['SPE','Utilisateurs du spectromètre'],['ADM','Personnel administratif']];
+const TB_DEF={
+CUL:[
+ ['La culture sécurité : l’affaire de tous','T','La sécurité, c’est chacun de nous, tous les jours, même quand personne ne regarde.'],
+ ['Je vois, je signale','T','Une situation dangereuse signalée aujourd’hui, c’est un accident évité demain.'],
+ ['Le presque-accident : une chance à saisir','T','Rien de grave cette fois. On en parle pour que cela n’arrive jamais.'],
+ ['Oser dire stop','T','Si c’est dangereux, j’arrête et j’appelle mon responsable.'],
+ ['Les petites habitudes qui blessent','T','« J’ai toujours fait comme ça » n’est pas une protection.'],
+ ['Ordre et propreté : un poste rangé','T','Un poste rangé, c’est moins de chutes, moins de feux, moins de temps perdu.'],
+ ['Deux minutes avant de commencer','T','Je regarde, je réfléchis, je prépare, puis je travaille.'],
+ ['Accueillir et accompagner un nouveau','T','Je montre, il fait, je vérifie. Un nouveau ne reste jamais seul sans consigne.'],
+ ['Intérimaires, sous-traitants, visiteurs : mêmes règles','T','Même site, mêmes risques, mêmes règles.'],
+ ['Téléphone et distractions','T','Les yeux sur l’écran, c’est un danger qu’on ne voit pas arriver.'],
+ ['Passer les consignes entre collègues et entre postes','IND,ENG,MEC','Une panne ou un danger non transmis, c’est le suivant qui le découvre.'],
+ ['Respecter les règles chez les clients','CAM','Chez le client, je suis ses règles, en plus des nôtres.'],
+ ['Accueillir clients et visiteurs sur le site','REC,ADM','Un visiteur ne connaît pas nos dangers : je l’informe et je l’accompagne.'],
+ ['« Juste 5 minutes » sur le terrain','ADM','Même pour 5 minutes : EPI et chemin piéton.']],
+SEC:[
+ ['Protéger, alerter, secourir','T','D’abord je protège, ensuite j’alerte, puis je secours.'],
+ ['Bien appeler le 112','T','Où, quoi, combien de victimes. Je ne raccroche pas le premier.'],
+ ['Même bénin, je le déclare','T','Petite plaie soignée et inscrite au registre : c’est la règle.'],
+ ['Les moyens de secours de mon site','T','Boîte de secours, DEA, secouristes : je sais où et qui.'],
+ ['Saignement abondant : les premiers gestes','T','J’appuie fort sur la plaie et je fais alerter.'],
+ ['Brûlure : refroidir vite','CHL,MEC,T','De l’eau tempérée, tout de suite, et je fais alerter.'],
+ ['Projection dans l’œil','T','Je rince longtemps, je ne frotte pas.'],
+ ['Malaise et arrêt cardiaque','T','J’appelle, je masse, on va chercher le DEA.'],
+ ['Électrisation : ne pas toucher la victime','MEC,IND,T','Je coupe le courant avant de toucher la victime.'],
+ ['Accident ou panne sur la route','CAM','Gilet, triangle, et je me mets à l’abri hors de la chaussée.']],
+CIR:[
+ ['Piétons et engins : chacun sa place','T','À pied, je reste sur les passages prévus.'],
+ ['Angles morts : voir et être vu','T','Pas de contact visuel = le conducteur ne m’a pas vu.'],
+ ['Vitesse et priorités sur le site','T','Sur le site, je roule au pas et je cède la place aux engins.'],
+ ['Stationner en sécurité','ENG,CAM','Outil au sol, moteur coupé, frein serré, clé retirée.'],
+ ['Contrôle de l’engin avant la prise de poste','ENG','Un tour de l’engin avant de démarrer. Un défaut = je signale.'],
+ ['Entretien de la grue','ENG','Je nettoie, je graisse, je vérifie : à chaque poste.'],
+ ['Monter et descendre : trois points d’appui','ENG,CAM','Face à l’engin, trois appuis, on ne saute jamais.'],
+ ['Rester hors du rayon d’action d’une grue','POL,REC,TRI,CAM','Si je peux être touché par le grappin, je suis trop près.'],
+ ['Stabilité de l’engin : pentes, tas et sol meuble','ENG','Je vérifie le sol avant d’avancer. Au bord d’un tas, je garde mes distances.'],
+ ['Ceinture attachée, cabine fermée','ENG','En cas de renversement, la ceinture me garde dans la cabine.'],
+ ['Jamais de passager sur un engin','ENG,POL','Un engin, un conducteur, un siège.'],
+ ['Chariot élévateur : les bons réflexes','ENG,TRI,POL','Charge basse, vue dégagée, je klaxonne aux croisements.'],
+ ['Chargeuse et bull : godet bas, vue dégagée','ENG','Godet bas en roulant. Je ne recule jamais sans voir.'],
+ ['Guider une manœuvre','POL,CAM,ENG','Un seul guide, des gestes clairs. Je ne le vois plus = je m’arrête.'],
+ ['Marche arrière en sécurité','CAM,ENG','Je descends regarder avant de reculer en cas de doute.'],
+ ['Contrôle du camion avant le départ','CAM','Pneus, feux, freins, fuites, arrimage : le tour du camion d’abord.'],
+ ['Vigilance en été sur la route','CAM','Chaleur, pneus, fatigue : je bois, je m’arrête, je contrôle.','été'],
+ ['Vigilance en hiver sur la route','CAM','Vitres dégagées, vitesse réduite, distances doublées.','hiver'],
+ ['Le code de la route : vitesse et distances','CAM','Le poids ne freine pas : je garde mes distances.'],
+ ['Fatigue, temps de conduite et de repos','CAM','Je bâille, je cligne des yeux : je m’arrête.'],
+ ['Cyclistes et piétons autour du camion','CAM','Avant de tourner, je contrôle tous mes rétroviseurs.'],
+ ['Téléphone au volant','CAM','Je suis arrêté et stationné, ou je ne réponds pas.'],
+ ['Autour du pont-bascule','REC,CAM,ADM','Personne à pied près d’un camion qui bouge.'],
+ ['Distances à la zone de déchargement','REC,CAM,POL','Benne levée : personne derrière, personne à côté.'],
+ ['Clients particuliers à pied sur le site','REC','Je les accueille, je les guide, je les garde loin des engins.'],
+ ['Conduite d’engin en hiver','ENG','Vitres et marches dégivrées avant de démarrer.','hiver'],
+ ['Parler clair à la radio','ENG,IND,MEC','Message court, confirmé par celui qui reçoit.']],
+INC:[
+ ['Incendie : alerter, évacuer, se rassembler','T','J’alerte, je sors, je vais au point de rassemblement.'],
+ ['Choisir et utiliser un extincteur','T','Le bon extincteur, à la base du feu, toujours dos à la sortie.'],
+ ['Batteries et piles au lithium','T','Batterie gonflée, chaude ou abîmée : je l’isole et je signale.'],
+ ['Permis feu : pas de permis, pas de travail','CHL,MEC','Zone dégagée, extincteur prêt, surveillance après le travail.'],
+ ['Corps creux et bouteilles de gaz : danger d’explosion','CHL,IND,ENG,REC,TRI','Fermé ou inconnu : on ne coupe pas, on ne broie pas.'],
+ ['Munitions et engins suspects','T','Je ne touche pas, j’éloigne tout le monde, j’alerte.'],
+ ['Feu sur un engin ou un camion','ENG,CAM','J’arrête, je coupe, je sors, j’alerte.'],
+ ['Soufflage et nettoyage : éviter le départ de feu','ENG,MEC,IND','Poussière + moteur chaud = feu.'],
+ ['Stockage en tas : surveiller l’échauffement','ENG,REC,POL','Fumée, odeur, chaleur : j’alerte tout de suite.'],
+ ['Explosion au broyeur : ce qui ne doit jamais entrer','IND,ENG,TRI','Un seul corps creux peut suffire.'],
+ ['Incendie de véhicule hors d’usage','VHU','Batterie débranchée, carburant retiré, allées libres.'],
+ ['Faire le plein sans risque','ENG,CAM,MEC','Moteur coupé, pas de flamme, pas de cigarette.'],
+ ['Fumer uniquement dans les zones prévues','T','Un mégot suffit pour un incendie.'],
+ ['Évacuer les bureaux','ADM','Je sors, je ferme la porte, je ne reviens pas en arrière.']],
+EPI:[
+ ['Les EPI de base : toujours complets','T','Casque, lunettes, gants, chaussures, vêtements visibles.'],
+ ['Contrôler, entretenir et remplacer ses EPI','T','Un EPI abîmé ne protège plus : je le fais remplacer.'],
+ ['Protéger ses mains : le bon gant','T','Un gant par risque : coupure, chaleur, produit chimique.'],
+ ['Protéger ses yeux','T','Une projection va plus vite qu’un clignement d’œil.'],
+ ['Le bruit : on ne récupère pas son audition','T','Il faut crier pour se parler ? Je mets mes protections.'],
+ ['Poussières et fumées : le bon masque','T','Bon filtre, bien ajusté, sinon il ne sert à rien.'],
+ ['Les EPI du découpeur au chalumeau','CHL','Peau couverte, yeux protégés, rien qui brûle facilement.'],
+ ['Les EPI du soudeur','MEC','Écran, gants, vêtement de soudage. Je protège aussi mes voisins.'],
+ ['Le harnais : le contrôler et le mettre','MEC,POL','Je contrôle avant, je règle, je m’accroche au bon point.'],
+ ['Être vu, de jour comme de nuit','T','Vêtements propres et fermés : sales, ils ne réfléchissent plus.','hiver']],
+MAN:[
+ ['Protéger son dos en soulevant','T','Je plie les jambes, charge près du corps, sans tourner le dos.'],
+ ['Demander de l’aide : à deux ou avec un engin','T','Trop lourd ou trop grand ? J’utilise une aide.'],
+ ['Doigts coincés : où je mets mes mains','T','Avant de prendre, je regarde où ça peut pincer.'],
+ ['Coupures : tôles, câbles et verre','TRI,POL,VHU,REC','Gants anti-coupure, et on ne tire pas d’un coup sec.'],
+ ['Gestes répétitifs : changer et s’étirer','TRI','Je change de poste et de position régulièrement.'],
+ ['Transpalette, bacs et palettes','TRI,POL','Je pousse, je ne tire pas. Je vois où je vais.'],
+ ['Stocker sans que ça tombe','POL,ENG,REC','Stable, calé, pas trop haut.'],
+ ['Bien s’installer devant son écran','ADM','Écran à hauteur des yeux, dos soutenu, pauses régulières.']],
+LEV:[
+ ['Jamais sous une charge','T','Une charge suspendue peut toujours tomber.'],
+ ['Contrôler élingues, chaînes et manilles','POL,MEC,ENG','Abîmé ou sans marquage : je ne l’utilise pas.'],
+ ['Bien élinguer une charge','POL,MEC','Poids connu, charge équilibrée, angles protégés.'],
+ ['Charge maximale : lire la plaque','ENG,MEC,POL','Je connais le poids avant de lever.'],
+ ['Jamais de charge au-dessus des personnes','ENG','Quelqu’un dans la zone ? Je m’arrête.'],
+ ['Lignes électriques aériennes','ENG,CAM','Je regarde en l’air avant de lever, et je garde mes distances.'],
+ ['Crics, chandelles et engins levés','MEC,VHU','Jamais sous un engin tenu seulement par un cric.'],
+ ['Pont élévateur pour véhicules','VHU,MEC','Véhicule bien appuyé, verrouillage vérifié, zone libre.'],
+ ['Palans et ponts roulants','MEC','Je contrôle crochet et commande avant chaque usage.'],
+ ['Guider une charge sans se mettre en danger','POL,MEC','Avec une corde de guidage, jamais avec les mains.']],
+MAC:[
+ ['Machine à l’arrêt ne veut pas dire consignée','T','Sans cadenas, quelqu’un peut la remettre en marche.'],
+ ['Consigner étape par étape','MEC,IND','Couper, cadenasser, purger, vérifier : mon cadenas, ma clé.'],
+ ['Les énergies cachées : pression, ressorts, gravité','MEC,IND','Courant coupé ne veut pas dire danger parti.'],
+ ['L’arrêt d’urgence : où, quand, comment','T','Je sais où il est avant d’en avoir besoin.'],
+ ['Protections machines : jamais enlevées, toujours remises','T','Pas de protection, pas de démarrage.'],
+ ['Bandes transporteuses : rien ne doit être happé','TRI,IND,MEC,POL','Pas de vêtement large, pas de main sur une bande en marche.'],
+ ['Bourrage : on arrête, on consigne, on débloque','IND,TRI,MEC','Jamais de déblocage en marche.'],
+ ['Avant de démarrer : zone vide, personne dedans','IND,MEC','Je vérifie, j’avertis, je démarre.'],
+ ['Broyeur : projections et zone interdite','IND,ENG,MEC','Broyeur en marche : personne dans la zone.'],
+ ['Cisaille : rester hors de la zone de coupe','IND,ENG,MEC','Une pièce cisaillée peut être projetée ou basculer.'],
+ ['Presse : accès et coincements','IND,MEC','Jamais le corps dans la chambre sans consignation.'],
+ ['Hydraulique : une fuite peut traverser la peau','MEC,IND','Jamais la main pour chercher une fuite.'],
+ ['Électricité : uniquement les personnes habilitées','T','Armoire électrique : je n’ouvre pas, je signale.'],
+ ['Air comprimé : ce n’est pas une brosse','MEC,IND,POL','Jamais d’air comprimé sur la peau ou les vêtements.'],
+ ['Essais et remise en service après réparation','MEC','Outils comptés, protections remises, zone vide.']],
+CHA:[
+ ['Bien charger un conteneur','CAM,ENG','Poids réparti, rien ne dépasse, rien ne peut tomber.'],
+ ['Ouvrir et fermer les portes d’un conteneur','CAM,REC','Je me place sur le côté : la charge peut pousser la porte.'],
+ ['Bâcher et poser un filet','CAM','Depuis le sol si possible. Rien ne s’envole sur la route.'],
+ ['Arrimer son chargement','CAM','Un coup de frein, et tout ce qui n’est pas attaché avance.'],
+ ['Poser et reprendre un conteneur','CAM','Sol stable, personne autour, je contrôle le verrouillage.'],
+ ['Benner en sécurité','CAM','Sol plat, zone vide, et je ne roule jamais benne levée.'],
+ ['Où se place le chauffeur pendant le chargement','CAM,ENG,REC','À l’endroit convenu avec le grutier, jamais près du camion.'],
+ ['Surcharge : poids et essieux','CAM,REC,ENG','Trop lourd : freinage plus long, risque de renversement.'],
+ ['Conteneurs et bennes en mauvais état','CAM,REC','Crochet, portes, roues : un défaut = je signale.'],
+ ['Charger un camion à la grue','ENG','Je sais où est le chauffeur avant de commencer.']],
+HAU:[
+ ['Glissades et chutes de plain-pied','T','Je regarde où je marche et je dégage le passage.'],
+ ['Échelles et escabeaux','T','Bon état, bien posée, toujours face à l’échelle.'],
+ ['Travailler en hauteur : protéger avant de monter','MEC,POL','D’abord un garde-corps, sinon le harnais.'],
+ ['Nacelle : formé, attaché, zone balisée','MEC,POL','Pas formé = je ne monte pas.'],
+ ['Passerelles, trappes et garde-corps','IND,MEC,TRI','Une trappe ouverte est un trou : je balise et je referme.'],
+ ['Ne jamais monter sur un tas','POL,REC,ENG,CAM','Un tas bouge sans prévenir.'],
+ ['Chute d’objets : outils et pièces','MEC,IND,POL','En hauteur, j’attache mes outils et je balise en dessous.']],
+DAN:[
+ ['Lire une étiquette : les pictogrammes','T','Pas d’étiquette = je n’utilise pas.'],
+ ['Jamais de produit dans une bouteille de boisson','T','Un produit transvasé doit être étiqueté.'],
+ ['Déchets interdits : les reconnaître','REC,TRI,ENG,POL','Un doute ? Je mets de côté et je demande.'],
+ ['Alarme de radioactivité : que faire','REC,ENG,ADM','J’isole le chargement, j’éloigne, j’alerte.'],
+ ['Soupçon d’amiante','REC,POL,VHU,TRI,MEC','Je ne casse pas, je ne balaie pas, je signale.'],
+ ['Plomb et poussières : se laver avant de manger','T','Mains et visage lavés avant de manger, boire ou fumer.'],
+ ['Fuite ou déversement : réagir','T','J’arrête la fuite si c’est sûr, j’absorbe, je préviens.'],
+ ['Bouteilles de gaz : stocker et transporter','CHL,MEC,REC,POL','Debout, attachées, robinet protégé.'],
+ ['Dépolluer un véhicule : dans le bon ordre','VHU','Batterie d’abord, puis les fluides.'],
+ ['Airbags et prétensionneurs','VHU','Jamais le visage devant un airbag non déclenché.'],
+ ['Véhicules électriques et hybrides','VHU,REC,ENG','Câble orange = haute tension : je ne touche pas.'],
+ ['Réservoirs GPL et gaz naturel','VHU,REC,CHL','Je repère, j’isole, jamais de chaleur à proximité.'],
+ ['Climatisation : récupérer le fluide','VHU,MEC','Avec la station, par une personne formée.'],
+ ['Batteries au plomb : acide et étincelles','VHU,MEC,TRI,REC','Gants, lunettes, bac étanche, pas d’étincelle.'],
+ ['Huiles, solvants et produits d’atelier','MEC,VHU','Fermés, étiquetés, sur rétention.'],
+ ['Spectromètre : jamais vers quelqu’un','SPE','Le faisceau ne se voit pas. Personne devant, personne derrière.'],
+ ['Spectromètre : qui peut l’utiliser','SPE','Formé et autorisé, sinon je ne l’allume pas.'],
+ ['Spectromètre : tenir et poser la pièce','SPE','Jamais la pièce dans la main pendant la mesure.'],
+ ['Spectromètre tombé ou abîmé','SPE','J’arrête, je mets de côté, je préviens l’agent de radioprotection.'],
+ ['Espaces confinés : ne jamais entrer seul','MEC,IND,POL','Sans autorisation ni mesure de l’air, je n’entre pas.'],
+ ['Refuser un chargement','REC','Je reste calme, j’explique, j’appelle mon responsable.']],
+OUT:[
+ ['Outils à main : le bon outil, en bon état','T','Outil abîmé = outil écarté.'],
+ ['Meuleuse et disqueuse','MEC,POL,CHL','Bon disque, carter en place, deux mains.'],
+ ['Chalumeau : contrôler avant d’allumer','CHL,MEC','Flexibles, raccords, sécurités anti-retour : je vérifie tout.'],
+ ['Chalumeau : allumer et éteindre correctement','CHL,MEC','Toujours dans le bon ordre, toujours avec un allume-gaz.'],
+ ['Retour de flamme : réagir','CHL,MEC','Je ferme, je m’éloigne, j’alerte.'],
+ ['Oxygène et graisse : jamais ensemble','CHL,MEC','Mains, gants et raccords propres, sans graisse.'],
+ ['Pièce découpée : où va-t-elle tomber ?','CHL','Avant de couper, je sais où elle tombe et où je suis.'],
+ ['Fumées de découpe et de soudage','CHL,MEC','Aspiration ou masque, et je me place dos au vent.'],
+ ['Soudage : protéger les autres','MEC','Écran en place : un coup d’arc touche aussi les voisins.'],
+ ['Nettoyeur haute pression','POL,MEC,CAM','Jamais le jet vers quelqu’un, ni vers l’électricité.'],
+ ['Outils coupants et pinces à métaux','TRI,POL,VHU','Je coupe toujours en m’éloignant du corps.'],
+ ['Pneus et roues : risque d’éclatement','MEC,CAM,VHU','Je gonfle à distance, jamais face à la roue.'],
+ ['Rallonges et outils électriques','T','Câble abîmé = je n’utilise pas, je signale.']],
+SAN:[
+ ['Travailler par forte chaleur','T','De l’eau souvent, de l’ombre, des pauses.','été'],
+ ['Froid, gel et obscurité','T','Plusieurs couches, sol salé, éclairage allumé.','hiver'],
+ ['Alcool, drogues et médicaments','T','Au travail, c’est zéro. Un médicament qui endort, j’en parle.'],
+ ['Fatigue et vigilance','T','Fatigué, je réagis moins vite. Je le dis.'],
+ ['Respect entre collègues','T','On se parle, on s’écoute. Les insultes n’ont pas leur place.'],
+ ['Stress : en parler tôt','T','Je ne reste pas seul avec un problème.'],
+ ['Hygiène au travail','T','Vêtements sales au vestiaire, mains propres à table.'],
+ ['Sur le trajet du travail','T','Être en retard vaut mieux que ne pas arriver.'],
+ ['Client agressif : garder son calme','REC,ADM,CAM','Je garde mes distances, je n’argumente pas, j’appelle.'],
+ ['Vibrations : protéger son corps','ENG,CAM,MEC','Siège réglé, vitesse adaptée, pauses.']]};
+/* ===================== TOOLBOX · DONNÉES ===================== */
+const TB_GOAL=()=>Math.max(1,+state.settings.tbGoal||6);
+const TB_FORM={ref:'GRH-03-F-06',ver:'V01'}; // document officiel : liste de présence, modèle 3 (sites et dates multiples)
+const TB_TYPES=['Salarié','Intérimaire','Étudiant'];
+const tbThs=()=>TB_TH.concat(state.tbTh||[]);
+const tbTh=c=>tbThs().find(t=>t.c===c)||{c,n:c,col:'#5F6B73'};
+const tbPubN=c=>(TB_PUB.find(p=>p[0]===c)||[c,c])[1];
+const tbNum=n=>String(n).padStart(2,'0');
+/* catalogue = liste de l'appli + modifications et ajouts d'Arnaud (conservés lors des mises à jour) */
+function tbCat(){const out=[];for(const t of TB_TH)(TB_DEF[t.c]||[]).forEach((x,i)=>{const id=t.c+'-'+tbNum(i+1);out.push(Object.assign({id,th:t.c,n:i+1,t:x[0],pub:x[1].split(','),k:x[2]||'',sea:x[3]||'',st:id==='CIR-06'?'ready':'todo'},(state.tbOv||{})[id]||{}))});
+  for(const x of state.tbAdd||[])out.push(Object.assign({st:'todo',pub:['T'],k:'',sea:''},x));
+  const o=tbThs().map(t=>t.c);return out.sort((a,b)=>o.indexOf(a.th)-o.indexOf(b.th)||a.n-b.n)}
+const tbGet=id=>tbCat().find(x=>x.id===id)||{id,th:String(id).split('-')[0],n:0,t:'(toolbox supprimé)',pub:['T'],k:'',st:'todo'};
+function tbSet(id,ch){const a=(state.tbAdd||[]).find(x=>x.id===id);if(a)Object.assign(a,ch);else{state.tbOv=state.tbOv||{};state.tbOv[id]=Object.assign({},state.tbOv[id],ch)}save()}
+function tbTag(th,txt){const t=tbTh(th);return `<span class="tb-tag" style="background:${esc(t.col)}">${esc(txt||t.n)}</span>`}
+const tbLine=x=>`${x.id} · ${x.t}`;
+const tbAct=w=>!w.out||w.out>today();
+const tbDone=Y=>state.tbSess.filter(s=>s.status==='done'&&(!Y||(s.date||'').startsWith(String(Y))));
+const tbYear=()=>sessionFilter.tby||today().slice(0,4);
+function tbYears(){const c=+today().slice(0,4);const S=new Set([c,+tbYear()]);tbDone().forEach(s=>S.add(+s.date.slice(0,4)));if(today().slice(5,7)==='12')S.add(c+1);return [...S].sort()}
+const tbOfW=(w,Y)=>tbDone(Y).filter(s=>s.parts.some(p=>p.w===w.id)).sort((a,b)=>a.date<b.date?-1:1);
+const tbInt=w=>w.type==='Intérimaire';
+/* métiers déduits de la fonction, sauf choix manuel sur la fiche */
+function tbPubOf(w){if(Array.isArray(w.tbp)&&w.tbp.length)return w.tbp;const j=behKey(w.job);const o=[];const a=(c,r)=>{if(r.test(j))o.push(c)};
+  a('CAM',/chauffeur|camion|routier/);a('VHU',/vhu|depollu/);a('CHL',/chalum|decoup/);a('MEC',/mecan|soud|mainten|electric/);a('REC',/recept|bascul|accept/);a('TRI',/tri(eur|age|euse)|\bmnf\b/);a('IND',/broyeur|cisaill|press|outils indus/);a('SPE',/spectro/);a('ADM',/admin|bureau|employ/);a('ENG',/grut|grue|engin|bull|cariste|clark|elevateur/);a('POL',/man ?(oe|o)? ?uvr|polyval|ouvrier/);return o}
+const tbFits=(x,w)=>x.pub.includes('T')||tbPubOf(w).some(p=>x.pub.includes(p));
+/* objectif au prorata de la présence dans l'année ; attendu = mois complets écoulés */
+function tbW(w,Y){Y=+Y;const G=TB_GOAL(),T=today();const s=w.in&&+w.in.slice(0,4)===Y?+w.in.slice(5,7):w.in&&+w.in.slice(0,4)>Y?13:1;const e=w.out&&+w.out.slice(0,4)===Y?+w.out.slice(5,7):w.out&&+w.out.slice(0,4)<Y?0:12;const m=Math.max(0,e-s+1);
+  const goal=m?Math.max(1,Math.round(G*m/12)):0;const cy=+T.slice(0,4);const el=Y<cy?m:Y>cy?0:Math.max(0,Math.min(+T.slice(5,7)-1,e)-s+1);const exp=Math.min(goal,Y<cy?goal:Math.floor(G*el/12));
+  const L=tbOfW(w,Y);const n=new Set(L.map(x=>x.tb)).size;return{L,n,goal,exp,m,st:!m?'none':n>=goal?'ok':n<exp?'late':n===0&&exp===0?'todo':'run'}}
+const TB_STT={ok:'Objectif atteint',late:'En retard',run:'Dans le rythme',todo:'À commencer',none:'—'};
+const tbStPill=s=>`<span class="pill ${s.st==='ok'?'closed':s.st==='late'?'late':s.st==='run'?'open':'na'}">${s.n}/${s.goal}</span>`;
+function tbStats(Y,sid){const W=state.workers.filter(w=>(w.first||w.last)&&(!sid||w.site===sid)).map(w=>({w,s:tbW(w,Y)})).filter(x=>x.s.m>0);
+  const S=tbDone(Y).filter(s=>!sid||s.site===sid);const P=S.flatMap(s=>s.parts.map(p=>({s,p})));const sum=W.reduce((a,x)=>a+x.s.n,0);
+  return{Y,W,S,P,avg:W.length?sum/W.length:0,ok:W.filter(x=>x.s.st==='ok').length,late:W.filter(x=>x.s.st==='late').length,zero:W.filter(x=>x.s.n===0).length}}
+const tbF1=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const tbPct=(a,b)=>b?Math.round(100*a/b):0;
+const tbCur=()=>state.tbSess.find(s=>s.id===viewArg);
+const tbSigs=async id=>(await kvGet('tbsig:'+id))||{};
+const tbForme=()=>state.settings.author||'';
+const tbYChips=()=>`<div class="chips">${tbYears().map(y=>`<button type="button" class="chip" data-act="tbyear" data-v="${y}" aria-pressed="${String(y)===String(tbYear())}">${y}</button>`).join('')}</div>`;
+
+/* ===================== TOOLBOX · PAGES ===================== */
+function vTb(){const Y=tbYear(),D=tbStats(Y);setHeader('Toolbox',`${D.S.length} séance(s) en ${Y}`);const C=tbCat().filter(x=>!x.off),rd=C.filter(x=>x.st==='ready').length;
+  const dr=state.tbSess.filter(s=>s.status==='draft');const L=tbDone(Y).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const mx=sessionFilter.tbmore?L.length:12;
+  $('#app').innerHTML=`<div class="stack"><button class="btn primary big" data-act="tbnew">${ico('talk',22)} Donner un toolbox</button>
+   <button class="btn" data-act="tbpaper">${ico('doc',22)} Encoder une feuille papier (donné par quelqu’un d’autre)</button>
+   ${dr.map(s=>`<button class="card row" data-act="tbopen" data-id="${s.id}" style="border-color:var(--brand);text-align:left"><b class="grow">En cours : ${esc(s.tb?tbLine(tbGet(s.tb)):'toolbox à choisir')}</b><span class="pill warn">Reprendre</span></button>`).join('')}
+   ${tbYChips()}
+   <div class="tiles">${[[D.P.length,'participations',D.S.length+' séance(s)','var(--fg)'],[tbF1(D.avg),'par ouvrier','objectif '+TB_GOAL(),'var(--fg)'],[D.ok+'/'+D.W.length,'objectif atteint',tbPct(D.ok,D.W.length)+' %','var(--ok)'],[D.late,'en retard',D.zero+' à zéro',D.late?'var(--nok)':'var(--ok)']].map(([n,l,s,c])=>`<button class="tile" data-nav="tbkpi"><b style="color:${c}">${n}</b><span>${l}</span><small>${s}</small></button>`).join('')}</div>
+   <div class="mods"><button class="mod" data-nav="tbcat" style="--mc:${FAMC.auto}"><span class="mod-ic">${ico('doc',24)}</span><span class="mod-t">Catalogue</span><span class="mod-s">${C.length} toolbox · ${rd} prêt(s)</span></button><button class="mod" data-nav="tbkpi" style="--mc:${FAMC.suivi}"><span class="mod-ic">${ico('kpi',24)}</span><span class="mod-t">Tableau de bord</span><span class="mod-s">par site, par thème, par ouvrier</span></button>
+    <button class="mod" data-nav="habs" style="--mc:${FAMC.auto}"><span class="mod-ic">${ico('badge',24)}</span><span class="mod-t">Personnel</span><span class="mod-s">${state.workers.filter(tbAct).length} actif(s)</span></button><button class="mod" data-act="tbxl" style="--mc:${FAMC.suivi}"><span class="mod-ic">${ico('exp',24)}</span><span class="mod-t">Excel de suivi</span><span class="mod-s">12 mois, KPI, journal</span></button></div>
+   <span class="hint" id="dl-msg"></span>
+   <div class="lbl">Séances ${Y}</div>
+   ${L.length?L.slice(0,mx).map(tbSessRow).join('')+(L.length>mx?`<button class="btn small" data-act="tbmore">Voir les ${L.length} séances</button>`:''):`<div class="empty">Aucune séance en ${Y}.</div>`}
+   <button class="btn" data-nav="hub">Retour à l'accueil</button></div>`}
+function tbSessRow(s){const x=tbGet(s.tb);return `<button class="site" data-act="tbopen" data-id="${s.id}" style="border-left:6px solid ${esc(tbTh(x.th).col)}"><div class="grow"><div class="nm">${esc(tbLine(x))}</div><div class="meta">${fmt(s.date)} · ${esc(site(s.site).name)} · ${s.parts.length} personne(s)${s.mode==='pap'?' · papier · '+esc(s.by||''):''}</div></div><span aria-hidden="true">›</span></button>`}
+
+/* ---------- catalogue ---------- */
+function tbFilterHTML(k){const f=sessionFilter[k]||(sessionFilter[k]={th:'',pub:'',st:'',q:''});
+  return `<div class="field"><label for="${k}-q">Rechercher</label><input type="text" id="${k}-q" data-tbq="${k}" value="${esc(f.q)}" placeholder="Mot du titre ou référence"></div>
+   <div class="row"><div class="field grow"><label for="${k}-pub">Métier</label><select id="${k}-pub" data-tbf="${k}|pub"><option value="">Tous les métiers</option>${TB_PUB.map(([c,n])=>`<option value="${c}" ${f.pub===c?'selected':''}>${esc(c==='T'?'Généraux (tout le monde)':n)}</option>`).join('')}</select></div>
+    <div class="field grow"><label for="${k}-st">État</label><select id="${k}-st" data-tbf="${k}|st"><option value="">Tous</option><option value="ready" ${f.st==='ready'?'selected':''}>Prêts</option><option value="todo" ${f.st==='todo'?'selected':''}>À construire</option></select></div></div>
+   <div class="chips tb-ths"><button type="button" class="chip" data-act="tbth" data-k="${k}" data-v="" aria-pressed="${!f.th}">Tous les thèmes</button>${tbThs().map(t=>`<button type="button" class="chip" data-act="tbth" data-k="${k}" data-v="${esc(t.c)}" aria-pressed="${f.th===t.c}" style="border-color:${esc(t.col)};${f.th===t.c?`background:${esc(t.col)};color:#fff`:''}"><i class="tb-dot" style="background:${f.th===t.c?'#fff':esc(t.col)}"></i>${esc(t.n)}</button>`).join('')}</div>`}
+function tbFiltered(k){const f=sessionFilter[k]||{};const q=behKey(f.q||'').split(' ').filter(Boolean);return tbCat().filter(x=>!x.off&&(!f.th||x.th===f.th)&&(!f.pub||x.pub.includes(f.pub))&&(!f.st||x.st===f.st)&&q.every(w=>behKey(x.id+' '+x.t+' '+x.k).includes(w)))}
+function tbItemBtn(x,act,extra){return `<button class="site tb-item" data-act="${act}" data-v="${esc(x.id)}" style="border-left:6px solid ${esc(tbTh(x.th).col)}"><div class="grow"><div class="nm"><span style="color:${esc(tbTh(x.th).col)}">${esc(x.id)}</span> ${esc(x.t)}</div><div class="meta">${esc(x.pub.includes('T')?'Tout le monde':x.pub.map(tbPubN).join(', '))}${x.sea?' · '+esc(x.sea):''}</div></div>${extra||''}<span class="pill ${x.st==='ready'?'closed':'na'}">${x.st==='ready'?'Prêt':'À construire'}</span></button>`}
+function vTbCat(){const C=tbCat().filter(x=>!x.off);setHeader('Catalogue des toolbox',`${C.length} toolbox · ${C.filter(x=>x.st==='ready').length} prêt(s)`);
+  $('#app').innerHTML=`<div class="stack"><button class="btn primary" data-act="tbadd">+ Ajouter un toolbox</button>${tbFilterHTML('tbc')}<div class="stack" id="tb-list">${tbCatList()}</div><button class="btn" data-nav="tb">Retour aux toolbox</button></div>`}
+function tbCatList(){const L=tbFiltered('tbc');let th='';return `<span class="hint">${L.length} toolbox</span>`+L.map(x=>{const h=x.th!==th?`<div style="margin-top:8px">${tbTag(x.th)}</div>`:'';th=x.th;return h+tbItemBtn(x,'tbitem')}).join('')}
+function vTbItem(){const x=tbGet(viewArg),t=tbTh(x.th),Y=tbYear();setHeader(x.id,t.n);const S=tbDone(Y).filter(s=>s.tb===x.id);const tab=S.filter(s=>s.mode!=='pap').length;const custom=(state.tbAdd||[]).some(a=>a.id===x.id);
+  $('#app').innerHTML=`<div class="stack"><div class="tb-head" style="background:${esc(t.col)}"><span>${esc(t.n)} · ${esc(x.id)}</span><b>${esc(x.t)}</b></div>
+   <div class="card stack"><div class="field"><label for="tbi-t">Titre</label><input type="text" id="tbi-t" data-tbi="t" value="${esc(x.t)}"></div><div class="field"><label for="tbi-k">Message clé</label><textarea id="tbi-k" data-tbi="k">${esc(x.k)}</textarea></div>
+    <div class="field"><span class="lbl">Pour qui</span><div class="chips">${TB_PUB.map(([c,n])=>`<button type="button" class="chip" data-act="tbipub" data-v="${c}" aria-pressed="${x.pub.includes(c)}">${esc(n)}</button>`).join('')}</div></div>
+    <div class="field"><span class="lbl">État</span><div class="chips">${[['todo','À construire'],['ready','Prêt']].map(([v,l])=>`<button type="button" class="chip" data-act="tbist" data-v="${v}" aria-pressed="${x.st===v}">${l}</button>`).join('')}</div></div></div>
+   <div class="card stack"><b>Le document</b><span class="hint">${x.pdf?esc(x.pdf):'Aucun PDF joint. Le PDF reste dans cet appareil.'}</span><div class="row">${x.pdf?`<button class="btn primary grow" data-act="tbpdf">Ouvrir</button>`:''}<button class="btn grow" data-act="tbpdfadd">${x.pdf?'Remplacer le PDF':'Joindre le PDF'}</button></div></div>
+   <div class="card stack"><b>Liste de présence ${TB_FORM.ref} · ${Y}</b>${tbYChips()}<span class="hint">${tab?`${S.filter(s=>s.mode!=='pap').reduce((a,s)=>a+s.parts.length,0)} signature(s) sur ${tab} séance(s)`:'Aucune signature sur tablette pour cette année.'}</span>
+    <div class="row">${tab?`<button class="btn primary grow" data-act="tbform" data-v="${esc(x.id)}">Document signé (PDF)</button>`:''}<button class="btn grow" data-act="tbblank">Feuille papier à imprimer</button></div><span class="hint" id="dl-msg"></span></div>
+   ${S.length?`<div class="lbl">Séances ${Y}</div>${S.sort((a,b)=>a.date<b.date?1:-1).map(tbSessRow).join('')}`:''}
+   <button class="btn primary big" data-act="tbnew" data-v="${esc(x.id)}">Donner ce toolbox</button>
+   <button class="btn danger" data-act="tbioff">${custom&&!state.tbSess.some(s=>s.tb===x.id)?'Supprimer':'Retirer du catalogue'}</button><button class="btn" data-nav="tbcat">Retour au catalogue</button></div>`}
+
+/* ---------- donner un toolbox ---------- */
+function tbNew(mode,tb){const n={id:uid(),status:'draft',mode,tb:tb||'',date:today(),site:'',by:mode==='pap'?'':tbForme(),soc:state.settings.company||'',parts:[],note:'',ph:[],created:today()};state.tbSess.push(n);save();sessionFilter.tbs={th:'',pub:'',st:'',q:''};sessionFilter.tbwq='';sessionFilter.tball=false;go('tbdo',n.id);return n}
+let tbSigC={id:null,m:{},tr:null};
+async function tbSigLoad(s){const k=s.id+'|'+s.tb+'|'+(s.date||'').slice(0,4);if(tbSigC.k===k)return false;tbSigC={k,id:s.id,m:await tbSigs(s.id),tr:s.tb?await kvGet('tbtr:'+s.tb+':'+s.date.slice(0,4)):null};return true}
+function vTbDo(){const s=tbCur();if(!s)return go('tb');if(s.status==='done')return vTbSee(s);const pap=s.mode==='pap';setHeader(pap?'Feuille papier':'Donner un toolbox',pap?'Encodage d’une feuille signée':'Choisir, signer, valider');
+  tbSigLoad(s).then(ch=>{if(ch&&view==='tbdo'&&viewArg===s.id)keepScroll(vTbDo)});const sg=tbSigC.id===s.id?tbSigC.m:{};const x=s.tb?tbGet(s.tb):null;const left=s.parts.filter(p=>!sg[p.w]).length;
+  const step=(n,t,ok)=>`<div class="lbl" style="margin-top:6px">${n}. ${t} ${ok?'<span class="pill closed">✓</span>':''}</div>`;
+  $('#app').innerHTML=`<div class="stack">
+   ${step(1,'Le toolbox',x)}
+   ${x?`<div class="tb-head" style="background:${esc(tbTh(x.th).col)}"><span>${esc(tbTh(x.th).n)} · ${esc(x.id)}</span><b>${esc(x.t)}</b>${x.k?`<em>${esc(x.k)}</em>`:''}</div><div class="row">${x.pdf?`<button class="btn grow" data-act="tbpdf" data-id="${esc(x.id)}">Montrer le PDF</button>`:''}<button class="btn grow" data-act="tbpick" data-v="">Changer de toolbox</button></div>`
+     :`<div class="card stack">${tbFilterHTML('tbs')}<div class="stack" id="tb-list">${tbPickList()}</div></div>`}
+   ${step(2,'Où et quand',s.site&&s.date)}
+   <div class="card stack"><div class="field"><label for="tbs-d">Date</label><input type="date" id="tbs-d" data-tbs="date" max="${today()}" value="${esc(s.date)}"></div><div class="field"><span class="lbl">Site</span>${siteChips('tbsite',s.id,s.site)}</div>
+    ${pap?`<div class="row"><div class="field grow"><label for="tbs-by">Donné par</label><input type="text" id="tbs-by" data-tbs="by" value="${esc(s.by)}" placeholder="Nom du formateur" list="tbs-byl"><datalist id="tbs-byl">${[...new Set(state.tbSess.map(y=>y.by).filter(Boolean))].map(y=>`<option value="${esc(y)}">`).join('')}</datalist></div><div class="field grow"><label for="tbs-so">Société</label><input type="text" id="tbs-so" data-tbs="soc" value="${esc(s.soc)}"></div></div>`:''}</div>
+   ${step(3,`Les présents${s.parts.length?' · '+s.parts.length:''}`,s.parts.length)}
+   <div class="card stack">${s.site?`<div class="row"><div class="field grow"><label for="tbwq">Rechercher</label><input type="text" id="tbwq" data-tbwq="1" value="${esc(sessionFilter.tbwq||'')}" placeholder="Nom, prénom, fonction"></div><label class="toggle"><input type="checkbox" data-act="tball" ${sessionFilter.tball?'checked':''}> Tous les sites</label></div><div id="tb-wl">${tbWList(s)}</div><button class="btn" data-act="tbwadd">+ Personne pas encore dans la liste</button>`:'<span class="hint">Choisis d’abord le site.</span>'}</div>
+   ${pap?`${step(4,'Photo de la feuille signée',s.ph.length)}<div class="card stack">${s.ph.length?`<div class="thumbs">${s.ph.map(p=>`<div class="thumb"><img data-photo="${p}" alt="Feuille signée"><button data-act="tbdelph" data-v="${p}" aria-label="Supprimer la photo">×</button></div>`).join('')}</div>`:'<span class="hint">La photo sert de preuve. Garde l’original signé.</span>'}<button class="btn" data-act="tbph">Ajouter une photo</button></div>`
+    :`${step(4,'Signatures',s.parts.length&&!left&&tbSigC.tr)}<div class="card stack">${s.parts.length&&x?`${s.parts.map(p=>`<div class="row" style="border-bottom:1px solid var(--line);padding-bottom:8px"><span class="grow"><b>${esc((p.last||'').toUpperCase()+' '+(p.first||''))}</b></span>${sg[p.w]?`<img src="${sg[p.w]}" alt="Signature" style="height:40px;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}<button class="btn small" data-act="tbsign" data-v="${esc(p.w)}">${sg[p.w]?'Refaire':'Signer'}</button></div>`).join('')}${left>1?`<button class="btn primary" data-act="tbsignall">Faire signer tout le monde (${left} restants)</button>`:''}
+      <div class="row"><span class="grow"><b>Formateur</b><br><span class="hint">${esc(tbForme()||'Nom à compléter dans Réglages')} · une seule fois par toolbox et par an</span></span>${tbSigC.tr?`<img src="${tbSigC.tr}" alt="Signature" style="height:40px;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}<button class="btn small" data-act="tbsigntr">${tbSigC.tr?'Refaire':'Signer'}</button></div>`:'<span class="hint">Choisis le toolbox et les présents.</span>'}</div>`}
+   <div class="field"><label for="tbs-n">Remarque (facultatif)</label><textarea id="tbs-n" data-tbs="note" placeholder="Question posée, point à suivre…">${esc(s.note)}</textarea></div>
+   <button class="btn primary big" data-act="tbok">Valider</button><button class="btn danger" data-act="tbdrop">Abandonner</button></div>`;loadThumbs()}
+function tbPickList(){const L=tbFiltered('tbs').sort((a,b)=>(a.st==='ready'?0:1)-(b.st==='ready'?0:1));const mx=sessionFilter.tbs&&(sessionFilter.tbs.th||sessionFilter.tbs.pub||sessionFilter.tbs.q||sessionFilter.tbs.st)?99:8;return L.slice(0,mx).map(x=>tbItemBtn(x,'tbpick')).join('')+(L.length>mx?`<span class="hint">… et ${L.length-mx} autres : choisis un thème ou un métier.</span>`:'')+(L.length?'':'<span class="hint">Aucun toolbox avec ces critères.</span>')}
+function tbWList(s){const q=behKey(sessionFilter.tbwq||'').split(' ').filter(Boolean);const Y=(s.date||today()).slice(0,4);const sel=new Set(s.parts.map(p=>p.w));
+  const L=state.workers.filter(w=>(w.first||w.last)&&(sel.has(w.id)||(tbAct(w)&&(sessionFilter.tball||q.length||w.site===s.site)))&&q.every(k=>behKey(`${w.first} ${w.last} ${w.job}`).includes(k))).map(w=>{const st=tbW(w,Y);const had=s.tb?tbDone().filter(y=>y.tb===s.tb&&y.parts.some(p=>p.w===w.id)).map(y=>y.date).sort().pop():null;return{w,st,had}})
+   .sort((a,b)=>(sel.has(b.w.id)-sel.has(a.w.id))||(!!a.had-!!b.had)||(a.st.st==='late'?0:1)-(b.st.st==='late'?0:1)||a.st.n-b.st.n||hwSort(a.w,b.w));
+  return L.length?L.map(({w,st,had})=>`<label class="toggle tb-w"><input type="checkbox" data-act="tbw" data-v="${esc(w.id)}" ${sel.has(w.id)?'checked':''}><span class="grow"><b>${esc((w.last||'').toUpperCase()+' '+(w.first||''))}</b><br><span class="hint">${esc([w.job,tbInt(w)?'intérimaire':'',w.site!==s.site&&w.site?site(w.site).name:''].filter(Boolean).join(' · '))}</span></span>${had?`<span class="pill warn">reçu le ${fmt(had)}</span>`:''}${tbStPill(st)}</label>`).join(''):'<div class="empty">Personne ici. Ajoute la personne ou importe la liste du personnel.</div>'}
+function vTbSee(s){const x=tbGet(s.tb),pap=s.mode==='pap';setHeader(x.id,fmt(s.date)+' · '+site(s.site).name);tbSigLoad(s).then(ch=>{if(ch&&view==='tbdo'&&viewArg===s.id)keepScroll(vTbDo)});const sg=tbSigC.id===s.id?tbSigC.m:{};
+  $('#app').innerHTML=`<div class="stack"><div class="tb-head" style="background:${esc(tbTh(x.th).col)}"><span>${esc(tbTh(x.th).n)} · ${esc(x.id)}</span><b>${esc(x.t)}</b></div>
+   <div class="card stack" style="gap:4px"><b>${fmt(s.date)} · ${esc(site(s.site).name)}</b><span class="hint">Donné par ${esc(s.by||'—')}${pap?' · feuille papier':' · signé sur tablette'}</span>${s.note?`<span>${esc(s.note)}</span>`:''}</div>
+   <div class="card stack">${s.parts.map(p=>`<div class="row"><button class="btn small grow" data-act="hwopen" data-id="${esc(p.w)}" style="justify-content:flex-start">${esc((p.last||'').toUpperCase()+' '+(p.first||''))}</button>${sg[p.w]?`<img src="${sg[p.w]}" alt="Signature" style="height:36px;background:#fff;border:1px solid var(--line);border-radius:6px">`:''}</div>`).join('')}</div>
+   ${s.ph.length?`<div class="thumbs">${s.ph.map(p=>`<div class="thumb"><img data-photo="${p}" alt="Feuille signée"></div>`).join('')}</div>`:''}
+   ${pap?(s.ph.length?`<button class="btn primary big" data-act="tbpapdf">Feuille signée (PDF)</button>`:''):`<button class="btn primary big" data-act="tbform" data-v="${esc(s.tb)}" data-y="${s.date.slice(0,4)}">Liste de présence ${TB_FORM.ref} (PDF)</button>`}<span class="hint" id="dl-msg"></span>
+   <button class="btn" data-act="tbnew">Donner un autre toolbox</button><button class="btn" data-act="tbedit">Corriger cette séance</button><button class="btn danger" data-act="tbdel">Supprimer cette séance</button><button class="btn" data-nav="tb">Retour aux toolbox</button></div>`;loadThumbs()}
+
+/* ---------- tableau de bord ---------- */
+function tbCards(){const Y=tbYear(),D=tbStats(Y),C=KPI_COL;const mo=[...Array(12)].map((_,i)=>Y+'-'+tbNum(i+1));const lab=mo.map(kpiShort);const cards=[];const by=state.sites.map(s=>({s,d:tbStats(Y,s.id)}));
+  const thc=tbThs().map(t=>({t,v:D.P.filter(x=>tbGet(x.s.tb).th===t.c).length}));
+  cards.push({id:'pm',t:'Participations par mois',s:'un ouvrier présent = une participation',h:svgBars(lab,[{v:mo.map(m=>D.P.filter(x=>x.s.date.startsWith(m)).length),c:C.red}])});
+  cards.push({id:'sm',t:'Séances par mois',s:'tablette et papier',h:svgBars(lab,[{v:mo.map(m=>D.S.filter(x=>x.mode!=='pap'&&x.date.startsWith(m)).length),c:C.ink},{v:mo.map(m=>D.S.filter(x=>x.mode==='pap'&&x.date.startsWith(m)).length),c:C.na}],{stack:true})+kpiLegend([[C.ink,'Tablette'],[C.na,'Papier']])});
+  cards.push({id:'th',t:'Participations par thème',s:'les couleurs des toolbox',h:svgHBars(thc.map(x=>({l:x.t.c,v:x.v,c:x.t.col})),{lw:46,rh:17})});
+  cards.push({id:'av',t:'Moyenne par ouvrier et par site',s:'objectif annuel : '+TB_GOAL(),h:svgHBars(by.map(x=>({l:x.s.name,v:x.d.avg,t:tbF1(x.d.avg),c:x.d.W.length&&x.d.late?C.warn:C.ok})))});
+  const pc=x=>tbPct(x.d.ok,x.d.W.length);cards.push({id:'ok',t:'Objectif atteint par site',s:'% des ouvriers',h:svgHBars(by.map(x=>({l:x.s.name,v:pc(x),t:x.d.W.length?pc(x)+' %':'—',c:C.ok})))});
+  cards.push({id:'lt',t:'Situation des ouvriers par site',s:'par rapport au rythme attendu',h:svgBars(state.sites.map(s=>s.name),[{v:by.map(x=>x.d.late),c:C.late},{v:by.map(x=>x.d.W.length-x.d.late-x.d.ok),c:C.na},{v:by.map(x=>x.d.ok),c:C.ok}],{stack:true,fs:9})+kpiLegend([[C.late,'En retard'],[C.na,'En cours'],[C.ok,'Objectif atteint']])});
+  const G=TB_GOAL();const hist=[...Array(G+1)].map((_,i)=>D.W.filter(x=>i===G?x.s.n>=G:x.s.n===i).length);cards.push({id:'hi',t:'Combien de toolbox par ouvrier',s:'nombre d’ouvriers ayant reçu 0, 1, 2…',h:svgBars(hist.map((_,i)=>i===G?G+' et +':String(i)),[{v:hist,c:C.ink}])});
+  const cnt={};D.P.forEach(x=>cnt[x.s.tb]=(cnt[x.s.tb]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,9);cards.push({id:'tp',t:'Toolbox les plus donnés',s:'participations',h:top.length?svgHBars(top.map(([id,v])=>({l:id,v,c:tbTh(tbGet(id).th).col})),{lw:60}):'<span class="hint">Aucune séance.</span>'});
+  const ty=TB_TYPES.map(t=>{const L=D.W.filter(x=>(x.w.type||'Salarié')===t);return{l:t,n:L.length,v:L.length?L.reduce((a,x)=>a+x.s.n,0)/L.length:0}});cards.push({id:'ty',t:'Moyenne par statut',s:'les intérimaires comptent, au prorata de leur présence',h:svgHBars(ty.map(x=>({l:x.l,v:x.v,t:x.n?tbF1(x.v)+' ('+x.n+')':'—',c:C.ink})),{rh:38,lw:92})});
+  return{D,cards}}
+function vTbKpi(){document.body.classList.add('kpi-wide');const {D,cards}=tbCards();setHeader('Toolbox · tableau de bord','Année '+D.Y);const C=KPI_COL;const cat=tbCat().filter(x=>!x.off);const n=D.W.length;
+  const tile=(l,v,c,s)=>`<div class="kpi-t"><span class="kpi-tl">${l}</span><b style="color:${c||C.ink}">${v}</b><span class="kpi-ts">${s||''}</span></div>`;
+  const late=D.W.filter(x=>x.s.st==='late').sort((a,b)=>(a.s.n-a.s.exp)-(b.s.n-b.s.exp)||hwSort(a.w,b.w));
+  $('#app').innerHTML=`<div style="margin-bottom:8px">${tbYChips()}</div><div class="kpi-tiles">${tile('Séances',D.S.length,'',D.S.filter(s=>s.mode==='pap').length+' sur papier')}${tile('Participations',D.P.length,'','présences signées')}${tile('Moyenne',tbF1(D.avg),'','par ouvrier, objectif '+TB_GOAL())}${tile('Objectif atteint',tbPct(D.ok,n)+' %',C.ok,D.ok+' sur '+n)}${tile('En retard',D.late,D.late?C.late:C.ok,'sur le rythme attendu')}${tile('À zéro',D.zero,D.zero?C.warn:C.ok,'aucun toolbox reçu')}${tile('Catalogue',cat.filter(x=>x.st==='ready').length+' / '+cat.length,'','toolbox prêts')}</div>
+   <div class="kpi-cards tb-kc">${cards.map(c=>`<button type="button" class="kpi-c" data-act="tbzoom" data-id="${c.id}"><div class="kpi-ch"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="kpi-cb">${c.h}</div></button>`).join('')}</div>
+   <div class="stack" style="margin-top:12px"><div class="lbl">Ouvriers en retard (${late.length})</div>${late.length?late.map(x=>`<button class="site" data-act="hwopen" data-id="${x.w.id}"><div class="grow"><div class="nm">${esc(hwName(x.w))}</div><div class="meta">${esc([x.w.site?site(x.w.site).name:'',x.w.job].filter(Boolean).join(' · '))}</div></div>${tbStPill(x.s)}</button>`).join(''):'<div class="empty">Personne en retard.</div>'}<button class="btn" data-act="tbxl">Excel de suivi</button><span class="hint" id="dl-msg"></span><button class="btn" data-nav="tb">Retour aux toolbox</button></div>`;requestAnimationFrame(kpiFit)}
+
+/* ---------- fiche du travailleur ---------- */
+function tbWorkerHtml(w){const Y=tbYear(),s=tbW(w,Y);const all=tbOfW(w).reverse();const got=new Set(all.map(x=>x.tb));const miss=tbCat().filter(x=>!x.off&&x.st==='ready'&&!got.has(x.id)&&tbFits(x,w));const P=tbPubOf(w);const sent=(w.tbSent||[]).slice().reverse();
+  return `<span class="lbl">Présence dans l’entreprise</span><div class="card stack"><div class="chips">${TB_TYPES.map(t=>`<button type="button" class="chip" data-act="tbwtype" data-v="${t}" aria-pressed="${(w.type||'Salarié')===t}">${t}</button>`).join('')}</div>
+    <div class="row"><div class="field grow"><label for="hw-in">Entrée</label><input type="date" id="hw-in" data-hw="in" value="${esc(w.in||'')}"></div><div class="field grow"><label for="hw-out">Sortie</label><input type="date" id="hw-out" data-hw="out" value="${esc(w.out||'')}"></div></div>
+    ${tbAct(w)?`<button class="btn small" data-act="tbwout" style="align-self:flex-start">Marquer comme sorti aujourd’hui</button>`:`<div class="row"><span class="pill na">Sorti le ${fmt(w.out)}</span><button class="btn small" data-act="tbwback">Remettre actif</button></div>`}</div>
+   <span class="lbl">Toolbox</span><div class="card stack"><div class="row"><b class="grow">${Y} : ${s.n} sur ${s.goal}</b><span class="pill ${s.st==='ok'?'closed':s.st==='late'?'late':'open'}">${TB_STT[s.st]}</span></div>${tbYChips()}
+    ${all.length?all.map(x=>{const t=tbGet(x.tb);return `<button class="todo" data-act="tbopen" data-id="${x.id}">${tbTag(t.th,t.id)}<span class="grow">${esc(t.t)}</span><small class="hint">${fmt(x.date)}</small></button>`}).join(''):'<span class="hint">Aucun toolbox reçu.</span>'}
+    <div class="field"><span class="lbl">Métier(s) pour les toolbox</span><div class="chips">${TB_PUB.filter(p=>p[0]!=='T').map(([c,n])=>`<button type="button" class="chip" data-act="tbwpub" data-v="${c}" aria-pressed="${P.includes(c)}">${esc(n)}</button>`).join('')}</div><span class="hint">${Array.isArray(w.tbp)&&w.tbp.length?'Choisi à la main.':'Déduit de la fonction, modifiable ici.'}</span></div>
+    ${miss.length?`<details><summary class="lbl">Prêts et pas encore reçus (${miss.length})</summary>${miss.map(x=>`<div class="todo">${tbTag(x.th,x.id)}<span class="grow">${esc(x.t)}</span></div>`).join('')}</details>`:''}
+    <button class="btn" data-act="tbsend">Lui envoyer un toolbox (PDF)</button>${sent.length?`<span class="hint">Envoyé : ${esc(sent.slice(0,4).map(x=>x.tb+' le '+fmt(x.date)).join(' · '))}. Un envoi seul ne compte pas dans les ${TB_GOAL()}.</span>`:''}</div>`}
+/* lien accueil sécurité → personnel */
+function tbWelcomeHtml(v){const w=state.workers.find(x=>hwWelcome(x)===v);if(w)return `<button class="btn" data-act="hwopen" data-id="${w.id}">${ico('badge',22)} Fiche travailleur : ${esc(hwName(w))}</button>`;return wPassed(v)&&v.name?`<button class="btn primary" data-act="tbfromw" data-v="${v.id}">${ico('badge',22)} Ajouter à la liste du personnel</button>`:''}
+function tbSplitName(n){const p=String(n||'').trim().split(/\s+/);const up=p.filter(x=>x.length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x));if(up.length&&up.length<p.length)return{last:up.join(' '),first:p.filter(x=>!up.includes(x)).join(' ')};return{last:(p[0]||'').toUpperCase(),first:p.slice(1).join(' ')}}
+
+/* ===================== TOOLBOX · LISTE DE PRÉSENCE OFFICIELLE (modèle 3) ===================== */
+async function buildTbForm(rows,o){const pdf=new PDF();const K='#000000',BL='#2E5C9A';const L=62.5,R=533.5,CW=R-L,N=14;const pages=Math.max(1,Math.ceil(rows.length/N),o.minPages||1);let logo=null;try{const im=await dataUrlToJpeg(state.settings.logo||DEFAULT_LOGO,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}
+  const img=async d=>{const im=await dataUrlToJpeg(d,300);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}};const put=(im,x,y,w,h)=>{const k=Math.min((w-6)/im.w,(h-3)/im.h);pdf.image(im.id,x+(w-im.w*k)/2,y+(h-im.h*k)/2,im.w*k,im.h*k)};
+  const cell=(x,y,w,h,t,b,al,sz)=>{pdf.rect(x,y,w,h,null,K,0.6);if(t){sz=sz||9.5;while(sz>6&&pdf.tw(t,sz,b)>w-6)sz-=0.5;const X=al==='c'?x+w/2:al==='r'?x+w-5:x+4;pdf.text(t,X,y+h/2+sz*0.35,{size:sz,bold:b,align:al==='c'?'center':al==='r'?'right':'left',color:K})}};
+  const tr=o.trSig?await img(o.trSig):null;
+  for(let p=0;p<pages;p++){pdf.page();
+    const hx=L,hw=[112,272,87];pdf.rect(hx,30,hw[0],48,null,K,0.6);if(logo){const k=Math.min((hw[0]-10)/logo.w,42/logo.h);pdf.image(logo.id,hx+(hw[0]-logo.w*k)/2,30+(48-logo.h*k)/2,logo.w*k,logo.h*k)}
+    pdf.rect(hx+hw[0],30,hw[1],48,null,K,0.6);pdf.text('LISTE DE PRÉSENCE',hx+hw[0]+hw[1]/2,59.5,{size:16,bold:true,align:'center',color:K});const hx3=hx+hw[0]+hw[1];cell(hx3,30,hw[2],27,TB_FORM.ref,false,'c',10.5);cell(hx3,57,hw[2]/2,21,TB_FORM.ver,false,'c',10);cell(hx3+hw[2]/2,57,hw[2]/2,21,`${p+1}/${pages}`,true,'c',10);
+    let y=90;const half=CW/2,lw=64;cell(L,y,half,15,'SUJET',true,'c');cell(L+half,y,lw,15,'CODE',true,'r');cell(L+half+lw,y,half-lw,15,o.code||'',false,'l');
+    pdf.rect(L,y+15,half,74,null,K,0.6);const sl=pdf.wrap(o.subject||'',12,true,half-20).slice(0,4);sl.forEach((l,i)=>pdf.text(l,L+half/2,y+15+37-(sl.length-1)*7.5+i*15+4,{size:12,bold:true,align:'center',color:K}));
+    cell(L+half,y+15,half,14,'FORMATEUR',true,'c');[['NOM',o.by||''],['SOCIETE',o.soc||''],['SIGNATURE','']].forEach(([l,v],i)=>{cell(L+half,y+29+i*20,lw,20,l,true,'r');cell(L+half+lw,y+29+i*20,half-lw,20,v,false,'l')});if(tr)put(tr,L+half+lw,y+69,half-lw,20);
+    y+=89;const w=CW/5;['NOM','PRENOM','SITE','DATE','SIGNATURE'].forEach((t,i)=>cell(L+i*w,y,w,14,t,true,'c'));y+=14;
+    for(let i=0;i<N;i++){const r=rows[p*N+i]||{};[(r.last||'').toUpperCase(),r.first||'',r.site||'',r.date?fmt(r.date):''].forEach((t,j)=>cell(L+j*w,y,w,31.2,t,false,j>1?'c':'l',10));cell(L+4*w,y,w,31.2,'');if(r.sig)put(await img(r.sig),L+4*w,y,w,31.2);y+=31.2}
+    pdf.text('Modèle 3 : Sites et dates multiples',L+CW/2,y+10,{size:9,align:'center',color:K});pdf.wrap('S’il est disponible, le support de la formation ou de l’information doit être annexé à la liste de présence pour l’archivage.',9.5,false,CW).forEach((l,i)=>pdf.text(l,L,y+33+i*13,{size:9.5,color:K}));
+    y=712;['DIRECTION','COORDINATEUR DE LA FORMATION'].forEach((t,i)=>{const x=L+i*half;pdf.rect(x,y,half,25,null,BL,0.6);pdf.text(t,x+half/2,y+10.5,{size:8.5,align:'center',color:K});pdf.text('Prénom et nom',x+half/2,y+21,{size:8.5,align:'center',color:K});pdf.rect(x,y+25,half,39,null,BL,0.6);pdf.rect(x,y+64,half,13,null,BL,0.6);pdf.text('Date :',x+4,y+73.5,{size:8.5,color:K})})}
+  return pdf.output()}
+async function tbFormFile(id,Y){const x=tbGet(id);const S=tbDone(Y).filter(s=>s.tb===id&&s.mode!=='pap').sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);const rows=[];for(const s of S){const g=await tbSigs(s.id);for(const p of s.parts)rows.push({last:p.last,first:p.first,site:site(s.site).name,date:s.date,sig:g[p.w]})}
+  const b=await buildTbForm(rows,{code:x.id,subject:'Toolbox : '+x.t,by:(S[S.length-1]||{}).by||tbForme(),soc:state.settings.company||'',trSig:await kvGet('tbtr:'+id+':'+Y)});return new File([b],`${TB_FORM.ref} Liste de presence ${x.id} ${Y}.pdf`,{type:'application/pdf'})}
+async function tbBlankFile(id,sid){const x=tbGet(id);const W=sid?state.workers.filter(w=>tbAct(w)&&w.site===sid).sort(hwSort):[];const b=await buildTbForm(W.map(w=>({last:w.last,first:w.first,site:site(sid).name})),{code:x.id,subject:'Toolbox : '+x.t});return new File([b],`${TB_FORM.ref} Feuille papier ${x.id}${sid?' '+safeName(site(sid).name):''}.pdf`,{type:'application/pdf'})}
+async function tbPaperFile(s){const pdf=new PDF();for(const p of s.ph){const d=await kvGet('photo:'+p);if(!d)continue;const im=await dataUrlToJpeg(d,1600);pdf.page();const k=Math.min((pdf.W-40)/im.w,(pdf.H-40)/im.h);const i=pdf.addJpeg(im.bytes,im.w,im.h);pdf.image(i,(pdf.W-im.w*k)/2,(pdf.H-im.h*k)/2,im.w*k,im.h*k)}if(!pdf.pages.length)throw new Error('Aucune photo');return new File([pdf.output()],`Feuille papier ${s.tb} ${safeName(site(s.site).name)} ${s.date}.pdf`,{type:'application/pdf'})}
+async function tbPdfFile(x){const d=await kvGet('tbpdf:'+x.id);if(!d)return null;return new File([await (await fetch(d)).blob()],x.pdf||x.id+'.pdf',{type:'application/pdf'})}
+
+/* ===================== TOOLBOX · EXCEL ===================== */
+const tbX=c=>43+tbThs().findIndex(t=>t.c===c),TB_WRAP=()=>43+tbThs().length;
+function tbBook(sheets){sheets.font='Arial Nova Light';return workbookZip(sheets)}
+function buildTbWorkbook(Y){xlStyles();Y=String(Y||tbYear());const D=tbStats(Y),G=TB_GOAL(),cat=tbCat().filter(x=>!x.off);const mo=[...Array(12)].map((_,i)=>Y+'-'+tbNum(i+1));const W=D.W.slice().sort((a,b)=>site(a.w.site).name.localeCompare(site(b.w.site).name,'fr')||hwSort(a.w,b.w));const by=state.sites.map(s=>({s,d:tbStats(Y,s.id)}));const ST={ok:X.green,late:X.red,run:X.blue,todo:X.num,none:X.num};const p1=n=>Math.round(n*10)/10;
+  const A=XS('Tableau de bord',[26,11,11,11,11,11,11,11,11,11,11,11,11,11],FAM.pilot);A.sh.selected=true;A.banner(`Toolbox ${Y}`,`${state.settings.company||'Derichebourg Belgium'} · situation au ${fmt(today())} · objectif : ${G} toolbox par ouvrier et par an, au prorata de la présence`);
+  const tl=[{l:'Séances',v:D.S.length,cap:D.S.filter(s=>s.mode==='pap').length+' sur papier'},{l:'Participations',v:D.P.length,cap:'présences signées'},{l:'Moyenne par ouvrier',v:p1(D.avg),cap:'objectif '+G},{l:'Objectif atteint',v:D.W.length?D.ok/D.W.length:0,pct:1,tone:'green',cap:D.ok+' sur '+D.W.length},{l:'En retard',v:D.late,tone:D.late?'red':'green',cap:'sur le rythme attendu'},{l:'À zéro',v:D.zero,tone:D.zero?'amber':'green',cap:'aucun toolbox reçu'}];
+  /* tuiles de même taille : 12 colonnes égales (B à M) */
+  const T3=k=>[null,...tl.map(t=>k==='l'?{v:t.l,s:X.tileLbl,span:2}:k==='v'?{v:t.v,s:X[(t.pct?'tilePct':'tile')+({red:'Red',green:'Green',amber:'Amber'}[t.tone]||(t.pct?'':'Num'))],span:2}:{v:t.cap,s:X.tileCap,span:2})];A.row(T3('l'),30);A.row(T3('v'),46);A.row(T3('c'),22);
+  A.section('1. Par site');A.head([{v:'Site'},{v:'Ouvriers'},{v:'Séances'},{v:'Participations',span:2},{v:'Moyenne'},{v:'Objectif atteint',span:2},{v:'% atteint'},{v:'En retard'},{v:'À zéro'},{v:'Dernière séance',span:2},{v:'Rang'}]);const rank=by.filter(x=>x.d.W.length).sort((a,b)=>b.d.avg-a.d.avg);const s0=A.r;
+  for(const x of by){const n=x.d.W.length;const last=x.d.S.map(s=>s.date).sort().pop();A.row([{v:x.s.name,s:X.bold},{v:n,s:X.num},{v:x.d.S.length,s:X.num},{v:x.d.P.length,s:X.num,span:2},{v:p1(x.d.avg),s:X.num},{v:x.d.ok,s:X.num,span:2},{v:n?x.d.ok/n:0,s:X.pct},{v:x.d.late,s:x.d.late?X.red:X.num},{v:x.d.zero,s:x.d.zero?X.yellow:X.num},last?{v:last,d:1,s:X.date,span:2}:{v:'—',s:X.num,span:2},{v:n&&D.P.length?rank.indexOf(x)+1:'—',s:X.num}])}const s1=A.r-1;
+  A.row([{v:'Total',s:X.boldnum},{v:D.W.length,s:X.boldnum},{v:D.S.length,s:X.boldnum},{v:D.P.length,s:X.boldnum,span:2},{v:p1(D.avg),s:X.boldnum},{v:D.ok,s:X.boldnum,span:2},{v:D.W.length?D.ok/D.W.length:0,s:X.pct},{v:D.late,s:X.boldnum},{v:D.zero,s:X.boldnum},{v:'',s:X.boldnum,span:2},{v:'',s:X.boldnum}]);
+  A.section('2. Par mois');const mh=A.head(['',...MONTHS,'Total']);const mr=(l,f)=>{const v=mo.map(f);return A.row([{v:l,s:X.bold},...v.map(n=>({v:n,s:X.num})),{v:v.reduce((a,b)=>a+b,0),s:X.boldnum}])};const r1=mr('Séances',m=>D.S.filter(s=>s.date.startsWith(m)).length),r2=mr('Participations',m=>D.P.filter(x=>x.s.date.startsWith(m)).length);
+  A.section('3. Participations par site et par mois');A.head(['Site',...MONTHS,'Total']);for(const x of by){const v=mo.map(m=>x.d.P.filter(y=>y.s.date.startsWith(m)).length);A.row([{v:x.s.name,s:X.bold},...v.map(n=>({v:n||'',s:X.num})),{v:v.reduce((a,b)=>a+b,0),s:X.boldnum}])}
+  A.section('4. Par thème');A.head([{v:'Thème'},{v:'Catalogue',span:2},{v:'Prêts',span:2},{v:'Donnés au moins une fois',span:3},{v:'Séances',span:3},{v:'Participations',span:3}]);for(const t of tbThs()){const c=cat.filter(x=>x.th===t.c),S=D.S.filter(s=>tbGet(s.tb).th===t.c);A.row([{v:t.n,s:tbX(t.c)},{v:c.length,s:X.num,span:2},{v:c.filter(x=>x.st==='ready').length,s:X.num,span:2},{v:new Set(S.map(s=>s.tb)).size,s:X.num,span:3},{v:S.length,s:X.num,span:3},{v:S.reduce((a,s)=>a+s.parts.length,0),s:X.num,span:3}])}
+  A.section('5. Par statut');A.head([{v:'Statut'},{v:'Ouvriers',span:3},{v:'Moyenne',span:3},{v:'Objectif atteint',span:3},{v:'En retard',span:4}]);for(const t of TB_TYPES){const L=D.W.filter(x=>(x.w.type||'Salarié')===t);A.row([{v:t,s:X.bold},{v:L.length,s:X.num,span:3},{v:L.length?p1(L.reduce((a,x)=>a+x.s.n,0)/L.length):'—',s:X.num,span:3},{v:L.filter(x=>x.s.st==='ok').length,s:X.num,span:3},{v:L.filter(x=>x.s.st==='late').length,s:X.num,span:4}])}
+  if(D.P.length){A.section('6. En graphiques');const c0=A.r,SN='Tableau de bord';A.skip(19);const cv=(rr,a,b)=>(A.sh.rows[rr].cells||A.sh.rows[rr]).slice(a,b+1).map(c=>+c.v||0);const rows=[...Array(s1-s0+1)].map((_,i)=>s0+i);const un=m=>m<=10?1:m<=25?5:m<=60?10:m<=200?20:100;const v2=cv(r2,1,12);
+    A.sh.charts=[{at:[0,c0,6,c0+18],title:`Participations par mois – ${Y}`,type:'bar',labels:true,unit:un(Math.max(...v2)),cats:{ref:xRef(SN,1,mh,12,mh),vals:MONTHS},series:[{name:'Participations',ref:xRef(SN,1,r2,12,r2),vals:v2,color:'C41E24'}]},{at:[6,c0,14,c0+18],off:120000,title:'Moyenne de toolbox par ouvrier et par site',type:'bar',labels:true,unit:1,cats:{ref:xRef(SN,0,s0,0,s1),vals:state.sites.map(s=>s.name)},series:[{name:'Moyenne',ref:xRef(SN,5,s0,5,s1),vals:rows.map(r=>cv(r,5,5)[0]),color:'262626'}]}]}
+  const M=XS(`Suivi ${Y}`,[18,15,20,13,12,...MONTHS.map(()=>11),8,9,16],FAM.act);M.banner(`Suivi annuel ${Y}`,'La référence du toolbox s’inscrit dans le mois où l’ouvrier l’a reçu · un même toolbox reçu deux fois compte une fois');const mh2=M.head(['NOM','Prénom','Fonction','Site','Statut',...MONTHS,'Total','Objectif','Situation']);
+  for(const {w,s} of W)M.row([{v:(w.last||'').toUpperCase(),s:X.bold},{v:w.first||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:(w.type||'Salarié')+(tbAct(w)?'':' · sorti'),s:X.txt},...mo.map(m=>{const L=s.L.filter(x=>x.date.startsWith(m)).map(x=>x.tb);return{v:L.join('\n'),s:L.length===1?tbX(tbGet(L[0]).th):TB_WRAP()}}),{v:s.n,s:X.boldnum},{v:s.goal,s:X.num},{v:TB_STT[s.st],s:ST[s.st]}]);
+  if(!W.length)M.note('La liste du personnel est vide : importer la liste dans l’appli (Travailleurs › Importer la liste du personnel).');else M.sh.filter=`A${mh2+1}:T${M.r}`;M.sh.freeze={row:mh2+1,col:2};
+  const K=XS('Catalogue',[26,11,48,44,58,10,13,10,13],FAM.doc);K.banner('Catalogue des toolbox',`${cat.length} toolbox · ${cat.filter(x=>x.pub.includes('T')).length} généraux, ${cat.filter(x=>!x.pub.includes('T')).length} par métier · une couleur par thème`);const kh=K.head(['Thème','Référence','Titre','Pour qui','Message clé','Saison','État',`Séances ${Y}`,`Participations ${Y}`]);
+  for(const x of cat){const S=D.S.filter(s=>s.tb===x.id);K.row([{v:tbTh(x.th).n,s:tbX(x.th)},{v:x.id,s:tbX(x.th)},{v:x.t,s:X.txt},{v:x.pub.includes('T')?'Tout le monde':x.pub.map(tbPubN).join(', '),s:X.txt},{v:x.k,s:X.txt},{v:x.sea,s:X.num},{v:x.st==='ready'?'Prêt':'À construire',s:x.st==='ready'?X.green:X.num},{v:S.length,s:X.num},{v:S.reduce((a,s)=>a+s.parts.length,0),s:X.num}])}K.sh.freeze={row:kh+1,col:2};K.sh.filter=`A${kh+1}:I${K.r}`;
+  const U=XS('Par métier',[34,11,60,26,13],FAM.doc);U.banner('Toolbox par métier','Les toolbox propres à chaque métier ; les généraux s’y ajoutent pour tout le monde');const uh=U.head(['Métier','Référence','Titre','Thème','État']);for(const [c,n] of TB_PUB)for(const x of cat.filter(x=>c==='T'?x.pub.includes('T'):x.pub.includes(c)&&!x.pub.includes('T')))U.row([{v:n,s:X.bold},{v:x.id,s:tbX(x.th)},{v:x.t,s:X.txt},{v:tbTh(x.th).n,s:X.txt},{v:x.st==='ready'?'Prêt':'À construire',s:x.st==='ready'?X.green:X.num}]);U.sh.freeze={row:uh+1};U.sh.filter=`A${uh+1}:E${U.r}`;
+  const J=XS('Journal',[13,11,46,13,18,15,20,12,22,12],FAM.vis);J.banner(`Journal des participations ${Y}`,'Une ligne par ouvrier et par séance');const jh=J.head(['Date','Référence','Toolbox','Site','NOM','Prénom','Fonction','Statut','Donné par','Support']);const jl=D.P.slice().sort((a,b)=>a.s.date<b.s.date?1:a.s.date>b.s.date?-1:(a.p.last||'').localeCompare(b.p.last||'','fr'));
+  for(const {s,p} of jl){const x=tbGet(s.tb);J.row([{v:s.date,d:1,s:X.date},{v:x.id,s:tbX(x.th)},{v:x.t,s:X.txt},{v:site(s.site).name,s:X.txt},{v:(p.last||'').toUpperCase(),s:X.bold},{v:p.first||'',s:X.txt},{v:p.job||'',s:X.txt},{v:p.type||'Salarié',s:X.txt},{v:s.by||'',s:X.txt},{v:s.mode==='pap'?'Papier':'Tablette',s:X.num}])}if(!jl.length)J.note('Aucune participation pour le moment.');else J.sh.filter=`A${jh+1}:J${J.r}`;J.sh.freeze={row:jh+1};
+  const E=buildTbStaff();return tbBook([A.sh,M.sh,K.sh,U.sh,J.sh,E])}
+function buildTbStaff(empty){const E=XS('Personnel',[20,18,30,14,14,13,13],FAM.auto||FAM.doc);E.banner('Liste du personnel',empty?'Une ligne par personne, puis Prévention 360 › Travailleurs › Importer la liste du personnel':'Extraite de Prévention 360');const h=E.head(['NOM','Prénom','Fonction','Site','Statut','Entrée','Sortie']);if(empty)for(let i=0;i<150;i++)E.row([...Array(7)].map((_,j)=>({v:'',s:j>4?X.date:X.txt})));
+  else{for(const w of state.workers.filter(w=>w.first||w.last).slice().sort(hwSort))E.row([{v:(w.last||'').toUpperCase(),s:X.bold},{v:w.first||'',s:X.txt},{v:w.job||'',s:X.txt},{v:w.site?site(w.site).name:'',s:X.txt},{v:w.type||'Salarié',s:X.txt},w.in?{v:w.in,d:1,s:X.date}:{v:'',s:X.num},w.out?{v:w.out,d:1,s:X.date}:{v:'',s:X.num}]);if(E.r>h+1)E.sh.filter=`A${h+1}:G${E.r}`}E.sh.freeze={row:h+1,col:2};return E.sh}
+function buildTbTemplate(){xlStyles();const I=XS('Valeurs admises',[18,46],FAM.doc);I.banner('Valeurs admises','Pour que l’import reconnaisse tout');I.head(['Colonne','À écrire']);for(const [a,b] of [['NOM, Prénom','Obligatoires, dans deux colonnes séparées'],['Fonction','Ex. chauffeur, grutier, trieur, mécanicien…'],['Site',state.sites.map(s=>s.name).join(', ')],['Statut',TB_TYPES.join(', ')],['Entrée, Sortie','jj/mm/aaaa, facultatif : sert au prorata']])I.row([{v:a,s:X.bold},{v:b,s:X.txt}],b.length>50?30:0);return tbBook([buildTbStaff(true),I.sh])}
+async function tbStaffImport(file){try{const S=await habReadSheets(await file.arrayBuffer());let hit=null;for(const rows of Object.values(S)){for(let i=0;i<Math.min(rows.length,30);i++){const r=(rows[i]||[]);const c={};for(let j=0;j<r.length;j++){const k=habNorm(r[j]);const m={nom:'last',nomdefamille:'last',prenom:'first',fonction:'job',poste:'job',metier:'job',site:'site',lieu:'site',statut:'type',contrat:'type',type:'type',entree:'in',dateentree:'in',datedentree:'in',debut:'in',sortie:'out',datesortie:'out',datedesortie:'out',fin:'out'}[k];if(m&&c[m]===undefined)c[m]=j}if(c.last!==undefined&&c.first!==undefined){hit={rows,i,c};break}}if(hit)break}
+  if(!hit)throw new Error('Colonnes « NOM » et « Prénom » introuvables.');const al={gand:'Gent',quaidesrusses:'QDR',brussel:'Bruxelles',luik:'Liège',namen:'Namur'};let n=0,u=0;const bad=new Set();
+  for(const r of hit.rows.slice(hit.i+1)){if(!r)continue;const g=k=>hit.c[k]===undefined?'':r[hit.c[k]]??'';const last=String(g('last')).trim(),first=String(g('first')).trim();if(!last||!first)continue;let w=state.workers.find(x=>habNorm(x.first)===habNorm(first)&&habNorm(x.last)===habNorm(last));if(!w){w={id:uid(),first,last:last.toUpperCase(),job:'',site:'',card:'',hab:{}};state.workers.push(w);n++}else u++;
+    if(g('job'))w.job=String(g('job')).trim();const sv=String(g('site')).trim();if(sv){const k=habNorm(sv);const st=state.sites.find(x=>habNorm(x.name)===k||habNorm(x.id)===k||x.name===al[k]);if(st)w.site=st.id;else bad.add(sv)}const ty=habNorm(g('type'));if(ty)w.type=/inter/.test(ty)?'Intérimaire':/etud/.test(ty)?'Étudiant':'Salarié';for(const k of ['in','out']){const d=habDate(g(k));if(d)w[k]=d}}
+  save();vHabs();if(bad.size)modal(`<b>${n} ajouté(s), ${u} mis à jour</b><p>Site non reconnu : ${esc([...bad].join(', '))}. Ces personnes sont importées sans site : complète leur fiche.</p><button class="btn primary block" data-c="0" onclick="this.closest('.modal').remove()">OK</button>`);else toast(`Personnel importé : ${n} ajouté(s), ${u} mis à jour`)}catch(e){console.error(e);toast(e.message&&e.message.length<120?e.message:"Le fichier n'a pas pu être lu.")}}
+
+/* ===================== TOOLBOX · ACTIONS ===================== */
+const tbPick=(accept,fn)=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>{if(i.files[0])fn(i.files[0])};i.click()};
+async function tbOut(mk){const m=$('#dl-msg');if(m)m.textContent='Préparation…';try{const f=await mk();if(!f){if(m)m.textContent='';return}if(f.type==='application/pdf'&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});if(m)m.textContent='Document transmis.';return true}catch(e){if(e&&e.name==='AbortError'){if(m)m.textContent='';return false}}}download(f.name,f);if(m)m.textContent='Téléchargé : '+f.name;return true}catch(e){console.error(e);if(m)m.textContent='';toast("Le document n'a pas pu être créé.");return false}}
+const tbPart=w=>({w:w.id,first:w.first||'',last:w.last||'',job:w.job||'',type:w.type||'Salarié'});
+async function tbSignOne(s,wid){const p=s.parts.find(x=>x.w===wid);if(!p)return false;const d=await signPad((p.last||'').toUpperCase()+' '+(p.first||''));if(!d)return false;const g=await tbSigs(s.id);g[wid]=d;await kvSet('tbsig:'+s.id,g);if(tbSigC.id===s.id)tbSigC.m=g;return true}
+async function tbClick(act,b){if(!/^tb/.test(act))return false;const s=tbCur(),V=b.dataset.v;const rd=()=>keepScroll(vTbDo);switch(act){
+  case 'tbnew':tbNew('tab',V||'');return true;
+  case 'tbpaper':tbNew('pap','');return true;
+  case 'tbopen':go('tbdo',b.dataset.id);return true;
+  case 'tbmore':sessionFilter.tbmore=true;keepScroll(vTb);return true;
+  case 'tbyear':sessionFilter.tby=V;keepScroll(({tb:vTb,tbkpi:vTbKpi,tbitem:vTbItem,habw:vHabW})[view]||render);return true;
+  case 'tbth':{const f=sessionFilter[b.dataset.k];f.th=V;keepScroll(view==='tbcat'?vTbCat:vTbDo);return true}
+  case 'tbitem':go('tbitem',V);return true;
+  case 'tbpick':if(s){s.tb=V;save();rd()}return true;
+  case 'tbsite':if(s){s.site=s.site===V?'':V;save();rd()}return true;
+  case 'tball':sessionFilter.tball=b.checked;rd();return true;
+  case 'tbw':{if(!s)return true;const i=s.parts.findIndex(p=>p.w===V);if(i>=0){s.parts.splice(i,1);const g=await tbSigs(s.id);if(g[V]){delete g[V];await kvSet('tbsig:'+s.id,g);tbSigC.m=g}}else{const w=state.workers.find(x=>x.id===V);if(w)s.parts.push(tbPart(w))}save();rd();return true}
+  case 'tbwadd':{if(!s)return true;const m=modal(`<b>Nouvelle personne · ${esc(site(s.site).name)}</b><div class="stack" style="margin-top:10px"><div class="row"><div class="field grow"><label>NOM<input type="text" id="tbn-l"></label></div><div class="field grow"><label>Prénom<input type="text" id="tbn-f"></label></div></div><div class="field"><label>Fonction<input type="text" id="tbn-j" placeholder="trieur, chauffeur…"></label></div><div class="field"><label>Statut<select id="tbn-t">${TB_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div><div class="row"><button class="btn grow" data-c="0">Annuler</button><button class="btn primary grow" data-c="1">Ajouter</button></div></div>`);
+    m.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='0'){m.remove();return}const l=$('#tbn-l').value.trim(),f=$('#tbn-f').value.trim();if(!l||!f){toast('Nom et prénom requis.');return}let w=state.workers.find(x=>habNorm(x.first)===habNorm(f)&&habNorm(x.last)===habNorm(l));if(w)toast('Cette personne était déjà dans la liste.');else{w={id:uid(),first:f,last:l.toUpperCase(),job:$('#tbn-j').value.trim(),site:s.site,card:'',hab:{},type:$('#tbn-t').value};state.workers.push(w)}if(!s.parts.some(p=>p.w===w.id))s.parts.push(tbPart(w));save();m.remove();rd()});return true}
+  case 'tbsign':if(s&&await tbSignOne(s,V))rd();return true;
+  case 'tbsignall':if(s){for(const p of s.parts.slice()){const g=await tbSigs(s.id);if(g[p.w])continue;if(!await tbSignOne(s,p.w))break}rd()}return true;
+  case 'tbsigntr':if(s&&s.tb){const d=await signPad('formateur · '+tbForme());if(d){await kvSet('tbtr:'+s.tb+':'+s.date.slice(0,4),d);tbSigC.tr=d;rd()}}return true;
+  case 'tbph':if(s)tbPick('image/*',async f=>{try{const d=await compress(f,1800,0.75);const id=uid();await kvSet('photo:'+id,d);s.ph.push(id);save();rd()}catch(e){toast("La photo n'a pas pu être lue.")}});return true;
+  case 'tbdelph':if(s){s.ph=s.ph.filter(x=>x!==V);await kvDel('photo:'+V);save();rd()}return true;
+  case 'tbok':{if(!s)return true;const pap=s.mode==='pap';if(!s.tb){toast('Choisis le toolbox.');return true}if(!s.site||!s.date){toast('Choisis le site et la date.');return true}if(s.date>today()){toast('La date est dans le futur.');return true}if(!s.parts.length){toast('Choisis au moins une personne.');return true}
+    if(pap){if(!s.by.trim()){toast('Indique qui a donné le toolbox.');return true}if(!s.ph.length&&!await confirmBox('Pas de photo de la feuille signée. Valider quand même ?','Valider sans photo',false))return true}
+    else{const g=await tbSigs(s.id);const n=s.parts.filter(p=>!g[p.w]).length;if(n){toast(n+' signature(s) manquante(s).');return true}if(!await kvGet('tbtr:'+s.tb+':'+s.date.slice(0,4))){toast('Signature du formateur manquante.');return true}}
+    s.status='done';save();toast('Toolbox enregistré');keepScroll(vTbDo);window.scrollTo(0,0);return true}
+  case 'tbedit':if(s){s.status='draft';save();rd()}return true;
+  case 'tbdrop':case 'tbdel':if(s&&await confirmBox(act==='tbdel'?'Supprimer cette séance et ses signatures ?':'Abandonner cette séance ?',act==='tbdel'?'Supprimer':'Abandonner')){for(const p of s.ph)await kvDel('photo:'+p);await kvDel('tbsig:'+s.id);state.tbSess=state.tbSess.filter(x=>x!==s);save();go('tb')}return true;
+  case 'tbform':{const y=b.dataset.y||tbYear();await tbOut(()=>tbFormFile(V,y));return true}
+  case 'tbpapdf':if(s)await tbOut(()=>tbPaperFile(s));return true;
+  case 'tbblank':{const id=viewArg;const m=modal(`<b>Feuille papier · ${esc(id)}</b><p class="hint">Titre et référence déjà remplis. Avec un site, les noms sont déjà écrits.</p><div class="stack"><button class="btn" data-s="">Lignes vides</button>${state.sites.map(x=>{const n=state.workers.filter(w=>tbAct(w)&&w.site===x.id).length;return n?`<button class="btn" data-s="${esc(x.id)}">${esc(x.name)} · ${n} nom(s)</button>`:''}).join('')}<button class="btn" data-c="0">Annuler</button></div>`);m.addEventListener('click',async e=>{const c=e.target.closest('button');if(!c)return;m.remove();if(c.dataset.c)return;await tbOut(()=>tbBlankFile(id,c.dataset.s))});return true}
+  case 'tbpdf':{const x=tbGet(b.dataset.id||(view==='tbdo'&&s?s.tb:viewArg));const f=await tbPdfFile(x);if(!f){toast('PDF absent de cet appareil : joins-le dans le catalogue.');return true}const u=URL.createObjectURL(f);if(!window.open(u,'_blank'))download(f.name,f);setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
+  case 'tbpdfadd':{const id=viewArg;tbPick('application/pdf,.pdf',async f=>{if(f.size>8e6){toast('PDF trop lourd (8 Mo maximum).');return}const d=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(f)});await kvSet('tbpdf:'+id,d);tbSet(id,{pdf:f.name,st:'ready'});toast('PDF joint : toolbox prêt');if(view==='tbitem')keepScroll(vTbItem)});return true}
+  case 'tbist':tbSet(viewArg,{st:V});keepScroll(vTbItem);return true;
+  case 'tbipub':{const x=tbGet(viewArg);let p=x.pub.slice();if(V==='T')p=['T'];else{p=p.filter(c=>c!=='T');p=p.includes(V)?p.filter(c=>c!==V):p.concat(V);if(!p.length)p=['T']}tbSet(x.id,{pub:p});keepScroll(vTbItem);return true}
+  case 'tbioff':{const id=viewArg;const used=state.tbSess.some(x=>x.tb===id);if(await confirmBox(`Retirer « ${tbGet(id).t} » du catalogue ?${used?' Les séances déjà données restent.':''}`,'Retirer')){if(!used&&(state.tbAdd||[]).some(a=>a.id===id))state.tbAdd=state.tbAdd.filter(a=>a.id!==id);else tbSet(id,{off:true});save();go('tbcat')}return true}
+  case 'tbadd':{const m=modal(`<b>Nouveau toolbox</b><div class="stack" style="margin-top:10px"><div class="field"><label>Titre<input type="text" id="tba-t"></label></div><div class="field"><label>Thème<select id="tba-h">${tbThs().map(t=>`<option value="${esc(t.c)}">${esc(t.n)} (${esc(t.c)})</option>`).join('')}<option value="+">+ Nouveau thème…</option></select></label></div><div id="tba-new" class="row" hidden><div class="field grow"><label>Nom du thème<input type="text" id="tba-n"></label></div><div class="field"><label>Code (3 lettres)<input type="text" id="tba-c" maxlength="3" style="width:100px"></label></div><div class="field"><label>Couleur<input type="color" id="tba-k" value="#7A1F4B" style="width:70px;min-height:46px"></label></div></div><div class="row"><button class="btn grow" data-c="0">Annuler</button><button class="btn primary grow" data-c="1">Ajouter</button></div></div>`);
+    m.querySelector('#tba-h').addEventListener('change',e=>{m.querySelector('#tba-new').hidden=e.target.value!=='+'});m.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='0'){m.remove();return}const t=$('#tba-t').value.trim();let h=$('#tba-h').value;if(!t){toast('Indique le titre.');return}if(h==='+'){const n=$('#tba-n').value.trim(),k=$('#tba-c').value.trim().toUpperCase();if(!n||!/^[A-Z]{3}$/.test(k)){toast('Nom du thème et code de 3 lettres requis.');return}if(tbThs().some(x=>x.c===k)){toast('Ce code existe déjà.');return}state.tbTh=(state.tbTh||[]).concat({c:k,n,col:$('#tba-k').value});h=k}
+      /* numéros à partir de 51 pour les ajouts : aucun conflit avec les futures mises à jour du catalogue */const n=Math.max(TB_DEF[h]?50:0,...(state.tbAdd||[]).filter(x=>x.th===h).map(x=>x.n))+1;const id=h+'-'+tbNum(n);state.tbAdd=(state.tbAdd||[]).concat({id,th:h,n,t,pub:['T'],k:'',st:'todo'});save();m.remove();go('tbitem',id)});return true}
+  case 'tbxl':await tbOut(async()=>new File([buildTbWorkbook()],`${today()}_Registre_Tous sites_Suivi toolbox ${tbYear()}.xlsx`,{type:XLSX_T}));return true;
+  case 'tbzoom':{const c=tbCards().cards.find(x=>x.id===b.dataset.id);if(!c)return true;const m=modal(`<div class="kpi-zoom"><div class="row"><div class="grow"><b style="font-size:20px">${esc(c.t)}</b><div class="hint">${esc(c.s)}</div></div><button class="btn" data-kpiclose>Fermer</button></div><div class="kpi-zb">${c.h}${c.id==='th'?kpiLegend(tbThs().map(t=>[t.col,t.c+' · '+t.n])):''}</div></div>`);m.classList.add('kpi-modal');m.addEventListener('click',e=>{if(e.target.closest('[data-kpiclose]'))m.remove()});return true}
+  case 'tbimp':tbPick('.xlsx',tbStaffImport);return true;
+  case 'tbtpl':await tbOut(async()=>new File([buildTbTemplate()],'Liste du personnel a completer.xlsx',{type:XLSX_T}));return true;
+  case 'tbsorti':sessionFilter.habout=!sessionFilter.habout;vHabs();return true;
+  case 'tbwtype':case 'tbwout':case 'tbwback':case 'tbwpub':{const w=hwCur();if(!w)return true;if(act==='tbwtype')w.type=V;else if(act==='tbwout')w.out=today();else if(act==='tbwback')w.out='';else{const p=tbPubOf(w).slice();w.tbp=p.includes(V)?p.filter(c=>c!==V):p.concat(V)}save();keepScroll(vHabW);return true}
+  case 'tbsend':{const w=hwCur();if(!w)return true;const L=tbCat().filter(x=>!x.off&&x.pdf);if(!L.length){toast('Aucun toolbox avec PDF pour le moment.');return true}const m=modal(`<b>Envoyer à ${esc(hwName(w))}</b><div class="stack" style="margin-top:10px">${L.map(x=>`<button class="btn" data-x="${esc(x.id)}" style="justify-content:flex-start">${tbTag(x.th,x.id)} ${esc(x.t)}</button>`).join('')}<button class="btn" data-c="0">Annuler</button></div>`);m.addEventListener('click',async e=>{const c=e.target.closest('button');if(!c)return;m.remove();if(!c.dataset.x)return;if(await tbOut(()=>tbPdfFile(tbGet(c.dataset.x)))){(w.tbSent=w.tbSent||[]).push({tb:c.dataset.x,date:today()});save();if(view==='habw')keepScroll(vHabW)}});return true}
+  case 'tbfromw':{const v=state.welcomes.find(x=>x.id===V);if(!v)return true;const n=tbSplitName(v.name);const w={id:uid(),first:n.first,last:n.last,job:v.job||'',site:v.site||'',card:'',hab:{},type:TB_TYPES.includes(v.status)?v.status:'Salarié',in:v.date||'',welcomeId:v.id};state.workers.push(w);save();toast('Ajouté au personnel : vérifie le nom et le prénom');go('habw',w.id);return true}
+ }return false}
+function tbInput(t){const d=t.dataset;if(d.tbs){const s=tbCur();if(!s)return true;s[d.tbs]=t.value;save();return true}
+  if(d.tbi){tbSet(viewArg,{[d.tbi]:t.value});return true}
+  if(d.tbq){sessionFilter[d.tbq].q=t.value;const l=$('#tb-list');if(l)l.innerHTML=d.tbq==='tbc'?tbCatList():tbPickList();return true}
+  if(d.tbwq){sessionFilter.tbwq=t.value;const s=tbCur(),l=$('#tb-wl');if(s&&l)l.innerHTML=tbWList(s);return true}return false}
+function tbChange(t){const d=t.dataset||{};if(d.tbf){const [k,f]=d.tbf.split('|');sessionFilter[k][f]=t.value;keepScroll(view==='tbcat'?vTbCat:vTbDo);return true}if(d.tbs==='date'&&view==='tbdo'){keepScroll(vTbDo);return true}if(d.tbs||d.tbi||d.tbq||d.tbwq)return true;if((d.hw==='in'||d.hw==='out')&&view==='habw'){keepScroll(vHabW);return true}return false}
+
 (async()=>{try{const s=await kvGet('state');state=normalize(s)}catch(e){state=defaultState()}try{ARS=(await kvGet('ars'))||[]}catch(e){ARS=[]}try{cmSync()}catch(e){console.error(e)}render();try{habHashOpen()}catch(e){}})();
 window.addEventListener('hashchange',()=>{try{if(state)habHashOpen()}catch(e){}});
 if('serviceWorker' in navigator){const hadCtl=!!navigator.serviceWorker.controller;
