@@ -86,7 +86,7 @@ h2{font-family:var(--f-display);font-size:20px;margin:18px 0 8px;letter-spacing:
 .pill.P1{background:var(--p1);color:#fff}.pill.P2{background:var(--p2);color:#fff}.pill.P3{background:var(--p3);color:#1a1a1a}.pill.P4{background:var(--p4);color:#fff}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:13px;font-weight:600;color:var(--muted)}
-input[type=text],input[type=date],input[type=number],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+input[type=text],input:not([type]),input[type=date],input[type=number],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
 textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600}
@@ -295,13 +295,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null,tbSess:[],tbAdd:[],tbTh:[],tbOv:{}}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null,tbSess:[],tbAdd:[],tbTh:[],tbOv:{},epiCat:[],epiItems:[],epiExams:[],epiMoves:[],epiOrders:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks','tbSess','tbAdd','tbTh'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.tbOv||typeof o.tbOv!=='object'||Array.isArray(o.tbOv))o.tbOv={};if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks','tbSess','tbAdd','tbTh','epiCat','epiItems','epiExams','epiMoves','epiOrders'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.tbOv||typeof o.tbOv!=='object'||Array.isArray(o.tbOv))o.tbOv={};if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -357,8 +357,8 @@ try{history.replaceState({d:0},'')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.stopPropagation();navBack()}},true);
 
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub',epireg:'hub',ercat:'hub',erm:'hub',eritems:'hub',eri:'hub',erord:'hub',erords:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,epireg:vEpiReg,ercat:vErCat,erm:vErModel,eritems:vErItems,eri:vErItem,erord:vErOrder,erords:vErOrders,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -659,7 +659,7 @@ document.addEventListener('input',e=>{const t=e.target;if(p360Input(t))return;co
   else if(t.dataset.sfield){state.settings[t.dataset.sfield]=t.dataset.sfield==='alertDays'?(+t.value||45):t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(tbChange(t)||habChange(t)||dosChange(t))return;
+  if(tbChange(t)||habChange(t)||dosChange(t)||erChange(t))return;
   if(t.dataset.field==='resp'){const v=cur();const a=v.answers[t.dataset.key];a.act.resp=t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}
   else if(t.dataset.act==='fsite'){filt.site=t.value;vActions()}});
@@ -1434,7 +1434,7 @@ const MENU=[
  ['Terrain',[['home','Visites sécurité','visit'],['controls','Contrôles internes','ctl'],['reqs','Demandes terrain','req'],['sigs','Signalements','sig']]],
  ['Autorisations',[['permits','Permis feu','fire'],['fvlist','3 feux verts','fv'],['soon:travail'],['soon:consignation']]],
  ['Animation',[['tb','Toolbox','talk'],['welcomes','Accueils sécurité','hello'],['habs','Travailleurs et habilitations','badge'],['soon:lmra']]],
- ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['ars','Analyses des risques','ar'],['soon:consignes']]],
+ ['Documentation',[['fdslist','Fiches de sécurité (FDS)','fds'],['epilist','Fiches EPI','epi'],['epireg','Registre EPI','epi'],['ars','Analyses des risques','ar'],['soon:consignes']]],
  ['Suivi',[['kpi','Tableau de bord','kpi'],['tbkpi','Tableau de bord toolbox','kpi'],['arcarto','Cartographie des risques','ar'],['todo','À faire','todo'],['sites','Sites 360°','home'],['actions',"Plan d'actions",'act'],['cppt','Rapport CPPT mensuel','doc'],['cmt','Avis du comité','cmt'],['lev','Levage (contrôles légaux)','lift'],['audits','Audits internes','audit'],['soon:evac'],['export','Exports','exp']]],
  [null,[['settings','Réglages','set']]]];
 function drawerHTML(){return `<div class="dr-head"><span class="dr-logo">${APP_MARK}</span><div><b>Prévention 360</b><span>Outil de terrain · prévention</span></div></div>`+MENU.map(([t,items])=>`${t?`<div class="dr-t">${t}</div>`:'<div class="dr-sep"></div>'}`+items.map(([k,l,ic])=>{if(k.startsWith('soon:')){const s=SOON[k.slice(5)];return `<button class="dr-i soon" data-drawer="${k}">${ico(s.ic)}<span class="grow">${s.t}</span><em>Bientôt</em></button>`}
@@ -1527,7 +1527,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await dosClick(act,b))return true;if(await tbClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await erClick(act,b))return true;if(await dosClick(act,b))return true;if(await tbClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1555,7 +1555,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t)||tbInput(t))return true;
+  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t)||tbInput(t)||erInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -2652,6 +2652,7 @@ function todoList(){const out=[];const m=ym(today());const A=state.actions;
   const exp=state.permits.filter(p=>pfStatus(p)==='Expiré').length;if(exp)out.push({t:'late',txt:`${exp} permis feu expiré(s) à clôturer`,nav:'permits'});
   const urg=state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length;if(urg)out.push({t:'late',txt:`${urg} demande(s) urgente(s) en attente`,nav:'reqs'});
   const so=state.signals.filter(s=>s.status!=='Clôturé').length;if(so)out.push({t:'soon',txt:`${so} signalement(s) ouvert(s)`,nav:'sigs'});
+  {const S=erStats();if(S.late+S.bad)out.push({t:'late',txt:`EPI suivis : ${S.late} examen(s) échu(s), ${S.bad} à remplacer ou hors service`,nav:'eritems'});else if(S.soon)out.push({t:'soon',txt:`EPI suivis : ${S.soon} examen(s) dans les ${ER_SOON} jours`,nav:'eritems'})}
   return out}
 function homeTiles(){const m=ym(today());const defs=ctlDefs();const tot=defs.reduce((a,d)=>a+ctlSitesIn(d,m).length,0),done=defs.reduce((a,d)=>a+ctlSitesIn(d,m).filter(s=>['ok','inc'].includes(d.status(s.id,m).state)).length,0);
   const late=state.actions.filter(a=>situation(a)==='En retard').length,open=state.actions.filter(a=>a.status!=='Clôturée').length;const dl=ctlDeadlines();const past=dl.filter(x=>x.st!=='soon').length;
@@ -2673,7 +2674,7 @@ function vHub(){setHeader('Prévention 360',fmt(today()));const draft=state.draf
    <div class="lbl" style="margin-top:6px">Terrain</div>
    <div class="mods">${mod('home','visit','Visites sécurité',`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} en ${Y}`,FAMC.terrain)}${mod('controls','ctl','Contrôles internes',ctlDefs().map(d=>d.name.split(' ')[0]).join(' · '),FAMC.terrain)}${mod('reqs','req','Demandes terrain',`${state.requests.filter(rqOpen).length} en attente`,FAMC.terrain)}${mod('sigs','sig','Signalements',`${state.signals.filter(s=>s.status!=='Clôturé').length} ouvert(s)`,FAMC.terrain)}</div>
    <div class="lbl">Accueils, autorisations et documentation</div>
-   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('tb','talk','Toolbox',`${tbDone(Y).length} séance(s) en ${Y}`,FAMC.auto)}${mod('habs','badge','Travailleurs',`${state.workers.filter(tbAct).length} actif(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}${mod('ars','ar','Analyses des risques',ARS.length?`${ARS.length} analyse(s)`:'à importer',FAMC.doc)}</div>
+   <div class="mods">${mod('welcomes','hello','Accueils sécurité',`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} en ${Y}`,FAMC.auto)}${mod('tb','talk','Toolbox',`${tbDone(Y).length} séance(s) en ${Y}`,FAMC.auto)}${mod('habs','badge','Travailleurs',`${state.workers.filter(tbAct).length} actif(s)${(()=>{const n=state.workers.reduce((s,w)=>s+hwStats(w).past,0);return n?' · '+n+' échue(s)':''})()}`,FAMC.auto)}${mod('permits','fire','Permis feu',`${state.permits.filter(p=>pfStatus(p)==='Actif').length} actif(s)`,FAMC.auto)}${mod('fvlist','fv','3 feux verts',`${state.fv.filter(d=>['open','warn'].includes(fvStatus(d)[1])).length} en cours`,FAMC.auto)}${mod('fdslist','fds','Fiches de sécurité',`${state.fds.length} produit(s)`,FAMC.doc)}${mod('epilist','epi','Fiches EPI',`${state.epiSheets.length} profil(s)`,FAMC.doc)}${mod('epireg','epi','Registre EPI',(()=>{const S=erStats();return `${S.ok} autorisé(s) · ${S.items} suivi(s)`+(S.late+S.bad?` · ${S.late+S.bad} à traiter`:'')})(),FAMC.doc)}${mod('ars','ar','Analyses des risques',ARS.length?`${ARS.length} analyse(s)`:'à importer',FAMC.doc)}</div>
    <div class="lbl">Suivi</div>
    <div class="mods">${mod('sites','home','Sites 360°',`${state.sites.length} sites`,FAMC.suivi)}${mod('actions','act',"Plan d'actions",`${state.actions.filter(a=>a.status!=='Clôturée').length} ouvertes`,FAMC.suivi)}${mod('lev','lift','Levage',levData()?`${levSites().reduce((a,[,x])=>a+x.X,0)} à l’arrêt · ${levSites().reduce((a,[,x])=>a+x.crit,0)} critiques`:'à importer',FAMC.suivi)}${mod('cppt','doc','Rapport CPPT','PDF et Word',FAMC.suivi)}${mod('todo','todo','À faire',(()=>{const n=todoCount();return n?n+' en retard ou échu(s)':'tout est à jour'})(),FAMC.suivi)}${mod('kpi','kpi','Tableau de bord','graphiques et KPI',FAMC.suivi)}${mod('cmt','cmt','Avis du comité',`${state.committee.filter(cmPending).length} à présenter`,FAMC.suivi)}${mod('audits','audit','Audits internes',`${state.audits.filter(x=>x.status!=='done').length} en cours`,FAMC.suivi)}${mod('export','exp','Exports','Excel et tous les PDF',FAMC.suivi)}</div>
   </div>`}
@@ -3384,6 +3385,296 @@ function siteActionSheets(){const T=today();const H=t=>({v:t,s:X.head});const ou
   for(const a of cl)R[r++]=[{v:a.num,s:X.num},a.created?{v:a.created,d:1,s:X.date}:{v:'',s:X.txt},{v:THEME_NAMES[a.theme]||'',s:X.txt},{v:a.text,s:X.txt},{v:a.resp||'',s:X.txt},{v:a.prio||'—',s:a.prio?X[a.prio]:X.num},a.due?{v:a.due,d:1,s:X.date}:{v:'',s:X.txt},a.closed?{v:a.closed,d:1,s:X.date}:{v:'',s:X.txt},{v:a.closed&&a.created?daysBetween(a.created,a.closed):'',s:X.num},{v:a.origin||'',s:X.txt}];
   out.push({name:('PA '+s.name).slice(0,31),rows:R,cols:[7,12,22,58,16,10,12,13,12,18],nogrid:true,tab:late?'C41E24':'3D8B5A',portrait:false})}
  return out}
+
+/* ===================== REGISTRE EPI (catalogue global, EPI suivis, examens, attributions, commandes) ===================== */
+const ER_FAM=['Tête','Yeux et visage','Ouïe','Voies respiratoires','Mains et bras','Pieds et jambes','Corps (vêtements, haute visibilité)','Protection contre les chutes','Autres'];
+const ER_CST=['Autorisé à la commande','En test','À compléter','Retiré'];
+const ER_RES=['Conforme','Remarques à lever','À remplacer','Hors service','Non présenté'];
+const ER_NAT=['Harnais','Longe','Appareil stop-chute','Antichute à rappel automatique','Mousqueton','Appareil de protection respiratoire','Autre'];
+const ER_OST=['Demandée','Commandée','Livrée','Annulée'];
+const ER_SOON=30;
+const erOk=m=>m.status==='Autorisé à la commande';
+function erCode(){const n=state.epiCat.reduce((a,m)=>{const k=+(String(m.code||'').match(/(\d+)$/)||[0,0])[1];return Math.max(a,k)},0)+1;return 'EPI-'+String(n).padStart(3,'0')}
+function erModel(code){return state.epiCat.find(m=>m.code===code)}
+function erDossier(m){const miss=[];if(!m.cppt)miss.push('avis CPPT');if(!m.ms)miss.push('rapport IX.2-13');if(m.notice!=='Oui')miss.push('notice');return miss}
+function erExams(it){return state.epiExams.filter(e=>e.item===it.num).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+function erLast(it){const L=erExams(it);return L[L.length-1]||null}
+function erNext(it){if(it.retired)return null;const l=erLast(it);if(l&&l.res==='Hors service')return null;if(!l)return it.planned||null;const a=addMonths(l.date,12);return it.planned&&it.planned>l.date&&it.planned<a?it.planned:a}
+function erStatus(it){if(it.retired)return 'Retiré';const l=erLast(it);if(l&&(l.res==='Hors service'||l.res==='À remplacer'))return l.res;if(it.eol&&it.eol<today())return 'Fin de vie';if(l&&l.res==='Non présenté')return 'Non présenté';if(!l)return 'Examen à prévoir';
+  const n=erNext(it);if(n<today())return 'Examen échu';if(n<addDays(today(),ER_SOON))return `Examen < ${ER_SOON} j`;if(l.res==='Remarques à lever')return 'Remarques à lever';return 'En service'}
+function erTone(st){return ['Hors service','À remplacer','Fin de vie','Examen échu'].includes(st)?'late':st==='Retiré'?'na':st==='En service'?'closed':'warn'}
+function erPill(st){return `<span class="pill ${erTone(st)}">${esc(st)}</span>`}
+function erCstPill(s){return `<span class="pill ${s==='Autorisé à la commande'?'closed':s==='Retiré'?'na':'warn'}">${esc(s||'À compléter')}</span>`}
+function erActive(){return state.epiItems.filter(i=>!i.retired)}
+function erStats(){const A=erActive();const st=A.map(erStatus);const n=x=>st.filter(s=>x.includes(s)).length;
+  return{models:state.epiCat.filter(m=>m.status!=='Retiré').length,ok:state.epiCat.filter(erOk).length,incomplete:state.epiCat.filter(m=>m.status!=='Retiré'&&erDossier(m).length).length,
+   items:A.length,free:A.filter(i=>!i.holder).length,inservice:n(['En service']),soon:n([`Examen < ${ER_SOON} j`]),late:n(['Examen échu']),bad:n(['Hors service','À remplacer','Fin de vie']),todo:n(['Non présenté','Examen à prévoir','Remarques à lever']),
+   orders:state.epiOrders.filter(o=>o.status==='Demandée'||o.status==='Commandée').length}}
+function erOrderTotal(o){return (o.lines||[]).reduce((s,l)=>s+(+l.qty||0)*(+l.price||0),0)}
+function erEur(v){return (Math.round((+v||0)*100)/100).toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function erSiteName(id){return id?site(id).name:''}
+function erFindSite(v){const s=String(v||'').trim();if(!s)return '';const x=state.sites.find(z=>habNorm(z.name)===habNorm(s)||habNorm(z.id)===habNorm(s)||(habNorm(s)==='gand'&&habNorm(z.name)==='gent')||(habNorm(s)==='gent'&&habNorm(z.name)==='gand'));return x?x.id:''}
+function erSel(attr,val,opts,blank){return `<select ${attr}>${blank!==false?`<option value="">${blank||'—'}</option>`:''}${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`}
+function erTiles(L){return `<div class="tiles">${L.map(t=>`<button class="tile" ${t.nav?`data-nav="${t.nav}"`:''}><b style="color:${t.c||'var(--fg)'}">${t.n}</b><span>${t.l}</span>${t.s?`<small>${esc(t.s)}</small>`:''}</button>`).join('')}</div>`}
+
+/* ---------- accueil du registre ---------- */
+function vEpiReg(){const S=erStats();setHeader('Registre EPI','Catalogue global · EPI suivis · commandes');
+  const att=erActive().map(i=>[i,erStatus(i)]).filter(([,s])=>s!=='En service').sort((a,b)=>{const o=x=>erTone(x)==='late'?0:1;return o(a[1])-o(b[1])||String(erNext(a[0])||'').localeCompare(String(erNext(b[0])||''))});
+  $('#app').innerHTML=`<div class="stack">
+   ${erTiles([{n:S.ok,l:'autorisés à la commande',s:S.models+' modèle(s) au catalogue',c:'var(--ok)',nav:'ercat'},{n:S.incomplete,l:'dossiers incomplets',s:'avis CPPT, IX.2-13, notice',c:S.incomplete?'var(--warn)':'var(--ok)',nav:'ercat'},{n:S.items,l:'EPI suivis',s:S.free+' non attribué(s)',nav:'eritems'},{n:S.soon+S.late,l:'examens à faire',s:S.late+' échu(s)',c:S.late?'var(--nok)':S.soon?'var(--warn)':'var(--ok)',nav:'eritems'},{n:S.bad,l:'à remplacer ou HS',s:S.todo+' à vérifier',c:S.bad?'var(--nok)':'var(--ok)',nav:'eritems'},{n:S.orders,l:'commandes en cours',s:state.epiOrders.length+' au total',nav:'erords'}])}
+   <button class="btn primary big" data-act="erordnew">${ico('epi',22)}Commander des EPI</button>
+   <div class="row"><button class="btn grow" data-nav="ercat" style="min-height:64px">Catalogue · ${state.epiCat.length}</button><button class="btn grow" data-nav="eritems" style="min-height:64px">EPI suivis · ${S.items}</button><button class="btn grow" data-nav="erords" style="min-height:64px">Commandes · ${state.epiOrders.length}</button></div>
+   ${att.length?`<div class="card stack" style="gap:4px"><b>À traiter</b>${att.slice(0,10).map(([i,s])=>`<button class="todo" data-act="eriopen" data-id="${i.id}"><span class="dot ${erTone(s)==='late'?'late':'soon'}"></span><span class="grow">${esc(i.num)} · ${esc(i.nature||'')} ${esc(i.brand||'')} · ${esc(erSiteName(i.site))}${erNext(i)?' · examen '+fmt(erNext(i)):''}</span>${erPill(s)}</button>`).join('')}${att.length>10?`<span class="hint">… et ${att.length-10} autre(s)</span>`:''}</div>`:''}
+   <div class="card stack" style="gap:8px"><b>Registre Excel et catalogue</b><span class="hint">Le registre est global, pour toute l’entreprise. L’import fusionne le fichier du serveur : rien n’est supprimé.</span>
+    <div class="row" style="flex-wrap:wrap"><button class="btn grow" data-act="erimp">Importer le registre Excel</button><button class="btn grow" data-act="erxl">Exporter le registre Excel</button><button class="btn grow" data-act="ercatpdf">Catalogue PDF (responsables)</button></div>
+    <input type="file" id="erxlin" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+   <div class="hint" id="dl-msg"></div><button class="btn" data-nav="hub">Retour à l’accueil</button></div>`}
+
+/* ---------- catalogue ---------- */
+function erCatFilter(){const q=habNorm(sessionFilter.erq||''),fa=sessionFilter.erfam||'',st=sessionFilter.erst||'';return state.epiCat.filter(m=>(!fa||m.fam===fa)&&(!st||(st==='ok'?erOk(m):st==='todo'?!erOk(m)&&m.status!=='Retiré':m.status===st))&&(!q||habNorm([m.code,m.name,m.brand,m.model,m.type,m.norm,m.posts].join(' ')).includes(q)))}
+function erCatListHTML(){const L=erCatFilter();if(!L.length)return '<div class="card hint">Aucun modèle.</div>';let h='';
+  for(const fam of [...ER_FAM,'']){const G=L.filter(m=>(m.fam||'')===fam||(!fam&&!ER_FAM.includes(m.fam)));if(!G.length)continue;h+=`<div class="lbl">${esc(fam||'Sans famille')} · ${G.length}</div>`;
+    h+=G.map(m=>`<button class="site" data-act="ermopen" data-id="${m.id}" style="align-items:center">${m.photo?`<img data-photo="${m.photo}" alt="" style="width:52px;height:52px;object-fit:contain;flex:none;background:#fff;border-radius:6px">`:`<span class="hub-ic" style="width:52px;height:52px;flex:none">${ico('epi',26)}</span>`}<div class="grow"><div class="meta" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><b>${esc(m.name||'Sans désignation')}</b><span>${esc([m.code,m.brand,m.model].filter(Boolean).join(' · '))}${m.norm?' · '+esc(m.norm):''}</span></div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${erCstPill(m.status)}${m.cat?`<span class="pill na">Cat. ${esc(m.cat)}</span>`:''}${erDossier(m).length&&m.status!=='Retiré'?`<span class="pill warn">Manque : ${esc(erDossier(m).join(', '))}</span>`:''}</div></div></button>`).join('')}
+  return h}
+function vErCat(){setHeader('Catalogue EPI',`${state.epiCat.filter(erOk).length} autorisé(s) à la commande · ${state.epiCat.length} modèle(s)`);const fa=sessionFilter.erfam||'',st=sessionFilter.erst||'';
+  $('#app').innerHTML=`<div class="stack"><div class="field"><label>Rechercher</label><input id="erq" data-erq="1" value="${esc(sessionFilter.erq||'')}" placeholder="Désignation, marque, norme, poste…"></div>
+   <div class="chips"><button class="chip" data-act="erfam" data-v="" aria-pressed="${!fa}">Toutes familles</button>${ER_FAM.map(f=>`<button class="chip" data-act="erfam" data-v="${esc(f)}" aria-pressed="${fa===f}">${esc(f.split(' (')[0])}</button>`).join('')}</div>
+   <div class="chips">${[['','Tous'],['ok','Autorisés'],['todo','À valider'],['Retiré','Retirés']].map(([v,l])=>`<button class="chip" data-act="erst" data-v="${v}" aria-pressed="${st===v}">${l}</button>`).join('')}</div>
+   <div class="stack" id="er-list">${erCatListHTML()}</div>
+   <button class="btn primary" data-act="ermnew">+ Nouveau modèle</button><button class="btn" data-nav="epireg">Retour au registre</button></div>`;loadThumbs()}
+function vErModel(){const m=state.epiCat.find(x=>x.id===viewArg);if(!m)return go('ercat');setHeader(m.code||'Modèle EPI',m.name||'');
+  const fld=(k,l,ph,type)=>`<div class="field"><label>${l}</label><input ${type?`type="${type}"`:''} data-erm="${k}" value="${esc(m[k]==null?'':m[k])}" placeholder="${ph||''}"></div>`;const used=state.epiItems.filter(i=>i.cat===m.code).length;
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack" style="gap:8px;border-top:4px solid var(--brand)"><div class="row" style="align-items:center">${m.photo?`<img data-photo="${m.photo}" alt="Photo" style="width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px">`:''}<div class="stack grow" style="gap:6px"><span class="lbl">Photo du catalogue</span><div class="row"><button class="btn small" data-act="ermph">${m.photo?'Changer la photo':'Ajouter une photo'}</button>${m.photo?'<button class="btn small danger" data-act="ermphdel">Retirer</button>':''}</div></div></div><input type="file" id="erphin" accept="image/*" hidden></div>
+   <div class="card stack"><b>Identification</b>
+    <div class="row">${fld('code','Code','EPI-001')}<div class="field"><label>Famille</label>${erSel('data-erm="fam"',m.fam,ER_FAM)}</div></div>
+    ${fld('name','Désignation','Gants anti-coupure niveau C…')}
+    <div class="row">${fld('type','Type','Gants, casque, harnais…')}${fld('brand','Marque')}${fld('model','Modèle / référence')}</div>
+    <div class="row">${fld('norm','Norme(s) EN','EN 388, EN 397…')}<div class="field"><label>Catégorie UE</label>${erSel('data-erm="cat"',m.cat,['I','II','III'])}</div><div class="field"><label>Suivi individuel</label>${erSel('data-erm="ind"',m.ind,['Oui','Non'])}</div></div>
+    ${fld('risks','Risques couverts')}${fld('posts','Postes concernés (fiches EPI)')}${fld('sizes','Tailles disponibles','S, M, L, XL…')}</div>
+   <div class="card stack"><b>Achat</b><div class="row">${fld('supplier','Fournisseur')}${fld('ref','Réf. fournisseur')}${fld('price','Prix unitaire (€ HTVA)','','number')}</div>${fld('life','Durée de vie / remplacement','5 ans, à chaque usure…')}</div>
+   <div class="card stack"><b>Dossier (Code du bien-être, livre IX titre 2)</b>
+    <div class="row">${fld('cppt','Avis préalable du CPPT (IX.2-11)','','date')}${fld('ms','Rapport avant mise en service (IX.2-13)','','date')}<div class="field"><label>Notice d’instruction (IX.2-23)</label>${erSel('data-erm="notice"',m.notice,['Oui','Non'])}</div></div>
+    ${erDossier(m).length?`<span class="hint" style="color:var(--warn)">Manque : ${esc(erDossier(m).join(', '))}</span>`:'<span class="hint" style="color:var(--ok)">Dossier complet</span>'}</div>
+   <div class="card stack" style="gap:8px"><b>Statut</b><div class="chips">${ER_CST.map(s=>`<button class="chip" data-act="ermst" data-v="${esc(s)}" aria-pressed="${(m.status||'À compléter')===s}">${esc(s)}</button>`).join('')}</div><span class="hint">Seuls les modèles « Autorisé à la commande » sont proposés à la commande et dans le catalogue PDF.</span>${fld('note','Source / remarque')}</div>
+   ${used?`<span class="hint">${used} EPI suivi(s) de ce modèle.</span>`:''}
+   <button class="btn danger" data-act="ermdel">Supprimer ce modèle</button><button class="btn" data-nav="ercat">Retour au catalogue</button></div>`;loadThumbs()}
+
+/* ---------- EPI suivis ---------- */
+function erItemsFilter(){const s=sessionFilter.erisite||'',f=sessionFilter.eriflt||'act',q=habNorm(sessionFilter.eriq||'');
+  return state.epiItems.filter(i=>(!s||i.site===s)&&(f==='all'||(f==='ret'?!!i.retired:!i.retired&&(f==='act'||(f==='todo'&&erStatus(i)!=='En service')||(f==='free'&&!i.holder))))&&(!q||habNorm([i.num,i.nature,i.brand,i.type,i.serial,i.vid,i.holder].join(' ')).includes(q)))
+   .sort((a,b)=>erSiteName(a.site).localeCompare(erSiteName(b.site))||String(a.nature).localeCompare(String(b.nature))||String(a.num).localeCompare(String(b.num),'fr',{numeric:true}))}
+function erItemsHTML(){const L=erItemsFilter();if(!L.length)return '<div class="card hint">Aucun EPI.</div>';
+  return L.map(i=>{const s=erStatus(i),n=erNext(i);return `<button class="site" data-act="eriopen" data-id="${i.id}"><div class="grow"><div class="meta" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><b>${esc(i.num)} · ${esc(i.nature||'')} ${esc(i.brand||'')}</b><span>${esc(erSiteName(i.site)||'lieu ?')} · ${i.holder?'attribué à '+esc(i.holder):'non attribué'}${i.serial?' · n° '+esc(i.serial):''}</span></div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${erPill(s)}${n?`<span class="pill na">Examen ${fmt(n)}</span>`:''}</div></div></button>`}).join('')}
+function vErItems(){const f=sessionFilter.eriflt||'act',s=sessionFilter.erisite||'';setHeader('EPI suivis',`${erActive().length} actif(s) · examen au moins tous les 12 mois (IX.2-26)`);
+  const sites=state.sites.filter(x=>state.epiItems.some(i=>i.site===x.id));
+  $('#app').innerHTML=`<div class="stack"><div class="field"><label>Rechercher</label><input id="eriq" data-eriq="1" value="${esc(sessionFilter.eriq||'')}" placeholder="N°, nature, marque, n° de série, titulaire…"></div>
+   <div class="chips"><button class="chip" data-act="erisite" data-v="" aria-pressed="${!s}">Tous lieux</button>${sites.map(x=>`<button class="chip" data-act="erisite" data-v="${esc(x.id)}" aria-pressed="${s===x.id}">${esc(x.name)}</button>`).join('')}</div>
+   <div class="chips">${[['act','Actifs'],['todo','À traiter'],['free','Non attribués'],['ret','Retirés'],['all','Tous']].map(([v,l])=>`<button class="chip" data-act="eriflt" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
+   <div class="stack" id="eri-list">${erItemsHTML()}</div>
+   <button class="btn primary" data-act="erinew">+ Nouvel EPI suivi</button><button class="btn" data-nav="epireg">Retour au registre</button></div>`}
+function erExamDraft(){return sessionFilter.erx=sessionFilter.erx||{date:today(),org:state.settings.erOrg||'Vinçotte',report:'',res:'Conforme',fall:false,note:''}}
+function vErItem(){const i=state.epiItems.find(x=>x.id===viewArg);if(!i)return go('eritems');const s=erStatus(i),n=erNext(i);setHeader(i.num||'EPI suivi',[i.nature,i.brand,erSiteName(i.site)].filter(Boolean).join(' · '));
+  const fld=(k,l,ph,type)=>`<div class="field"><label>${l}</label><input ${type?`type="${type}"`:''} data-eri="${k}" value="${esc(i[k]==null?'':i[k])}" placeholder="${ph||''}"></div>`;const X_=erExamDraft();
+  const mv=state.epiMoves.filter(m=>m.item===i.num).sort((a,b)=>a.date<b.date?1:-1);const ex=erExams(i).reverse();
+  const cats=state.epiCat.filter(m=>m.fam==='Protection contre les chutes'||m.ind==='Oui'||m.code===i.cat);
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack" style="gap:6px;border-top:4px solid var(--brand)"><div class="row" style="align-items:center"><b class="grow" style="font-size:18px">${esc(i.num)}</b>${erPill(s)}</div><span class="hint">${i.holder?'Attribué à <b>'+esc(i.holder)+'</b>'+(i.holderDate?' depuis le '+fmt(i.holderDate):''):'Non attribué'} · ${n?'prochain examen le <b>'+fmt(n)+'</b>':'pas d’examen à planifier'}</span></div>
+   <div class="card stack"><b>Attribution</b><span class="hint">Un EPI suivi est attribué à une seule personne et ne se prête pas.</span>
+    ${i.retired?'<span class="hint">EPI retiré.</span>':i.holder?`<div class="row"><button class="btn grow" data-act="eriret">Retour de ${esc(i.holder)}</button></div><div class="row"><div class="field grow"><label>Réattribuer à (prénom + initiale)</label><input id="eriwho" placeholder="Prénom N."></div><button class="btn primary" data-act="eriatt" style="align-self:flex-end">Réattribuer</button></div>`
+     :`<div class="row"><div class="field grow"><label>Attribuer à (prénom + initiale)</label><input id="eriwho" placeholder="Prénom N."></div><button class="btn primary" data-act="eriatt" style="align-self:flex-end">Attribuer</button></div>`}
+    ${mv.length?`<div class="stack" style="gap:2px">${mv.map(m=>`<span class="hint">${fmt(m.date)} · ${esc(m.mv)} · ${esc(m.who)}${m.note?' · '+esc(m.note):''}</span>`).join('')}</div>`:''}</div>
+   <div class="card stack"><b>Examens</b><span class="hint">Au moins tous les 12 mois et après chaque chute arrêtée, par l’organisme agréé.</span>
+    ${ex.length?ex.map(e=>`<div class="act"><div class="m"><b>${fmt(e.date)} · ${esc(e.org||'')}</b><span>${esc(e.report||'')}${e.fall?' · après une chute arrêtée':''}</span>${e.note?`<span class="hint">${esc(e.note)}</span>`:''}<span class="pill ${e.res==='Conforme'?'closed':['Hors service','À remplacer'].includes(e.res)?'late':'warn'}">${esc(e.res)}</span></div><div class="row"><button class="btn small danger" data-act="erexdel" data-id="${e.id}">Supprimer</button></div></div>`).join(''):'<span class="hint">Aucun examen enregistré.</span>'}
+    <div class="card stack" style="gap:8px;background:var(--bg)"><span class="lbl">Ajouter un examen</span><div class="row"><div class="field"><label>Date</label><input type="date" data-erx="date" value="${esc(X_.date)}"></div><div class="field"><label>Organisme</label><input data-erx="org" value="${esc(X_.org)}"></div></div>
+     <div class="field"><label>N° de rapport</label><input data-erx="report" value="${esc(X_.report)}"></div>
+     <div class="chips">${ER_RES.map(r=>`<button class="chip" data-act="erxres" data-v="${esc(r)}" aria-pressed="${X_.res===r}">${esc(r)}</button>`).join('')}</div>
+     <label class="row" style="gap:8px;align-items:center"><input type="checkbox" data-act="erxfall" ${X_.fall?'checked':''}> Examen après une chute arrêtée</label>
+     <div class="field"><label>Remarque</label><input data-erx="note" value="${esc(X_.note)}"></div><button class="btn primary" data-act="erxadd">Enregistrer l’examen</button></div></div>
+   <div class="card stack"><b>Identification</b>
+    <div class="row">${fld('num','N° interne','HAR01')}<div class="field"><label>Nature</label>${erSel('data-eri="nature"',i.nature,ER_NAT)}</div></div>
+    <div class="field"><label>Modèle du catalogue</label><select data-eri="cat"><option value="">—</option>${cats.map(m=>`<option value="${esc(m.code)}" ${m.code===i.cat?'selected':''}>${esc(m.code+' · '+(m.name||'')+' '+(m.brand||''))}</option>`).join('')}</select></div>
+    <div class="row">${fld('brand','Marque')}${fld('type','Type')}</div><div class="row">${fld('serial','N° de série')}${fld('vid','ID organisme')}${fld('year','Année fabr.','','number')}</div>
+    <div class="row">${fld('since','Mise en service','','date')}${fld('eol','Fin de vie','','date')}${fld('planned','Prochain contrôle prévu','','date')}</div>
+    <span class="lbl">Lieu</span><div class="chips">${state.sites.map(x=>`<button type="button" class="chip" data-act="erisitep" data-v="${esc(x.id)}" aria-pressed="${i.site===x.id}">${esc(x.name)}</button>`).join('')}</div>
+    ${fld('note','Remarques')}</div>
+   ${i.retired?`<button class="btn" data-act="eriunret">Remettre en service (retiré le ${fmt(i.retired)})</button>`:`<button class="btn danger" data-act="eriretire">Retirer cet EPI (fin de vie, défaut, perte)</button>`}
+   <button class="btn danger" data-act="eridel">Supprimer la fiche</button><button class="btn" data-nav="eritems">Retour aux EPI suivis</button></div>`}
+
+/* ---------- commandes ---------- */
+function erDraft(){return state.epiOrders.find(o=>o.id===viewArg)||state.epiOrders.find(o=>o.status==='Brouillon')}
+function vErOrder(){const o=erDraft();if(!o)return go('erords');const done=o.status!=='Brouillon';setHeader(done?'Commande '+o.num:'Commander des EPI',done?fmt(o.date)+' · '+erSiteName(o.site):'Catalogue des EPI autorisés');
+  const ok=state.epiCat.filter(erOk);const q=habNorm(sessionFilter.erordq||'');const line=c=>(o.lines||[]).find(l=>l.code===c);const N=(o.lines||[]).filter(l=>+l.qty>0);
+  let list='';if(!ok.length)list='<div class="card hint">Aucun modèle n’est « Autorisé à la commande ». Ouvre le catalogue et passe les modèles validés à ce statut.</div>';
+  else for(const fam of ER_FAM){const G=ok.filter(m=>m.fam===fam&&(!q||habNorm([m.name,m.brand,m.model,m.code,m.norm].join(' ')).includes(q)));if(!G.length)continue;list+=`<div class="lbl">${esc(fam)}</div>`;
+    list+=G.map(m=>{const l=line(m.code)||{};return `<div class="card row" style="gap:10px;align-items:center;padding:10px">${m.photo?`<img data-photo="${m.photo}" alt="" style="width:56px;height:56px;object-fit:contain;flex:none;background:#fff;border-radius:6px">`:''}<div class="grow stack" style="gap:2px"><b>${esc(m.name||'')}</b><span class="hint">${esc([m.code,m.brand,m.model,m.norm].filter(Boolean).join(' · '))}${m.price?' · '+erEur(m.price):''}</span>
+      ${!done?`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="btn small" data-act="erqm" data-v="${esc(m.code)}">−</button><b style="min-width:28px;text-align:center">${+l.qty||0}</b><button class="btn small" data-act="erqp" data-v="${esc(m.code)}">+</button>${m.sizes||l.size?`<input data-ersz="${esc(m.code)}" value="${esc(l.size||'')}" placeholder="Taille${m.sizes?' ('+esc(m.sizes)+')':''}" style="max-width:170px">`:''}</div>`:`<span>Quantité : <b>${+l.qty||0}</b>${l.size?' · taille '+esc(l.size):''}</span>`}</div></div>`}).join('')}
+  $('#app').innerHTML=`<div class="stack">
+   <div class="card stack"><span class="lbl">Site</span><div class="chips">${state.sites.map(x=>`<button type="button" class="chip" data-act="erosite" data-v="${esc(x.id)}" aria-pressed="${o.site===x.id}" ${done?'disabled':''}>${esc(x.name)}</button>`).join('')}</div>
+    <div class="row"><div class="field"><label>Demandeur</label><input data-ero="who" value="${esc(o.who||'')}" placeholder="Prénom N." ${done?'disabled':''}></div><div class="field"><label>Date</label><input type="date" data-ero="date" value="${esc(o.date)}" ${done?'disabled':''}></div></div>
+    <div class="field"><label>Remarque</label><input data-ero="note" value="${esc(o.note||'')}" ${done?'disabled':''}></div></div>
+   ${!done&&ok.length>6?`<div class="field"><label>Rechercher dans le catalogue</label><input id="erordq" data-erordq="1" value="${esc(sessionFilter.erordq||'')}"></div>`:''}
+   ${done?'':list}
+   <div class="card stack" style="gap:4px;border-color:var(--accent)"><b>Récapitulatif · ${N.length} article(s)</b>${N.map(l=>`<span>${+l.qty} × ${esc(l.name)}${l.size?' · '+esc(l.size):''}${l.price?' · '+erEur(l.qty*l.price):''}</span>`).join('')||'<span class="hint">Choisis les quantités ci-dessus.</span>'}${erOrderTotal(o)?`<b>Total : ${erEur(erOrderTotal(o))} HTVA</b>`:''}</div>
+   ${done?`<button class="btn primary big" data-act="eropdf" data-id="${o.id}">Bon de commande (PDF)</button>`:`<button class="btn primary big" data-act="erosend">Valider et créer le bon (PDF)</button><button class="btn danger" data-act="erodrop">Abandonner cette commande</button>`}
+   <div class="hint" id="dl-msg"></div><button class="btn" data-nav="${done?'erords':'epireg'}">Retour</button></div>`;loadThumbs()}
+function vErOrders(){const f=sessionFilter.erof||'';setHeader('Commandes d’EPI',`${state.epiOrders.filter(o=>o.status==='Demandée'||o.status==='Commandée').length} en cours`);
+  const L=state.epiOrders.filter(o=>o.status!=='Brouillon'&&(!f||o.status===f)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.num).localeCompare(String(a.num)));const dr=state.epiOrders.find(o=>o.status==='Brouillon');
+  $('#app').innerHTML=`<div class="stack">${dr?`<button class="card row" data-act="eroopen" data-id="${dr.id}" style="border-color:var(--brand);text-align:left"><b class="grow">Commande en préparation</b><span class="pill warn">Reprendre</span></button>`:''}
+   <button class="btn primary" data-act="erordnew">Nouvelle commande</button>
+   <div class="chips"><button class="chip" data-act="erof" data-v="" aria-pressed="${!f}">Toutes</button>${ER_OST.map(s=>`<button class="chip" data-act="erof" data-v="${s}" aria-pressed="${f===s}">${s}</button>`).join('')}</div>
+   ${L.length?L.map(o=>`<div class="act"><div class="m"><b>${esc(o.num)} · ${esc(erSiteName(o.site))} · ${fmt(o.date)}</b><span>${(o.lines||[]).filter(l=>+l.qty>0).map(l=>+l.qty+' × '+esc(l.name)).join(', ')}</span><span class="hint">${esc(o.who||'')}${erOrderTotal(o)?' · '+erEur(erOrderTotal(o))+' HTVA':''}</span>
+     <div class="chips">${ER_OST.map(s=>`<button class="chip" data-act="eroset" data-id="${o.id}" data-v="${s}" aria-pressed="${o.status===s}">${s}</button>`).join('')}</div>
+     <div class="field"><label>N° bon de commande (IX.2-12)</label><input data-eropo="${o.id}" value="${esc(o.po||'')}"></div></div>
+     <div class="row"><button class="btn small" data-act="eroopen" data-id="${o.id}">Ouvrir</button><button class="btn small" data-act="eropdf" data-id="${o.id}">PDF</button><button class="btn small danger" data-act="erodel" data-id="${o.id}">Supprimer</button></div></div>`).join(''):'<div class="card hint">Aucune commande.</div>'}
+   <div class="hint" id="dl-msg"></div><button class="btn" data-nav="epireg">Retour au registre</button></div>`}
+
+/* ---------- saisies ---------- */
+function erInput(t){const d=t.dataset;
+  if(d.erm){const m=state.epiCat.find(x=>x.id===viewArg);if(!m)return true;const k=d.erm;if(k==='code'){const v=t.value.trim();if(v&&state.epiCat.some(x=>x!==m&&x.code===v)){toast('Ce code existe déjà.');return true}for(const i of state.epiItems)if(i.cat===m.code)i.cat=v;m.code=v}else m[k]=k==='price'?(t.value===''?'':+t.value):t.value;save();return true}
+  if(d.eri){const i=state.epiItems.find(x=>x.id===viewArg);if(!i)return true;const k=d.eri;if(k==='num'){const v=t.value.trim();if(!v)return true;if(state.epiItems.some(x=>x!==i&&x.num===v)){toast('Ce N° interne existe déjà.');return true}for(const e of state.epiExams)if(e.item===i.num)e.item=v;for(const m of state.epiMoves)if(m.item===i.num)m.item=v;i.num=v}
+    else{i[k]=k==='year'?(t.value===''?'':+t.value):t.value;if(k==='cat'&&t.value){const m=erModel(t.value);if(m){if(!i.brand)i.brand=m.brand||'';if(!i.type)i.type=m.model||''}}}save();return true}
+  if(d.erx){erExamDraft()[d.erx]=t.value;if(d.erx==='org')state.settings.erOrg=t.value;return true}
+  if(d.ero){const o=erDraft();if(!o||o.status!=='Brouillon')return true;if(d.ero==='date'&&!t.value)return true;o[d.ero]=t.value;if(d.ero==='who')state.settings.erWho=t.value;save();return true}
+  if(d.ersz){const o=erDraft();if(!o)return true;const l=erLine(o,d.ersz);l.size=t.value;save();return true}
+  if(d.eropo){const o=state.epiOrders.find(x=>x.id===d.eropo);if(o){o.po=t.value;save()}return true}
+  if(d.erq&&t.id==='erq'){sessionFilter.erq=t.value;const el=$('#er-list');if(el){el.innerHTML=erCatListHTML();loadThumbs()}return true}
+  if(d.eriq&&t.id==='eriq'){sessionFilter.eriq=t.value;const el=$('#eri-list');if(el)el.innerHTML=erItemsHTML();return true}
+  if(d.erordq&&t.id==='erordq'){sessionFilter.erordq=t.value;const p=t.selectionStart;vErOrder();const n=$('#erordq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}return true}
+  return false}
+function erChange(t){if(t.id==='erxlin'){const f=t.files[0];t.value='';if(f)erImport(f);return true}
+  if(t.id==='erphin'){const f=t.files[0];t.value='';const m=state.epiCat.find(x=>x.id===viewArg);if(f&&m)(async()=>{try{const data=await compress(f,900,0.8);const id=uid();await kvSet('photo:'+id,data);if(m.photo)await kvDel('photo:'+m.photo);m.photo=id;save();keepScroll(vErModel)}catch(e){toast("La photo n'a pas pu être lue.")}})();return true}
+  if(t.dataset&&(t.dataset.erm||t.dataset.eri)&&t.tagName==='SELECT'){if(t.dataset.erm)keepScroll(vErModel);else keepScroll(vErItem);return true}
+  if(t.dataset&&(t.dataset.erm==='cppt'||t.dataset.erm==='ms')){keepScroll(vErModel);return true}
+  return false}
+function erLine(o,code){o.lines=o.lines||[];let l=o.lines.find(x=>x.code===code);if(!l){const m=erModel(code)||{};l={code,name:m.name||code,brand:m.brand||'',model:m.model||'',norm:m.norm||'',qty:0,size:'',price:m.price===''||m.price==null?'':+m.price};o.lines.push(l)}return l}
+function erNewItem(){return{id:uid(),num:'',cat:'',fam:'Protection contre les chutes',nature:'Harnais',brand:'',type:'',serial:'',vid:'',year:'',since:'',eol:'',site:sessionFilter.erisite||'',holder:'',holderDate:'',planned:'',retired:'',note:''}}
+async function erClick(act,b){if(!/^(er[a-z])/.test(act)||act==='erase')return false;const m=state.epiCat.find(x=>x.id===viewArg),it=state.epiItems.find(x=>x.id===viewArg);
+  switch(act){
+   case 'ermopen':go('erm',b.dataset.id);return true;
+   case 'ermnew':{const n={id:uid(),code:erCode(),fam:sessionFilter.erfam||'',type:'',name:'',brand:'',model:'',norm:'',cat:'',risks:'',posts:'',sizes:'',supplier:'',ref:'',price:'',life:'',ind:'Non',cppt:'',ms:'',notice:'Non',status:'À compléter',note:'',photo:''};state.epiCat.push(n);save();go('erm',n.id);return true}
+   case 'erfam':sessionFilter.erfam=b.dataset.v;vErCat();return true;
+   case 'erst':sessionFilter.erst=b.dataset.v;vErCat();return true;
+   case 'ermst':if(m){m.status=b.dataset.v;save();keepScroll(vErModel)}return true;
+   case 'ermph':$('#erphin').click();return true;
+   case 'ermphdel':if(m&&m.photo){await kvDel('photo:'+m.photo);m.photo='';save();keepScroll(vErModel)}return true;
+   case 'ermdel':{if(!m)return true;const used=state.epiItems.filter(i=>i.cat===m.code).length;if(await confirmBox(`Supprimer le modèle ${m.code} ?${used?' '+used+' EPI suivi(s) perdront le lien vers ce modèle.':''} Passe-le plutôt au statut « Retiré » pour garder l’historique.`,'Supprimer')){if(m.photo)await kvDel('photo:'+m.photo);for(const i of state.epiItems)if(i.cat===m.code)i.cat='';state.epiCat=state.epiCat.filter(x=>x!==m);save();go('ercat')}return true}
+   case 'eriopen':sessionFilter.erx=null;go('eri',b.dataset.id);return true;
+   case 'erinew':{const n=erNewItem();n.num='EPI-'+String(state.epiItems.length+1).padStart(3,'0');while(state.epiItems.some(x=>x.num===n.num))n.num+='b';state.epiItems.push(n);save();sessionFilter.erx=null;go('eri',n.id);return true}
+   case 'erisite':sessionFilter.erisite=b.dataset.v;vErItems();return true;
+   case 'eriflt':sessionFilter.eriflt=b.dataset.v;vErItems();return true;
+   case 'erisitep':if(it){it.site=it.site===b.dataset.v?'':b.dataset.v;save();keepScroll(vErItem)}return true;
+   case 'eriatt':{if(!it)return true;const who=($('#eriwho')||{}).value||'';const w=who.trim();if(!w){toast('Indique le prénom et l’initiale du nom.');return true}
+     if(it.holder)state.epiMoves.push({id:uid(),item:it.num,date:today(),who:it.holder,mv:'Retour',note:'Réattribution'});state.epiMoves.push({id:uid(),item:it.num,date:today(),who:w,mv:'Attribution',note:''});it.holder=w;it.holderDate=today();save();toast('EPI attribué à '+w);keepScroll(vErItem);return true}
+   case 'eriret':{if(!it||!it.holder)return true;state.epiMoves.push({id:uid(),item:it.num,date:today(),who:it.holder,mv:'Retour',note:''});it.holder='';it.holderDate='';save();keepScroll(vErItem);return true}
+   case 'eriretire':{if(!it)return true;if(await confirmBox(`Retirer ${it.num} ? Il reste dans l’historique mais sort des compteurs.${it.holder?' Il sera rendu par '+it.holder+'.':''}`,'Retirer')){if(it.holder)state.epiMoves.push({id:uid(),item:it.num,date:today(),who:it.holder,mv:'Retour',note:'EPI retiré'});it.holder='';it.holderDate='';it.retired=today();save();keepScroll(vErItem)}return true}
+   case 'eriunret':if(it){it.retired='';save();keepScroll(vErItem)}return true;
+   case 'eridel':{if(!it)return true;if(await confirmBox(`Supprimer la fiche ${it.num}, ses examens et ses attributions ?`,'Supprimer')){state.epiExams=state.epiExams.filter(e=>e.item!==it.num);state.epiMoves=state.epiMoves.filter(x=>x.item!==it.num);state.epiItems=state.epiItems.filter(x=>x!==it);save();go('eritems')}return true}
+   case 'erxres':erExamDraft().res=b.dataset.v;keepScroll(vErItem);return true;
+   case 'erxfall':erExamDraft().fall=b.checked;return true;
+   case 'erxadd':{if(!it)return true;const x=erExamDraft();if(!x.date){toast('Indique la date de l’examen.');return true}if(state.epiExams.some(e=>e.item===it.num&&e.date===x.date&&e.res===x.res)){toast('Cet examen est déjà enregistré.');return true}
+     state.epiExams.push({id:uid(),item:it.num,date:x.date,org:x.org,report:x.report,res:x.res,fall:!!x.fall,note:x.note});sessionFilter.erx={date:x.date,org:x.org,report:x.report,res:'Conforme',fall:false,note:''};save();toast('Examen enregistré');keepScroll(vErItem);return true}
+   case 'erexdel':{const e=state.epiExams.find(x=>x.id===b.dataset.id);if(e&&await confirmBox('Supprimer cet examen ?','Supprimer')){state.epiExams=state.epiExams.filter(x=>x!==e);save();keepScroll(vErItem)}return true}
+   case 'erordnew':{let o=state.epiOrders.find(x=>x.status==='Brouillon');if(!o){o={id:uid(),num:'',date:today(),site:'',who:state.settings.erWho||'',note:'',lines:[],status:'Brouillon',po:''};state.epiOrders.push(o);save()}sessionFilter.erordq='';go('erord',o.id);return true}
+   case 'eroopen':go('erord',b.dataset.id);return true;
+   case 'erosite':{const o=erDraft();if(o&&o.status==='Brouillon'){o.site=b.dataset.v;save();keepScroll(vErOrder)}return true}
+   case 'erqp':case 'erqm':{const o=erDraft();if(!o||o.status!=='Brouillon')return true;const l=erLine(o,b.dataset.v);l.qty=Math.max(0,(+l.qty||0)+(act==='erqp'?1:-1));save();keepScroll(vErOrder);return true}
+   case 'erodrop':{const o=erDraft();if(o&&o.status==='Brouillon'&&await confirmBox('Abandonner cette commande ?','Abandonner')){state.epiOrders=state.epiOrders.filter(x=>x!==o);save();go('epireg')}return true}
+   case 'erosend':{const o=erDraft();if(!o)return true;o.lines=(o.lines||[]).filter(l=>+l.qty>0);if(!o.site){toast('Choisis le site.');return true}if(!o.lines.length){toast('Ajoute au moins un article.');return true}if(!(o.who||'').trim()){toast('Indique le demandeur.');return true}
+     const y=(o.date||today()).slice(0,4);const k='erN'+y;const n=(state.settings[k]||0)+1;state.settings[k]=n;o.num=`CDE-${y}-${String(n).padStart(3,'0')}`;o.status='Demandée';save();go('erord',o.id);await erOrderShare(o);return true}
+   case 'eropdf':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o)await erOrderShare(o);return true}
+   case 'erof':sessionFilter.erof=b.dataset.v;vErOrders();return true;
+   case 'eroset':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o){o.status=b.dataset.v;if(o.status==='Livrée')o.delivered=o.delivered||today();save();keepScroll(vErOrders)}return true}
+   case 'erodel':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o&&await confirmBox(`Supprimer la commande ${o.num} ?`,'Supprimer')){state.epiOrders=state.epiOrders.filter(x=>x!==o);save();keepScroll(vErOrders)}return true}
+   case 'erimp':$('#erxlin').click();return true;
+   case 'erxl':{try{await saveFile(`${today()}_Registre_Tous sites_EPI.xlsx`,new Blob([buildErWorkbook()],{type:XLSX_T}))}catch(e){console.error(e);toast("L'Excel n'a pas pu être créé.")}return true}
+   case 'ercatpdf':{if(!state.epiCat.some(erOk)){toast('Aucun modèle « Autorisé à la commande » dans le catalogue.');return true}try{await saveFile(`${today()}_Catalogue_Tous sites_EPI autorises.pdf`,new Blob([await buildErCatalogPdf()],{type:'application/pdf'}))}catch(e){console.error(e);toast("Le PDF n'a pas pu être créé.")}return true}
+  }return false}
+
+/* ---------- PDF : bon de commande et catalogue ---------- */
+async function erLogo(pdf){const src=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);if(!src)return null;try{const im=await dataUrlToJpeg(src,700);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){return null}}
+function erHead(pdf,logo,kicker,title,sub){const W=pdf.W,M=36;pdf.page();pdf.rect(0,0,W,6,'#262626');pdf.rect(0,6,W,2,'#C41E24');if(logo){const h=30,w=Math.min(110,logo.w*h/logo.h);pdf.image(logo.id,W-M-w,22,w,w*logo.h/logo.w)}
+  pdf.text(kicker,M,40,{size:8,bold:true,color:'#C41E24'});pdf.text(title,M,58,{size:15,bold:true,color:'#262626'});if(sub)pdf.text(sub,M,72,{size:9.5,color:'#6B6B6B'});return 88}
+function erFooter(pdf,txt){const n=pdf.pages.length,M=36;pdf.pages.forEach((cc,i)=>{pdf.c=cc;pdf.line(M,pdf.H-34,pdf.W-M,pdf.H-34,'#D9D9D9',0.5);pdf.text(txt,M,pdf.H-22,{size:7.5,color:'#6B6B6B'});pdf.text('Page '+(i+1)+' / '+n,pdf.W-M,pdf.H-22,{size:7.5,color:'#6B6B6B',align:'right'})})}
+async function buildErOrderPdf(o){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,INK='#262626',MUT='#6B6B6B';const logo=await erLogo(pdf);
+  let y=erHead(pdf,logo,'COMMANDE D’EPI','Bon de commande '+(o.num||''),(state.settings.company||'Derichebourg Belgium')+' · '+erSiteName(o.site));
+  for(const [k,v] of [['N° de commande',o.num||''],['Date',fmt(o.date)],['Site',erSiteName(o.site)],['Demandeur',o.who||''],['Bon de commande',o.po||'à compléter par les achats']]){pdf.rect(M,y,CW,18,'#F4F4F4');pdf.text(k+' :',M+8,y+12.5,{size:9,bold:true,color:INK});pdf.text(v,M+130,y+12.5,{size:9.5,color:INK});y+=20}
+  y+=10;const cw=[58,180,96,46,34,54,55];const hd=['Code','Désignation','Norme / exigences','Taille','Qté','P.U. HTVA','Total HTVA'];let x=M;pdf.rect(M,y,CW,18,INK);hd.forEach((t,i)=>{pdf.text(t,i>=4?x+cw[i]-5:x+5,y+12.5,{size:8,bold:true,color:'#FFFFFF',align:i>=4?'right':'left'});x+=cw[i]});y+=18;
+  const lines=(o.lines||[]).filter(l=>+l.qty>0);lines.forEach((l,k)=>{const m=erModel(l.code)||{};const D=pdf.wrap([l.name,[l.brand||m.brand,l.model||m.model].filter(Boolean).join(' ')].filter(Boolean).join(' · '),8,false,cw[1]-10),N=pdf.wrap([l.norm||m.norm,m.cat?'cat. '+m.cat:''].filter(Boolean).join(' · ')||'—',7.6,false,cw[2]-10);
+    const h=Math.max(20,8+10*Math.max(D.length,N.length));if(y+h>pdf.H-60){pdf.page();y=40}if(k%2)pdf.rect(M,y,CW,h,'#F7F7F7');let xx=M;pdf.text(l.code,xx+5,y+12,{size:8,bold:true,color:INK});xx+=cw[0];D.forEach((t,j)=>pdf.text(t,xx+5,y+12+j*10,{size:8,color:INK}));xx+=cw[1];N.forEach((t,j)=>pdf.text(t,xx+5,y+12+j*10,{size:7.6,color:INK}));xx+=cw[2];
+    pdf.text(l.size||'',xx+5,y+12,{size:8,color:INK});xx+=cw[3];pdf.text(String(+l.qty),xx+cw[4]-5,y+12,{size:8.5,bold:true,color:INK,align:'right'});xx+=cw[4];pdf.text(l.price!==''&&l.price!=null?erEur(l.price):'—',xx+cw[5]-5,y+12,{size:8,color:INK,align:'right'});xx+=cw[5];pdf.text(l.price!==''&&l.price!=null?erEur(l.qty*l.price):'—',xx+cw[6]-5,y+12,{size:8,color:INK,align:'right'});pdf.line(M,y+h,M+CW,y+h,'#D9D9D9',0.5);y+=h});
+  const tot=erOrderTotal(o);y+=6;pdf.text(`${lines.reduce((s,l)=>s+(+l.qty||0),0)} article(s)`,M,y+10,{size:9,color:MUT});if(tot)pdf.text('Total : '+erEur(tot)+' HTVA',M+CW,y+10,{size:10,bold:true,color:INK,align:'right'});y+=26;
+  if(o.note){for(const t of pdf.wrap('Remarque : '+o.note,8.5,false,CW)){pdf.text(t,M,y,{size:8.5,color:INK});y+=11}y+=6}
+  for(const t of pdf.wrap('Articles choisis dans le catalogue des EPI autorisés de Derichebourg Belgium. Le bon de commande des achats reprend les exigences de sécurité et de santé (Code du bien-être au travail, art. IX.2-12).',7.8,false,CW)){pdf.text(t,M,y,{size:7.8,color:MUT});y+=10}
+  erFooter(pdf,`${state.settings.company||'Derichebourg Belgium'} · Commande d’EPI ${o.num||''} · ${erSiteName(o.site)}`);return pdf.output()}
+async function erOrderShare(o){try{const bytes=await buildErOrderPdf(o);const file=new File([bytes],`${o.date}_Commande_${safeName(erSiteName(o.site))}_EPI ${o.num}.pdf`,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Commande EPI '+o.num+' · '+erSiteName(o.site)});return}catch(e){if(e&&e.name==='AbortError')return}}
+  download(file.name,file);const m=$('#dl-msg');if(m)m.textContent='PDF téléchargé : '+file.name}catch(e){console.error(e);toast("Le bon de commande n'a pas pu être créé.")}}
+async function buildErCatalogPdf(){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,INK='#262626',RED='#C41E24',MUT='#6B6B6B';const logo=await erLogo(pdf);const ok=state.epiCat.filter(erOk);
+  let y=erHead(pdf,logo,'CATALOGUE DES EPI AUTORISÉS','Ce que vous pouvez commander',`${state.settings.company||'Derichebourg Belgium'} · version du ${fmt(today())} · ${ok.length} article(s)`);
+  for(const t of pdf.wrap('Commandez uniquement les EPI de ce catalogue, en indiquant le code. Commande via le conseiller en prévention ou l’appli Prévention 360. Un EPI qui n’y figure pas doit d’abord être validé (avis du CPPT et rapport avant mise en service).',8.5,false,CW)){pdf.text(t,M,y,{size:8.5,color:MUT});y+=11}y+=8;
+  const cardH=92;for(const fam of [...ER_FAM,'']){const G=ok.filter(m=>(m.fam||'')===fam||(!fam&&!ER_FAM.includes(m.fam)));if(!G.length)continue;
+    if(y+26+cardH>pdf.H-50){pdf.page();y=40}pdf.rect(M,y,CW,20,INK);pdf.text((fam||'Autres').toUpperCase(),M+8,y+13.5,{size:9,bold:true,color:'#FFFFFF'});y+=26;
+    for(const m of G){if(y+cardH>pdf.H-50){pdf.page();y=40}pdf.rect(M,y,CW,cardH-6,'#FAFAFA','#E0E0E0',0.6);pdf.rect(M,y,3,cardH-6,RED);
+      let tx=M+12;if(m.photo){const d=await kvGet('photo:'+m.photo);if(d){try{const im=await dataUrlToJpeg(d,400);const id=pdf.addJpeg(im.bytes,im.w,im.h);const s=Math.min(70/im.w,70/im.h);pdf.image(id,M+10+(70-im.w*s)/2,y+8+(70-im.h*s)/2,im.w*s,im.h*s);tx=M+92}catch(e){}}}
+      const tw=M+CW-tx-90;pdf.text(m.code||'',M+CW-10,y+16,{size:11,bold:true,color:RED,align:'right'});if(m.cat)pdf.text('Catégorie '+m.cat,M+CW-10,y+29,{size:7.5,color:MUT,align:'right'});
+      let yy=y+16;for(const t of pdf.wrap(m.name||'',10,true,tw).slice(0,2)){pdf.text(t,tx,yy,{size:10,bold:true,color:INK});yy+=12}
+      const det=[[m.brand,m.model].filter(Boolean).join(' '),m.norm].filter(Boolean).join(' · ');if(det){pdf.text(pdf.wrap(det,8.5,false,tw)[0],tx,yy,{size:8.5,color:INK});yy+=11}
+      for(const [k,v] of [['Protège contre',m.risks],['Postes',m.posts],['Tailles',m.sizes]])if(v&&yy<y+cardH-12){const L=pdf.wrap(k+' : '+v,7.8,false,M+CW-tx-12);pdf.text(L[0]+(L.length>1?'…':''),tx,yy,{size:7.8,color:MUT});yy+=10}
+      y+=cardH}}
+  erFooter(pdf,`${state.settings.company||'Derichebourg Belgium'} · Catalogue des EPI autorisés · ${fmt(today())}`);return pdf.output()}
+
+/* ---------- Excel : export au format du registre ---------- */
+function buildErWorkbook(){xlStyles();const S=erStats();const T=today();const d=v=>v?{v,d:1,s:X.date}:{v:'',s:X.num};
+  const D=XS('Tableau de bord',[14,14,14,14,14,14,14,14,14,14,14,14],FAM.pilot);D.banner('Registre EPI',`Situation au ${fmt(T)} · tous sites · exporté de Prévention 360`);
+  D.tiles([{l:'Modèles au catalogue',v:S.models},{l:'Autorisés à la commande',v:S.ok,tone:'green'},{l:'Dossiers incomplets',v:S.incomplete,tone:S.incomplete?'amber':''},{l:'EPI suivis actifs',v:S.items},{l:'Non attribués',v:S.free,tone:S.free?'amber':''},{l:'Commandes en cours',v:S.orders}]);
+  D.tiles([{l:'En service',v:S.inservice,tone:'green'},{l:`Examen < ${ER_SOON} jours`,v:S.soon,tone:S.soon?'amber':''},{l:'Examens échus',v:S.late,tone:S.late?'red':''},{l:'À remplacer / HS',v:S.bad,tone:S.bad?'red':''},{l:'Non présentés / à prévoir',v:S.todo,tone:S.todo?'amber':''},{l:'Retirés',v:state.epiItems.length-S.items}]);
+  D.section('1. EPI suivis par lieu');D.head([{v:'Lieu',span:3},{v:'Actifs',span:1},{v:'En service',span:2},{v:`Examen < ${ER_SOON} j`,span:2},{v:'Échus',span:1},{v:'À remplacer / HS',span:2},{v:'Non attribués',span:1}]);
+  for(const s of state.sites){const A=erActive().filter(i=>i.site===s.id);if(!A.length)continue;const st=A.map(erStatus);const n=L=>st.filter(x=>L.includes(x)).length;
+    D.row([{v:s.name,s:X.bold,span:3},{v:A.length,s:X.num},{v:n(['En service']),s:X.num,span:2},{v:n([`Examen < ${ER_SOON} j`]),s:n([`Examen < ${ER_SOON} j`])?X.yellow:X.num,span:2},{v:n(['Examen échu']),s:n(['Examen échu'])?X.red:X.num},{v:n(['À remplacer','Hors service','Fin de vie']),s:n(['À remplacer','Hors service','Fin de vie'])?X.red:X.num,span:2},{v:A.filter(i=>!i.holder).length,s:X.num}])}
+  const C=XS('Catalogue',[9,22,16,34,13,16,14,10,24,22,11,15,13,12,16,10,11,13,10,15,22,26],FAM.doc);C.banner('Catalogue des EPI','Une ligne par modèle · commun à tous les sites');
+  const h1=C.head(['Code','Famille','Type','Désignation','Marque','Modèle / référence','Norme(s) EN','Catégorie UE','Risques couverts','Postes concernés (fiches EPI)','Tailles','Fournisseur','Réf. fournisseur','Prix unitaire (€ HTVA)','Durée de vie / remplacement','Suivi individuel','Avis CPPT (date)','Rapport mise en service IX.2-13 (date)','Notice d’instruction','Statut','Dossier','Source / remarque'],32);
+  for(const m of state.epiCat.slice().sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{numeric:true}))){const dz=erDossier(m);C.row([{v:m.code||'',s:X.bold},{v:m.fam||'',s:X.txt},{v:m.type||'',s:X.txt},{v:m.name||'',s:X.bold},{v:m.brand||'',s:X.txt},{v:m.model||'',s:X.txt},{v:m.norm||'',s:X.txt},{v:m.cat||'',s:X.num},{v:m.risks||'',s:X.txt},{v:m.posts||'',s:X.txt},{v:m.sizes||'',s:X.txt},{v:m.supplier||'',s:X.txt},{v:m.ref||'',s:X.txt},m.price!==''&&m.price!=null?{v:+m.price,s:X.num}:{v:'',s:X.num},{v:m.life||'',s:X.txt},{v:m.ind||'',s:X.num},d(m.cppt),d(m.ms),{v:m.notice||'',s:X.num},{v:m.status||'À compléter',s:erOk(m)?X.greenc:m.status==='Retiré'?X.na:X.yellow},{v:dz.length?'Manque : '+dz.join(', '):'Complet',s:dz.length?X.red:X.greenc},{v:m.note||'',s:X.txt}])}
+  C.sh.freeze={row:h1+1,col:4};
+  const I=XS('EPI suivis',[13,10,18,16,11,20,15,11,8,11,11,11,14,11,11,13,11,11,11,15,30],FAM.vis);I.banner('EPI suivis individuellement','Un EPI = une ligne · attribué à une seule personne · examen au moins tous les 12 mois (IX.2-26)');
+  const h2=I.head(['N° interne','Code catalogue','Famille','Nature','Marque','Type','N° de série','ID Vinçotte','Année fabr.','Mise en service','Fin de vie','Lieu','Attribué à','Depuis le','Dernier examen','Résultat','Prochain contrôle prévu','Prochain examen','Retiré le','Statut','Remarques'],32);
+  for(const i of state.epiItems.slice().sort((a,b)=>erSiteName(a.site).localeCompare(erSiteName(b.site))||String(a.num).localeCompare(String(b.num),'fr',{numeric:true}))){const l=erLast(i),st=erStatus(i),t=erTone(st);
+    I.row([{v:i.num,s:X.bold},{v:i.cat||'',s:X.num},{v:i.fam||'',s:X.txt},{v:i.nature||'',s:X.txt},{v:i.brand||'',s:X.txt},{v:i.type||'',s:X.txt},{v:i.serial||'',s:X.txt},{v:i.vid||'',s:X.num},i.year?{v:+i.year,s:X.num}:{v:'',s:X.num},d(i.since),d(i.eol),{v:erSiteName(i.site),s:X.txt},{v:i.holder||'',s:X.txt},d(i.holderDate),d(l&&l.date),{v:l?l.res:'',s:X.txt},d(i.planned),d(erNext(i)),d(i.retired),{v:st,s:t==='late'?X.red:t==='warn'?X.yellow:t==='closed'?X.greenc:X.na},{v:i.note||'',s:X.txt}])}
+  I.sh.freeze={row:h2+1,col:1};
+  const E=XS('Examens',[11,14,12,26,15,11,50,16,11],FAM.ctl);E.banner('Examens','Une ligne par EPI et par examen');const h3=E.head(['Date','N° interne','Organisme','N° de rapport','Résultat','Après une chute arrêtée','Remarque','Nature','Lieu'],32);
+  for(const e of state.epiExams.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:String(a.item).localeCompare(String(b.item),'fr',{numeric:true}))){const i=state.epiItems.find(x=>x.num===e.item)||{};E.row([d(e.date),{v:e.item,s:X.bold},{v:e.org||'',s:X.txt},{v:e.report||'',s:X.txt},{v:e.res||'',s:['Hors service','À remplacer'].includes(e.res)?X.red:e.res==='Conforme'?X.greenc:X.yellow},{v:e.fall?'Oui':'Non',s:X.num},{v:e.note||'',s:X.txt},{v:i.nature||'N° inconnu',s:X.txt},{v:erSiteName(i.site),s:X.txt}])}
+  E.sh.freeze={row:h3+1,col:2};
+  const A=XS('Attributions',[11,14,22,12,44,16,11],FAM.act);A.banner('Attributions','Un EPI suivi est attribué à une seule personne · il ne se prête pas');const h4=A.head(['Date','N° interne','Travailleur (prénom + initiale)','Mouvement','Remarque','Nature','Lieu'],32);
+  for(const m of state.epiMoves){const i=state.epiItems.find(x=>x.num===m.item)||{};A.row([d(m.date),{v:m.item,s:X.bold},{v:m.who||'',s:X.txt},{v:m.mv||'',s:X.num},{v:m.note||'',s:X.txt},{v:i.nature||'N° inconnu',s:X.txt},{v:erSiteName(i.site),s:X.txt}])}
+  A.sh.freeze={row:h4+1,col:2};
+  const O=XS('Commandes',[12,11,11,14,10,34,8,8,11,11,12,14,30,20],FAM.pilot);O.banner('Commandes d’EPI','Une ligne par article · plusieurs lignes peuvent porter le même N° de commande');const h5=O.head(['N° commande','Date','Site','Demandeur','Code catalogue','Désignation','Taille','Quantité','Prix unitaire (€ HTVA)','Total (€ HTVA)','Statut','N° bon de commande','Remarque','Famille'],32);
+  for(const o of state.epiOrders.filter(x=>x.status!=='Brouillon').sort((a,b)=>a.date<b.date?-1:1))for(const l of (o.lines||[]).filter(x=>+x.qty>0)){const m=erModel(l.code)||{};const p=l.price!==''&&l.price!=null;O.row([{v:o.num,s:X.bold},d(o.date),{v:erSiteName(o.site),s:X.txt},{v:o.who||'',s:X.txt},{v:l.code,s:X.num},{v:l.name||m.name||'',s:X.txt},{v:l.size||'',s:X.num},{v:+l.qty,s:X.num},p?{v:+l.price,s:X.num}:{v:'',s:X.num},p?{v:Math.round(l.qty*l.price*100)/100,s:X.num}:{v:'',s:X.num},{v:o.status,s:o.status==='Livrée'?X.greenc:o.status==='Annulée'?X.na:X.yellow},{v:o.po||'',s:X.txt},{v:o.note||'',s:X.txt},{v:m.fam||'',s:X.txt}])}
+  O.sh.freeze={row:h5+1,col:1};
+  return workbookZip([D.sh,C.sh,I.sh,E.sh,A.sh,O.sh])}
+
+/* ---------- import du registre Excel (fusion, rien n'est supprimé) ---------- */
+async function erImport(file){try{const SH=await habReadSheets(await file.arrayBuffer());const n={cat:0,catu:0,it:0,itu:0,ex:0,mv:0,or:0};
+  const tbl=(name,first)=>{const R=SH[name];if(!R)return null;const i=R.findIndex(r=>r&&habNorm(r[0])===habNorm(first));if(i<0)return null;const hd=R[i].map(x=>habNorm(x));const col=lab=>hd.indexOf(habNorm(lab));return{rows:R.slice(i+1).filter(r=>r&&r.some(v=>v!==''&&v!=null)),col}};
+  const s=v=>v==null?'':String(v).trim();const g=(t,r,lab)=>{const c=t.col(lab);return c<0?'':r[c]};
+  const C=tbl('Catalogue','Code');if(C)for(const r of C.rows){const code=s(r[0]);if(!code||!s(g(C,r,'Désignation')))continue;let m=erModel(code);if(!m){m={id:uid(),code,photo:''};state.epiCat.push(m);n.cat++}else n.catu++;
+    const map={fam:'Famille',type:'Type',name:'Désignation',brand:'Marque',model:'Modèle / référence',norm:'Norme(s) EN',cat:'Catégorie UE',risks:'Risques couverts',posts:'Postes concernés (fiches EPI)',sizes:'Tailles',supplier:'Fournisseur',ref:'Réf. fournisseur',life:'Durée de vie / remplacement',ind:'Suivi individuel',notice:'Notice d’instruction',status:'Statut',note:'Source / remarque'};
+    for(const [k,lab] of Object.entries(map)){const v=s(g(C,r,lab));if(v)m[k]=v}const p=g(C,r,'Prix unitaire (€ HTVA)');if(p!==''&&p!=null&&!isNaN(+p))m.price=+p;
+    for(const [k,lab] of [['cppt','Avis CPPT (date)'],['ms','Rapport mise en service IX.2-13 (date)']]){const dd=habDate(g(C,r,lab));if(dd)m[k]=dd}if(!m.status)m.status='À compléter'}
+  const I=tbl('EPI suivis','N° interne');if(I)for(const r of I.rows){const num=s(r[0]);if(!num)continue;let it=state.epiItems.find(x=>x.num===num);if(!it){it=erNewItem();it.num=num;it.site='';it.nature='';state.epiItems.push(it);n.it++}else n.itu++;
+    const map={cat:'Code catalogue',fam:'Famille',nature:'Nature',brand:'Marque',type:'Type',serial:'N° de série',vid:'ID Vinçotte',note:'Remarques'};for(const [k,lab] of Object.entries(map)){const v=s(g(I,r,lab));if(v)it[k]=v}
+    const yr=g(I,r,'Année fabr.');if(yr!==''&&yr!=null&&!isNaN(+yr))it.year=+yr;for(const [k,lab] of [['since','Mise en service'],['eol','Fin de vie'],['planned','Prochain contrôle prévu'],['retired','Retiré le']]){const dd=habDate(g(I,r,lab));if(dd)it[k]=dd}
+    const st=erFindSite(g(I,r,'Lieu'));if(st)it.site=st}
+  const E=tbl('Examens','Date');if(E)for(const r of E.rows){const dd=habDate(r[0]),num=s(g(E,r,'N° interne'));if(!dd||!num)continue;const res=s(g(E,r,'Résultat'))||'Conforme';if(state.epiExams.some(e=>e.item===num&&e.date===dd&&e.res===res))continue;
+    state.epiExams.push({id:uid(),item:num,date:dd,org:s(g(E,r,'Organisme')),report:s(g(E,r,'N° de rapport')),res,fall:habNorm(g(E,r,'Après une chute arrêtée'))==='oui',note:s(g(E,r,'Remarque'))});n.ex++}
+  const A=tbl('Attributions','Date');if(A){for(const r of A.rows){const dd=habDate(r[0]),num=s(g(A,r,'N° interne')),who=s(g(A,r,'Travailleur (prénom + initiale)')),mv=s(g(A,r,'Mouvement'))||'Attribution';if(!dd||!num||!who)continue;if(state.epiMoves.some(x=>x.item===num&&x.date===dd&&x.who===who&&x.mv===mv))continue;state.epiMoves.push({id:uid(),item:num,date:dd,who,mv,note:s(g(A,r,'Remarque'))});n.mv++}
+    for(const it of state.epiItems){const L=state.epiMoves.filter(x=>x.item===it.num);const last=L[L.length-1];if(last){it.holder=last.mv==='Retour'?'':last.who;it.holderDate=last.mv==='Retour'?'':last.date}}}
+  const O=tbl('Commandes','N° commande');if(O)for(const r of O.rows){const num=s(r[0]),code=s(g(O,r,'Code catalogue'));if(!num||!code)continue;let o=state.epiOrders.find(x=>x.num===num);if(!o){o={id:uid(),num,date:habDate(g(O,r,'Date'))||today(),site:erFindSite(g(O,r,'Site')),who:s(g(O,r,'Demandeur')),note:s(g(O,r,'Remarque')),lines:[],status:s(g(O,r,'Statut'))||'Demandée',po:s(g(O,r,'N° bon de commande'))};state.epiOrders.push(o);n.or++}
+    else{const st=s(g(O,r,'Statut'));if(st)o.status=st;const po=s(g(O,r,'N° bon de commande'));if(po)o.po=po}
+    const size=s(g(O,r,'Taille'));if(!o.lines.some(l=>l.code===code&&(l.size||'')===size)){const m=erModel(code)||{};const p=g(O,r,'Prix unitaire (€ HTVA)');o.lines.push({code,name:s(g(O,r,'Désignation'))||m.name||code,brand:m.brand||'',model:m.model||'',norm:m.norm||'',qty:+g(O,r,'Quantité')||0,size,price:p!==''&&p!=null&&!isNaN(+p)?+p:''})}}
+  if(!C&&!I)throw new Error('Onglets « Catalogue » et « EPI suivis » introuvables : ce n’est pas le registre EPI.');
+  save();toast(`Registre importé : ${n.cat} modèle(s) ajouté(s), ${n.catu} mis à jour · ${n.it} EPI ajouté(s), ${n.itu} mis à jour · ${n.ex} examen(s) · ${n.mv} attribution(s)${n.or?' · '+n.or+' commande(s)':''}`);vEpiReg()}
+ catch(e){console.error(e);toast(e.message&&e.message.length<140?e.message:"Le fichier n'a pas pu être lu.")}}
+
 
 /* ===================== IMPORT ===================== */
 async function doImport(file){try{let obj;const buf=await file.arrayBuffer();const u8=new Uint8Array(buf);
