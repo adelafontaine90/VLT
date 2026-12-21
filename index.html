@@ -2696,6 +2696,7 @@ function famDefs(){const Y=today().slice(0,4);const open=state.actions.filter(a=
    {nav:'fam:terrain',ic:'visit',t:'Terrain',col:FAMC.terrain,sub:`${state.visits.filter(v=>v.status==='done'&&v.date.slice(0,4)===Y).length} visite(s) en ${Y} · ${state.requests.filter(rqOpen).length} demande(s) · ${state.signals.filter(s=>s.status!=='Clôturé').length} signalement(s)`},
    {nav:'controls',ic:'ctl',t:'Contrôles internes',col:FAMC.terrain,sub:ctlDefs().map(d=>d.name.split(' ')[0]).join(' · ')},
    {nav:'actions',ic:'act',t:"Plan d'actions VLT",col:FAMC.terrain,sub:`${open.length} ouverte(s)${late.length?' · '+late.length+' en retard':''}`},
+   {nav:'kpi',ic:'kpi',t:'Tableau de bord',col:FAMC.suivi,sub:'graphiques et KPI'},
    {nav:'fam:ext',ic:'lift',t:'Contrôles externes',col:FAMC.suivi,sub:[lvX!=null?`Levage : ${lvX} à l’arrêt`:'Levage',thO!=null?`Thermo : ${thO} anomalie(s)`:'Thermographie'].join(' · ')},
    {nav:'fam:pers',ic:'badge',t:'Personnes & autorisations',col:FAMC.auto,sub:`${state.welcomes.filter(w=>(w.date||'').slice(0,4)===Y).length} accueil(s) · ${tbDone(Y).length} toolbox · ${state.permits.filter(p=>pfStatus(p)==='Actif').length} permis actif(s)`},
    {nav:'fam:doc',ic:'fds',t:'Documentation',col:FAMC.doc,sub:`${ARS.length} analyse(s) · ${state.fds.length} FDS · ${state.epiSheets.length} fiche(s) EPI`},
@@ -2805,6 +2806,7 @@ async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const 
       for(const x of L){const pend=cmPending(x);line(`${cmTitle(x)||cmLabel(x)}${x.obj&&pend?' — '+x.obj:''}${!pend&&x.rem?' — '+x.rem:''}${!pend&&x.meet?' ('+fmt(x.meet)+')':''}`,pend?(x.avis==='Reporté'?'reporté':'à présenter'):x.avis.toLowerCase(),pend?C.warn:x.avis==='Favorable'?C.ok:x.avis==='Défavorable'?C.nok:C.warn)}y+=4}
     y+=6}
   if(levSites().length){head(`Contrôles légaux levage (${levData().q})`);for(const [ls,lx] of levSites())line(`${ls.name} · contrôle du ${fmt(lx.date)}${lx.q!==levData().q?' (rapport '+levData().q+' manquant)':''} · ${lx.ctl} équipements · ${lx.open} remarques ouvertes dont ${lx.crit} critiques`,`${lx.X} à l’arrêt · prochain ${levNextDisp(lx.next)}`,lx.X?C.nok:C.ok);y+=6}
+  if(thSites().length){head('Thermographie des installations électriques');for(const [ts,tx] of thSites()){const c=thCnt(tx);line(`${ts.name} · thermographie du ${fmt(tx.date)} · ${tx.pts} points · ${c.open} anomalie(s) ouverte(s)`,`${c.ur?c.ur+' UR · ':''}${c.late?c.late+' en retard · ':''}prochaine ${fmt(tx.next)||'—'}`,c.ur||c.late?C.nok:c.open?C.warn:C.ok)}y+=6}
   if(st.ctl.length){head('Contrôles internes');for(const c of st.ctl)line(c.name,!c.n&&!c.done?'pas de contrôle prévu ce mois':`${c.done}/${c.n} site(s) contrôlé(s)${c.nok?' · '+c.nok+' NOK':''}`,c.done===c.n?C.ok:C.warn);y+=6}
   if(st.visits.length){head(`Visites réalisées (${st.visits.length})`);for(const v of st.visits.sort((a,b)=>a.date<b.date?-1:1))line(`${fmt(v.date)} · ${site(v.site).name}`,v.score==null?'':v.score+' %',v.score>=90?C.ok:v.score>=75?C.warn:C.nok);y+=6}
   const AA=cpptActs(m);head(`Actions créées ce mois (${st.created.length})`);if(!st.created.length)line('Aucune.');for(const a of AA.created)line(`N° ${a.num} · ${site(a.site).name} · ${a.text}`,[a.prio,a.resp].filter(Boolean).join(' · '),a.prio?C[a.prio]:C.muted);y+=6;
@@ -3140,6 +3142,11 @@ async function behClick(act,b){switch(act){
 
 
 /* ===================== PLAN D'ACTIONS PAR SITE (PDF) ===================== */
+function actPhotoIds(a){const out=[];const add=l=>(Array.isArray(l)?l:[]).forEach(p=>{if(p&&!out.includes(p))out.push(p)});
+  for(const v of state.visits||[])for(const r of Object.values(v.answers||{}))if(r&&r.actionId===a.id)add(r.ph);
+  for(const k of ['boxChecks','fireChecks','beltChecks','spChecks'])for(const c of state[k]||[]){const R=c.res||{};for(const r of (Array.isArray(R)?R:Object.values(R)))if(r&&r.actionId===a.id)add(r.ph)}
+  for(const k of ['signals','requests'])for(const o of state[k]||[])if(o&&o.actionId===a.id)add(o.ph);
+  add(a.ph);return out.slice(-2)}
 async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,INK='#1A1A1A',GREY='#7F7F7F',LINE='#D0D0D0',RED='#C41E24',GREEN='#2E7D4F',AMBER='#B7791F';let y,page=0;
   const A=state.actions.filter(a=>a.site===siteId);const open=A.filter(a=>a.status!=='Clôturée');const late=open.filter(a=>situation(a)==='En retard');
   const d90=new Date(today());d90.setDate(d90.getDate()-90);const lim=iso(d90);const closed=A.filter(a=>a.status==='Clôturée'&&a.closed&&a.closed>=lim).sort((a,b)=>a.closed<b.closed?1:-1);
@@ -3172,16 +3179,18 @@ async function buildSitePlanPdf(siteId){const s=site(siteId);const pdf=new PDF()
     y+=Math.ceil(lastV.length/2)*14+12}
   y+=6;
 
+  const PH={};for(const a of open)for(const p of actPhotoIds(a)){const d=await kvGet('photo:'+p);if(!d)continue;try{const im=await dataUrlToJpeg(d,600);(PH[a.id]=PH[a.id]||[]).push({id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h})}catch(e){}}
+  const PHH=84;const phW=im=>Math.min(130,im.w*PHH/im.h);
   const cols=[['N°',30],['Créée',52],['Action',0],['Pilote',78],['Prio',32],['Échéance',56],['Situation',58]];const fixed=cols.reduce((a,c)=>a+c[1],0);cols[2][1]=CW-fixed;
   const table=(title,list,closedMode)=>{pdf.text(title,M,y,{size:11,bold:true,color:INK});y+=8;
     const th=()=>{pdf.rect(M,y,CW,16,'#262626');let x=M;for(const [t,w] of cols){pdf.text(closedMode&&t==='Situation'?'Clôturée':t,x+4,y+11,{size:7.5,bold:true,color:'#FFFFFF'});x+=w}y+=16};th();
     if(!list.length){pdf.text(closedMode?'Aucune action clôturée sur les 90 derniers jours.':'Aucune action ouverte.',M+4,y+14,{size:9,color:GREY});y+=26;return}
     list.forEach((a,i)=>{const tl=pdf.wrap(a.text,8.2,false,cols[2][1]-8);const ol=a.origin?pdf.wrap(a.origin,6.8,false,cols[2][1]-8).slice(0,1):[];const rl=pdf.wrap(a.resp||'—',7.5,false,cols[3][1]-6);
-      const h=Math.max(tl.length*10+(ol.length?9:0),rl.length*9)+8;if(y+h>pdf.H-40){head(false);th()}
+      const ph=closedMode?[]:(PH[a.id]||[]);const h=Math.max(tl.length*10+(ol.length?9:0)+(ph.length?PHH+8:0),rl.length*9)+8;if(y+h>pdf.H-40){head(false);th()}
       if(i%2)pdf.rect(M,y,CW,h,'#F7F7F7');let x=M;const sit=closedMode?'':situation(a);
       pdf.text(String(a.num),x+4,y+11,{size:8,bold:true,color:INK});x+=cols[0][1];
       pdf.text(a.created?fmt(a.created):'—',x+4,y+11,{size:7.5,color:INK});x+=cols[1][1];
-      tl.forEach((l,k)=>pdf.text(l,x+4,y+11+k*10,{size:8.2,color:INK}));ol.forEach(l=>pdf.text(l,x+4,y+11+tl.length*10,{size:6.8,color:GREY}));x+=cols[2][1];
+      tl.forEach((l,k)=>pdf.text(l,x+4,y+11+k*10,{size:8.2,color:INK}));ol.forEach(l=>pdf.text(l,x+4,y+11+tl.length*10,{size:6.8,color:GREY}));if(ph.length){let px=x+4;const py=y+6+tl.length*10+(ol.length?9:0)+4;for(const im of ph){const w=phW(im);pdf.image(im.id,px,py,w,PHH);px+=w+6}}x+=cols[2][1];
       rl.forEach((l,k)=>pdf.text(l,x+3,y+11+k*9,{size:7.5,color:INK}));x+=cols[3][1];
       if(a.prio){pdf.rrect(x+3,y+3,24,12,3,PC[a.prio]||GREY);pdf.text(a.prio,x+15,y+12,{size:7.5,bold:true,align:'center',color:a.prio==='P3'?INK:'#FFFFFF'})}else pdf.text('—',x+4,y+11,{size:8,color:GREY});x+=cols[4][1];
       pdf.text(a.due?fmt(a.due):'—',x+4,y+11,{size:7.5,color:sit==='En retard'?RED:INK,bold:sit==='En retard'});x+=cols[5][1];
@@ -4358,6 +4367,7 @@ async function buildCpptDocx(m){const A=cpptActs(m),st=A.st,cm=cmMonth(m);const 
   const oth=cmAll.filter(x=>!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type));if(oth.length){sub(`Autres points (${oth.length})`);table(CMC,['Réf.','Intitulé','Version','Avis du comité','Réunion · remarques'],cmRows(oth,0))}
   // levage
   if(levSites().length){H(`Contrôles légaux levage (${levData().q})`);table([1500,1400,1000,1100,1300,1306,1300],['Site','Dernier contrôle','Contrôlés','À l’arrêt (X)','Rem. ouvertes','dont critiques','Prochain'],levSites().map(([s,x])=>[s.name,{t:fmt(x.date)+(x.q!==levData().q?' ('+x.q+')':''),color:x.q!==levData().q?WARN:DARK},{t:x.ctl,al:'center'},{t:x.X,al:'center',b:true,color:x.X?NOK:OK},{t:x.open,al:'center'},{t:x.crit,al:'center',b:true,color:x.crit?NOK:OK},{t:levNextDisp(x.next),al:'center',color:levNextState(x.next)==='past'?NOK:levNextState(x.next)==='soon'?WARN:DARK}]))}
+  if(thSites().length){H('Thermographie des installations électriques');table([1500,1400,1000,1100,1300,1306,1300],['Site','Dernière thermographie','Points contrôlés','Inaccessibles (O)','Anomalies ouvertes','dont urgentes (UR)','Prochaine'],thSites().map(([s,x])=>{const c=thCnt(x);const ns=thNextState(x.next);return[s.name,{t:fmt(x.date)},{t:x.pts,al:'center'},{t:x.O,al:'center',color:x.O?WARN:DARK},{t:c.open,al:'center',b:true,color:c.open?NOK:OK},{t:c.ur,al:'center',b:true,color:c.ur?NOK:OK},{t:fmt(x.next)||'—',al:'center',color:ns==='past'?NOK:ns==='soon'?WARN:DARK}]}))}
   // 3. contrôles
   if(st.ctl.length){H('Contrôles internes');table([5106,2800,2000],['Contrôle','Sites contrôlés ce mois','Non-conformités'],st.ctl.map(c=>[c.name,{t:`${c.done}/${c.n}`,color:c.done===c.n?OK:WARN,b:true,al:'center'},{t:c.nok||'0',color:c.nok?NOK:OK,al:'center'}]))}
   // 4. visites
