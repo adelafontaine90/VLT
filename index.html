@@ -2111,6 +2111,19 @@ function kpiData(){const T=today(),Y=T.slice(0,4),M=kpiMonths(12),A=state.action
   const open=A.filter(a=>situation(a)==='Ouverte').length,late=A.filter(a=>situation(a)==='En retard').length,closed=A.filter(a=>a.status==='Clôturée').length;
   const defs=ctlDefs();const cm=ym(T);let cDone=0,cTot=0;const ctl=defs.map(d=>{const st=ctlSitesIn(d,cm).map(s=>({s,st:d.status(s.id,cm).state}));const done=st.filter(x=>x.st==='ok'||x.st==='inc').length;cDone+=done;cTot+=ctlSitesIn(d,cm).length;return{d,st,done}});
   return{T,Y,M,ms,S,A,visY,sc,open,late,closed,defs,ctl,cDone,cTot,cm}}
+/* ---------- contrôles externes (tableau de bord) : un thème = une colonne, alimenté au fil des rapports ---------- */
+const EXT_DEFS=[
+ {name:'Levage',sites:()=>levData()?levData().sites:null,cell:x=>{const st=levNextState(x.next);if(st==='past')return['late','échu'];if(x.X)return['nok',x.X+' à l’arrêt'];if(x.crit)return['nok',x.crit+' critique(s)'];return['ok','à jour']}},
+ {name:'Thermographie',sites:()=>thData()?thData().sites:null,cell:x=>{const st=thNextState(x.next);if(st==='past')return['late','échu'];const c=thCnt(x);if(c.ur)return['nok',c.ur+' UR'];if(c.open)return['nok',c.open+' anomalie(s)'];return['ok','à jour']}}];
+function extCards(D){const defs=EXT_DEFS.filter(d=>d.sites());if(!defs.length)return null;const C=KPI_COL;
+  const col={ok:C.ok,nok:C.warn,late:C.late,none:'#EEEEEE'};const W=560,LW=92,HH=22,nc=defs.length,sites=D.S,rh=Math.min(24,(200-HH)/Math.max(1,sites.length)),cw=(W-LW-4)/nc;
+  let g=defs.map((d,j)=>`<text x="${LW+cw*j+cw/2}" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="${C.mut}">${esc(d.name)}</text>`).join('');let nOk=0,nTot=0;
+  sites.forEach((s,i)=>{const y=HH+i*rh;g+=`<text x="${LW-8}" y="${y+rh*0.68}" text-anchor="end" font-size="12" fill="${C.ink}">${esc(s.name)}</text>`;
+    defs.forEach((d,j)=>{const x=(d.sites()||{})[s.id];const [st,lab]=x?d.cell(x):['none','—'];if(x){nTot++;if(st==='ok')nOk++}
+      g+=`<rect x="${LW+cw*j+3}" y="${y+2}" width="${cw-6}" height="${rh-4}" rx="4" fill="${col[st]}"/><text x="${LW+cw*j+cw/2}" y="${y+rh*0.66}" text-anchor="middle" font-size="${Math.min(11,rh*0.5)}" font-weight="700" fill="${st==='none'?'#777':'#fff'}">${esc(lab)}</text>`})});
+  const h=`<svg viewBox="0 0 ${W} ${HH+sites.length*rh+4}" preserveAspectRatio="xMidYMid meet" role="img">${g}</svg>`+kpiLegend([[C.ok,'À jour'],[C.warn,'À traiter (arrêt, urgence, anomalies)'],[C.late,'Contrôle échu'],['#EEEEEE','Pas encore de rapport']]);
+  return{id:'cx',t:'Contrôles externes',s:`${nOk} / ${nTot} à jour · ${defs.map(d=>d.name).join(', ')}`,h}}
+
 function kpiCards(){const D=kpiData();const C=KPI_COL;const cards=[];
   cards.push({id:'vm',t:'Visites par mois',s:'12 derniers mois',h:svgBars(D.M.map(kpiShort),[{v:D.ms.map(x=>x.nVisits),c:C.ink}])});
   cards.push({id:'vs',t:`Visites par site · ${D.Y}`,s:'visites terminées',h:svgHBars(D.S.map(s=>({l:s.name,v:D.visY.filter(v=>v.site===s.id).length,c:C.ink})))});
@@ -2128,6 +2141,7 @@ function kpiCards(){const D=kpiData();const C=KPI_COL;const cards=[];
     sites.forEach((s,i)=>{const y=HH+i*rh;g+=`<text x="${LW-8}" y="${y+rh*0.68}" text-anchor="end" font-size="12" fill="${C.ink}">${esc(s.name)}</text>`;D.defs.forEach((d,j)=>{if(!d.sites.some(y2=>y2.id===s.id))return;const x=d.status(s.id,D.cm).state;g+=`<rect x="${LW+cw*j+3}" y="${y+2}" width="${cw-6}" height="${rh-4}" rx="4" fill="${cell[x]||'#EEE'}"/><text x="${LW+cw*j+cw/2}" y="${y+rh*0.66}" text-anchor="middle" font-size="${Math.min(11,rh*0.5)}" font-weight="700" fill="${x==='ok'||x==='late'||x==='inc'?'#fff':'#555'}">${tt[x]||''}</text>`})});
     const h=`<svg viewBox="0 0 ${W} ${HH+sites.length*rh+4}" preserveAspectRatio="xMidYMid meet" role="img">${g}</svg>`+kpiLegend([[C.ok,'Fait'],[C.warn,'Fait avec NOK'],[C.late,'En retard'],['#DDEBF7','À faire']]);
     cards.push({id:'ct',t:`Contrôles internes · ${monthLabel(D.cm)}`,s:`${D.cDone} / ${D.cTot} contrôles faits ce mois`,h});
+    { const X=extCards(D);if(X)cards.push(X); }
     cards.push({id:'cm',t:'Contrôles réalisés par mois',s:'sites contrôlés, tous contrôles confondus',h:svgBars(D.M.map(kpiShort),D.defs.map((d,i)=>({v:D.ms.map(x=>(x.ctl.find(c=>c.name===d.name)||{}).done||0),c:['#262626','#C41E24','#9AA3AB','#C98A12'][i%4]})),{stack:true})+kpiLegend(D.defs.map((d,i)=>[['#262626','#C41E24','#9AA3AB','#C98A12'][i%4],d.name]))})}
   cards.push({id:'tr',t:'Remontées du terrain',s:'demandes et signalements par mois',h:svgBars(D.M.map(kpiShort),[{v:D.ms.map(x=>x.reqIn.length),c:C.ink},{v:D.ms.map(x=>x.sigs.length),c:C.red}],{val:false})+kpiLegend([[C.ink,'Demandes terrain'],[C.red,'Signalements']])});
   cards.push(arKpiCard());
