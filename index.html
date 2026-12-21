@@ -86,6 +86,7 @@ h2{font-family:var(--f-display);font-size:20px;margin:18px 0 8px;letter-spacing:
 .pill.P1{background:var(--p1);color:#fff}.pill.P2{background:var(--p2);color:#fff}.pill.P3{background:var(--p3);color:#1a1a1a}.pill.P4{background:var(--p4);color:#fff}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:13px;font-weight:600;color:var(--muted)}
+.item.vrrep .seg button[aria-pressed=true]{opacity:.45;filter:grayscale(1)}
 input[type=text],input:not([type]),input[type=date],input[type=number],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
 textarea{min-height:70px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -295,13 +296,13 @@ async function kvDel(k){mem.delete(k);try{const db=await idb();await new Promise
 function defaultState(){return{
   v:1,settings:{author:'',role:'Référent prévention & Sécurité',company:'Derichebourg Belgium',logo:null,alertDays:45,nextNum:1,ctlStart:today().slice(0,7)},
   sites:SITE_NAMES.map(n=>({id:n,name:n,resp:'',diffusion:'',modules:[]})),
-  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null,tbSess:[],tbAdd:[],tbTh:[],tbOv:{},epiCat:[],epiItems:[],epiExams:[],epiMoves:[],epiOrders:[]}}
+  responsables:[],visits:[],actions:[],visitHistory:[],draftId:null,firstAid:[],boxes:[],boxChecks:[],ctlDraftId:null,fireEquip:[],fireChecks:[],fireDraftId:null,beltEquip:[],beltChecks:[],beltDraftId:null,beltAU:{},requests:[],signals:[],fds:[],permits:[],epiSheets:[],welcomes:[],fv:[],committee:[],lifting:null,audits:[],auditTpl:{},workers:[],habCat:[],fdsInv:[],spEquip:[],spChecks:[],spDraftId:null,tbSess:[],tbAdd:[],tbTh:[],tbOv:{},epiCat:[],epiItems:[],epiExams:[],epiMoves:[],epiOrders:[],epiStock:[]}}
 let state=defaultState();
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>kvSet('state',JSON.parse(JSON.stringify(state))),250)}
 function normalize(s){const d=defaultState();const o=Object.assign(d,s||{});o.settings=Object.assign(defaultState().settings,o.settings||{});
   o.sites=(o.sites&&o.sites.length?o.sites:d.sites).map(x=>Object.assign({resp:'',diffusion:'',modules:[]},x));
-  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks','tbSess','tbAdd','tbTh','epiCat','epiItems','epiExams','epiMoves','epiOrders'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.tbOv||typeof o.tbOv!=='object'||Array.isArray(o.tbOv))o.tbOv={};if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
+  ['responsables','visits','actions','visitHistory','firstAid','boxes','boxChecks','fireEquip','fireChecks','beltEquip','beltChecks','requests','signals','fds','permits','epiSheets','welcomes','fv','committee','audits','workers','habCat','fdsInv','spEquip','spChecks','tbSess','tbAdd','tbTh','epiCat','epiItems','epiExams','epiMoves','epiOrders','epiStock'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.settings.spSeeded){if(!o.spEquip.length)for(const n of SP_SITES_DEF){const st=(o.sites||[]).find(x=>x.id===n||x.name===n);if(st)o.spEquip.push({id:'sp-'+habNorm(n),site:st.id,serial:'',loc:''})}o.settings.spSeeded=true}if(!o.tbOv||typeof o.tbOv!=='object'||Array.isArray(o.tbOv))o.tbOv={};if(!o.auditTpl||typeof o.auditTpl!=='object'||Array.isArray(o.auditTpl))o.auditTpl={};
   const PER=['Désinfectant','Compresses 5x5','Compresses 10x10','Pansements doigts','Pansement compressif',"Compresses d'urgences",'Gel','Eye & Wound Cleansing spray','Poche de froid','Gants en nitrile'];o.firstAid.forEach(it=>{if(it.exp===undefined)it.exp=PER.includes(it.name)});
   if(o.fireDraftId&&!o.fireChecks.find(c=>c.id===o.fireDraftId&&c.status==='draft'))o.fireDraftId=null;
   if(!o.beltAU||typeof o.beltAU!=='object')o.beltAU={};if(o.beltDraftId&&!o.beltChecks.find(c=>c.id===o.beltDraftId&&c.status==='draft'))o.beltDraftId=null;
@@ -357,8 +358,8 @@ try{history.replaceState({d:0},'')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.stopPropagation();navBack()}},true);
 
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub',epireg:'hub',ercat:'hub',erm:'hub',eritems:'hub',eri:'hub',erord:'hub',erords:'hub'}[view]||view)?'page':'false'));
-  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,epireg:vEpiReg,ercat:vErCat,erm:vErModel,eritems:vErItems,eri:vErItem,erord:vErOrder,erords:vErOrders,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
+function render(){document.body.classList.remove('kpi-wide');document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',lev:'hub',levsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub',epireg:'hub',ercat:'hub',erm:'hub',eritems:'hub',eri:'hub',erord:'hub',erords:'hub',erstock:'hub',ermv:'hub',erinv:'hub',ermvs:'hub',errec:'hub'}[view]||view)?'page':'false'));
+  try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,lev:vLev,levsite:vLevSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,epireg:vEpiReg,ercat:vErCat,erm:vErModel,eritems:vErItems,eri:vErItem,erord:vErOrder,erords:vErOrders,erstock:vErStock,ermv:vErMv,erinv:vErInv,ermvs:vErMvs,errec:vErRec,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
   const acts=state.actions;const late=acts.filter(a=>situation(a)==='En retard').length,open=acts.filter(a=>situation(a)==='Ouverte').length+late;
@@ -400,7 +401,8 @@ function vSetup(){const v=state.visits.find(x=>x.id===viewArg);if(!v)return go('
    <button class="btn primary big" data-act="startchecklist">Commencer la checklist</button>
    <button class="btn danger" data-act="cancelvisit">Annuler cette visite</button></div>`}
 
-function itemHTML(v,it){const a=v.answers[it.key]||{};const val=a.v;
+function itemHTML(v,it){return vrItemHTML(v,it)}
+function itemHTML0(v,it){const a=v.answers[it.key]||{};const val=a.v;
   let h=`<div class="item" id="it-${cssId(it.key)}"><div class="row"><div class="q grow">${esc(it.label)}</div>${it.extra?`<button class="btn small" data-act="delextra" data-key="${esc(it.key)}" aria-label="Supprimer ce point">Supprimer</button>`:''}</div>
    <div class="seg" role="group" aria-label="${esc(it.label)}">${['OK','NOK','NO'].map(x=>`<button data-act="ans" data-key="${esc(it.key)}" data-v="${x}" aria-pressed="${val===x}">${x==='NO'?'N/O':x}</button>`).join('')}</div>`;
   if(val==='NOK'){const act=a.act||{};const pr=prioOf(act.g,act.p);const due=act.on&&pr?dueOf(v.date,pr):null;
@@ -426,8 +428,8 @@ function cssId(k){return k.replace(/[^a-zA-Z0-9]/g,'_')}
 function vVisit(){const v=cur();if(!v)return go('home');const st=visitStats(v);setHeader(site(v.site).name,fmt(v.date));
   let h=`<div class="vbar"><div class="prog" aria-hidden="true"><i style="width:${Math.round(100*st.done/st.tot)}%"></i></div><span class="hint" id="vb-count">${st.done}/${st.tot}</span><span class="pill ${st.score==null?'na':st.score>=90?'closed':st.score>=75?'warn':'late'}" id="vb-score">${st.score==null?'—':st.score+' %'}</span></div><div class="stack">`;
   const items=itemsOf(v);
-  for(const sec of sectionsFor(v.site)){const its=items.filter(i=>i.sec.key===sec.key);const done=its.filter(i=>v.answers[i.key]).length;const nok=its.filter(i=>v.answers[i.key]?.v==='NOK').length;
-    h+=`<details class="sec" data-sec="${esc(sec.key)}" ${openSec===sec.key?'open':''}><summary><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(sec.name)}<span class="cnt">${nok?`<span class="pill late">${nok} NOK</span> `:''}${done}/${its.length}</span></summary>`;
+  for(const sec of sectionsFor(v.site)){const its=items.filter(i=>i.sec.key===sec.key);const done=its.filter(i=>v.answers[i.key]?.v).length;const rp=its.filter(i=>v.answers[i.key]?.rep).length;const pv=its.filter(i=>{const a=v.answers[i.key];return a&&a.prev&&!a.v}).length;const nok=its.filter(i=>v.answers[i.key]?.v==='NOK').length;
+    h+=`<details class="sec" data-sec="${esc(sec.key)}" ${openSec===sec.key?'open':''}><summary><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(sec.name)}<span class="cnt">${pv?`<span class="pill late">${pv} à revoir</span> `:''}${rp?`<span class="pill na">${rp} à confirmer</span> `:''}${nok?`<span class="pill late">${nok} NOK</span> `:''}${done}/${its.length}</span></summary>`;
     h+=its.map(it=>itemHTML(v,it)).join('');
     h+=sec.divers?`<div class="item"><span class="hint">Remarques dont l’origine n’est pas dans la check-list. Chaque remarque se note OK ou NOK, avec photo et action si besoin.</span><button class="btn primary" data-act="addextra" data-sec="divers" style="margin-top:8px">+ Ajouter une remarque</button></div></details>`
       :`<div class="item"><div class="row"><button class="btn small" data-act="allok" data-sec="${esc(sec.key)}">Points restants → OK</button><button class="btn small" data-act="addextra" data-sec="${esc(sec.key)}">+ Ajouter un point</button></div></div></details>`}
@@ -437,7 +439,7 @@ function cur(){return state.visits.find(x=>x.id===state.draftId)}
 function refreshItem(key){const v=cur();const it=itemsOf(v).find(i=>i.key===key);const el=document.getElementById('it-'+cssId(key));if(el&&it){el.outerHTML=itemHTML(v,it);loadThumbs()}refreshBar()}
 function refreshBar(){const v=cur();if(!v)return;const st=visitStats(v);const c=$('#vb-count');if(!c)return;c.textContent=st.done+'/'+st.tot;
   const s=$('#vb-score');s.textContent=st.score==null?'—':st.score+' %';s.className='pill '+(st.score==null?'na':st.score>=90?'closed':st.score>=75?'warn':'late');$('.prog i').style.width=Math.round(100*st.done/st.tot)+'%';
-  document.querySelectorAll('details.sec').forEach(d=>{const key=d.dataset.sec;const its=itemsOf(v).filter(i=>i.sec.key===key);const done=its.filter(i=>v.answers[i.key]).length;const nok=its.filter(i=>v.answers[i.key]?.v==='NOK').length;d.querySelector('.cnt').innerHTML=(nok?`<span class="pill late">${nok} NOK</span> `:'')+done+'/'+its.length})}
+  document.querySelectorAll('details.sec').forEach(d=>{const key=d.dataset.sec;const its=itemsOf(v).filter(i=>i.sec.key===key);const done=its.filter(i=>v.answers[i.key]?.v).length;const rp=its.filter(i=>v.answers[i.key]?.rep).length;const pv=its.filter(i=>{const a=v.answers[i.key];return a&&a.prev&&!a.v}).length;const nok=its.filter(i=>v.answers[i.key]?.v==='NOK').length;d.querySelector('.cnt').innerHTML=(pv?`<span class="pill late">${pv} à revoir</span> `:'')+(rp?`<span class="pill na">${rp} à confirmer</span> `:'')+(nok?`<span class="pill late">${nok} NOK</span> `:'')+done+'/'+its.length})}
 async function loadThumbs(){for(const img of document.querySelectorAll('img[data-photo]:not([src])')){const d=await kvGet('photo:'+img.dataset.photo);if(d)img.src=d;else img.alt='Photo supprimée'}}
 
 function vFinish(){const v=cur();if(!v)return go('home');const st=visitStats(v);setHeader('Fin de visite',site(v.site).name);
@@ -445,7 +447,7 @@ function vFinish(){const v=cur();if(!v)return go('home');const st=visitStats(v);
   const missing=withAct.filter(i=>{const a=v.answers[i.key].act;return !a.text||!a.g||!a.p||!a.resp});
   $('#app').innerHTML=`<div class="stack">
    <div class="kpis"><div class="kpi"><b>${st.score==null?'—':st.score+' %'}</b><span>conformité</span></div><div class="kpi ${st.nok?'alert':''}"><b>${st.nok}</b><span>écarts (NOK)</span></div><div class="kpi"><b>${withAct.length}</b><span>actions</span></div></div>
-   ${st.tot-st.done?`<div class="card hint">${st.tot-st.done} point(s) non renseigné(s) : ils n'entrent pas dans le score.</div>`:''}
+   ${st.tot-st.done?`<div class="card hint">${st.tot-st.done} point(s) non renseigné(s) : ils n'entrent pas dans le score.</div>`:''}${(()=>{const p=vrPending(v);return (p.prev||p.rep)?`<div class="card" style="border-color:var(--warn)"><b style="color:var(--warn)">Visite reprise du ${fmt(v.fromDate)}</b>${p.prev?`<div class="hint">${p.prev} remarque(s) NOK précédente(s) pas encore revue(s) : elles seront notées « pas vérifié ».</div>`:''}${p.rep?`<div class="hint">${p.rep} point(s) repris non confirmé(s) : ils gardent la réponse de la visite précédente et sont signalés dans le rapport.</div>`:''}<button class="btn" data-act="backvisit">Retour à la checklist</button></div>`:''})()}
    ${missing.length?`<div class="card" style="border-color:var(--nok)"><b style="color:var(--nok)">${missing.length} action(s) incomplète(s)</b><div class="hint">Il manque le texte, la gravité, la probabilité ou le responsable :</div><ul>${missing.map(i=>`<li>${esc(i.sec.name)} · ${esc(i.label)}</li>`).join('')}</ul><button class="btn" data-act="backvisit">Retour à la checklist</button></div>`:''}
    <div class="field"><label for="f-pos">✔ Points positifs (un par ligne)</label><textarea id="f-pos" data-vfield="positives" rows="4" placeholder="ex. Très bon rangement de l'atelier">${esc((v.positives||[]).join('\n'))}</textarea></div>
    <div class="field"><label for="f-crit">! Points critiques (un par ligne)</label><textarea id="f-crit" data-vfield="critical" rows="4" placeholder="ex. Dalle très dégradée : risque d'instabilité de la grue">${esc((v.critical||[]).join('\n'))}</textarea></div>
@@ -546,7 +548,7 @@ document.addEventListener('click',async e=>{const nav=e.target.closest('[data-na
    case 'import':$('#importInput').value='';$('#importInput').click();break;
    case 'resume':openSec=null;go('visit');break;
    case 'newvisit':{if(state.draftId){if(!await confirmBox('Une visite est déjà en cours. La reprendre ?','Reprendre',false))return;return go('visit')}
-     const s=site(b.dataset.site);const nv={id:uid(),site:s.id,date:today(),objet:'Visite sécurité',diffusion:s.diffusion||'',status:'draft',answers:{},extras:[],positives:[],critical:[]};
+     const s=site(b.dataset.site);const nv={id:uid(),site:s.id,date:today(),objet:'Visite sécurité',diffusion:s.diffusion||'',status:'draft',answers:{},extras:[],positives:[],critical:[]};const pv=vrPrev(s.id);if(pv){const ch=await vrChoose(pv);if(!ch)return;if(ch==='prev')vrClone(pv,nv)}
      state.visits.push(nv);state.draftId=nv.id;save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}go('setup',nv.id);break}
    case 'startchecklist':openSec=THEMES[0].id;go('visit');break;
    case 'dropdraft':if(await confirmBox('Supprimer la visite en cours ? Les réponses et photos seront effacées.','Supprimer la visite')){await dropVisit(state.draftId);toast('Visite supprimée');go('home')}break;
@@ -609,12 +611,12 @@ document.addEventListener('click',async e=>{const nav=e.target.closest('[data-na
    case 'bxren':{const bx=state.boxes.find(x=>x.id===b.dataset.box);const n=await askText('Nouvel emplacement de la boîte',bx.loc);if(n){bx.loc=n;save();vSettings()}break}
    case 'bxrm':{const bx=state.boxes.find(x=>x.id===b.dataset.box);if(await confirmBox(`Retirer la boîte « ${bx.loc} » (${site(bx.site).name}) ? Son historique reste dans l'Excel.`,'Retirer')){state.boxes=state.boxes.filter(x=>x.id!==bx.id);save();vSettings()}break}
    case 'cancelvisit':if(await confirmBox('Annuler et supprimer cette visite ?','Supprimer la visite')){await dropVisit(state.draftId);go('home')}break;
-   case 'ans':{const a=v.answers[b.dataset.key]||{};if(a.v===b.dataset.v){delete a.v}else a.v=b.dataset.v;if(!a.v&&!a.c&&!(a.ph||[]).length)delete v.answers[b.dataset.key];else v.answers[b.dataset.key]=a;save();refreshItem(b.dataset.key);break}
+   case 'ans':{const k=b.dataset.key;const a=v.answers[k]||{};if(a.rep&&a.v===b.dataset.v){delete a.rep}else{if(a.v===b.dataset.v){delete a.v}else a.v=b.dataset.v;delete a.rep;vrAfterAns(v,k,a)}if(!a.v&&!a.c&&!(a.ph||[]).length&&!a.prev)delete v.answers[k];else v.answers[k]=a;save();refreshItem(k);break}
    case 'photo':{photoKey=b.dataset.key;const inp=b.dataset.src==='gal'?$('#galInput'):$('#photoInput');inp.value='';inp.click();break}
    case 'delphoto':{const a=v.answers[b.dataset.key];a.ph=(a.ph||[]).filter(x=>x!==b.dataset.ph);await kvDel('photo:'+b.dataset.ph);save();refreshItem(b.dataset.key);break}
    case 'acton':{const a=v.answers[b.dataset.key];a.act=a.act||{};a.act.on=b.checked;if(a.act.on){if(!a.act.text)a.act.text=a.c||''}save();refreshItem(b.dataset.key);break}
    case 'g':case 'p':{const a=v.answers[b.dataset.key];a.act[act]=+b.dataset.n;save();refreshItem(b.dataset.key);break}
-   case 'allok':{for(const it of itemsOf(v).filter(i=>i.sec.key===b.dataset.sec))if(!v.answers[it.key]?.v){v.answers[it.key]=Object.assign(v.answers[it.key]||{},{v:'OK'})}save();openSec=b.dataset.sec;vVisit();break}
+   case 'allok':{for(const it of itemsOf(v).filter(i=>i.sec.key===b.dataset.sec)){const a0=v.answers[it.key];if(a0&&a0.prev&&!a0.v)continue;if(a0&&a0.rep){delete a0.rep;continue}if(!a0?.v){v.answers[it.key]=Object.assign(a0||{},{v:'OK'})}}save();openSec=b.dataset.sec;vVisit();break}
    case 'addextra':{const lab=b.dataset.sec==='divers'?await askText('Nouvelle remarque','ex. Câble électrique au sol près du pont-bascule'):await askText('Nouveau point de contrôle','ex. Cuve AdBlue');if(lab){v.extras.push({id:uid(),sec:b.dataset.sec,label:lab});save();openSec=b.dataset.sec;vVisit()}break}
    case 'delextra':{const id=b.dataset.key.slice(2);v.extras=v.extras.filter(x=>x.id!==id);const a=v.answers[b.dataset.key];if(a)for(const p of a.ph||[])await kvDel('photo:'+p);delete v.answers[b.dataset.key];save();vVisit();break}
    case 'tofinish':go('finish');break;
@@ -659,7 +661,7 @@ document.addEventListener('input',e=>{const t=e.target;if(p360Input(t))return;co
   else if(t.dataset.sfield){state.settings[t.dataset.sfield]=t.dataset.sfield==='alertDays'?(+t.value||45):t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(tbChange(t)||habChange(t)||dosChange(t)||erChange(t))return;
+  if(tbChange(t)||habChange(t)||dosChange(t)||er2Change(t)||erChange(t))return;
   if(t.dataset.field==='resp'){const v=cur();const a=v.answers[t.dataset.key];a.act.resp=t.value;save()}
   else if(t.dataset.sitefield){site(t.dataset.site)[t.dataset.sitefield]=t.value;save()}
   else if(t.dataset.act==='fsite'){filt.site=t.value;vActions()}});
@@ -681,7 +683,7 @@ async function purgePhotos(id){const v=state.visits.find(x=>x.id===id);if(!v)ret
 function compress(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};img.src=url})}
 
-function finalize(){const v=cur();if(!v)return;const st=visitStats(v);v.stats={ok:st.ok,nok:st.nok,no:st.no,tot:st.tot};v.score=st.score;v.actionIds=[];
+function finalize(){const v=cur();if(!v)return;vrFinalize(v);const st=visitStats(v);v.stats={ok:st.ok,nok:st.nok,no:st.no,tot:st.tot};v.score=st.score;v.actionIds=[];
   for(const it of itemsOf(v)){const a=v.answers[it.key];if(!a||a.v!=='NOK'||!a.act||!a.act.on)continue;const pr=prioOf(a.act.g,a.act.p);
     const ac={id:uid(),num:state.settings.nextNum++,site:v.site,created:v.date,text:a.act.text.trim(),resp:a.act.resp,g:a.act.g,p:a.act.p,prio:pr,due:dueOf(v.date,pr),closed:null,status:'Ouverte',theme:it.sec.theme,visitId:v.id,itemKey:it.key,origin:'Visite du '+fmt(v.date)};
     state.actions.push(ac);v.actionIds.push(ac.id);a.actionId=ac.id}
@@ -1527,7 +1529,7 @@ function vSig(){const r=state.signals.find(x=>x.id===viewArg);if(!r)return go('s
 
 async function p360Click(act,b){
   if(await splitClick(act,b))return true;
-  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await erClick(act,b))return true;if(await dosClick(act,b))return true;if(await tbClick(act,b))return true;
+  if(await pfClick(act,b))return true;if(await fv3Click(act,b))return true;if(await cm2Click(act,b))return true;if(await fvClick(act,b))return true;if(await wClick(act,b))return true;if(await behClick(act,b))return true;if(act==='siteplan'){await sitePlanClick(b.dataset.site);return true}if(await p360bClick(act,b))return true;if(await epiClick(act,b))return true;if(await arClick(act,b))return true;if(await fdsClick(act,b))return true;if(await auClick(act,b))return true;if(await habClick(act,b))return true;if(await kpiClick(act,b))return true;if(await todoClick(act,b))return true;if(await fiClick(act,b))return true;if(await spClick(act,b))return true;if(await er2Click(act,b))return true;if(await vrClick(act,b))return true;if(await erClick(act,b))return true;if(await dosClick(act,b))return true;if(await tbClick(act,b))return true;
   switch(act){
    case 'rqnew':{const r={id:uid(),num:state.settings.nextReq||1,date:today(),site:'',who:'',role:'',type:'',text:'',urg:'Normale',status:'Reçue',answer:'',closed:null,ph:[]};state.settings.nextReq=r.num+1;state.requests.push(r);save();go('req',r.id);return true}
    case 'rqopen':go('req',b.dataset.id);return true;
@@ -1555,7 +1557,7 @@ async function p360Click(act,b){
   }
   return false}
 function p360Input(t){
-  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t)||tbInput(t)||erInput(t))return true;
+  if(cm2Input(t)||arInputEv(t)||pfInput(t)||fvInput(t)||wInput(t)||p360bInput(t)||epiInput(t)||fdsChange(t)||fdsInput(t)||auInput(t)||habInput(t)||dosInput(t)||fiInput(t)||spInput(t)||tbInput(t)||er2Input(t)||erInput(t))return true;
   if(t.dataset.rqf){const r=state.requests.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.rqf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.sgf){const r=state.signals.find(x=>x.id===viewArg);if(!r)return true;const k=t.dataset.sgf;if(k==='date'&&!t.value)return true;r[k]=t.value;save();return true}
   if(t.dataset.xact){const o=xObj(t.dataset.xact);o.act=o.act||{};o.act.text=t.value;save();return true}
@@ -2652,7 +2654,7 @@ function todoList(){const out=[];const m=ym(today());const A=state.actions;
   const exp=state.permits.filter(p=>pfStatus(p)==='Expiré').length;if(exp)out.push({t:'late',txt:`${exp} permis feu expiré(s) à clôturer`,nav:'permits'});
   const urg=state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length;if(urg)out.push({t:'late',txt:`${urg} demande(s) urgente(s) en attente`,nav:'reqs'});
   const so=state.signals.filter(s=>s.status!=='Clôturé').length;if(so)out.push({t:'soon',txt:`${so} signalement(s) ouvert(s)`,nav:'sigs'});
-  {const S=erStats();if(S.late+S.bad)out.push({t:'late',txt:`EPI suivis : ${S.late} examen(s) échu(s), ${S.bad} à remplacer ou hors service`,nav:'eritems'});else if(S.soon)out.push({t:'soon',txt:`EPI suivis : ${S.soon} examen(s) dans les ${ER_SOON} jours`,nav:'eritems'})}
+  {const S=erStats();if(S.late+S.bad)out.push({t:'late',txt:`EPI suivis : ${S.late} examen(s) échu(s), ${S.bad} à remplacer ou hors service`,nav:'eritems'});else if(S.soon)out.push({t:'soon',txt:`EPI suivis : ${S.soon} examen(s) dans les ${ER_SOON} jours`,nav:'eritems'});const K=erStockStats();if(K.low.length)out.push({t:'soon',txt:`Stock EPI : ${K.low.length} article(s) sous le seuil`,nav:'erstock'})}
   return out}
 function homeTiles(){const m=ym(today());const defs=ctlDefs();const tot=defs.reduce((a,d)=>a+ctlSitesIn(d,m).length,0),done=defs.reduce((a,d)=>a+ctlSitesIn(d,m).filter(s=>['ok','inc'].includes(d.status(s.id,m).state)).length,0);
   const late=state.actions.filter(a=>situation(a)==='En retard').length,open=state.actions.filter(a=>a.status!=='Clôturée').length;const dl=ctlDeadlines();const past=dl.filter(x=>x.st!=='soon').length;
@@ -3423,7 +3425,7 @@ function vEpiReg(){const S=erStats();setHeader('Registre EPI','Catalogue global 
   $('#app').innerHTML=`<div class="stack">
    ${erTiles([{n:S.ok,l:'autorisés à la commande',s:S.models+' modèle(s) au catalogue',c:'var(--ok)',nav:'ercat'},{n:S.incomplete,l:'dossiers incomplets',s:'avis CPPT, IX.2-13, notice',c:S.incomplete?'var(--warn)':'var(--ok)',nav:'ercat'},{n:S.items,l:'EPI suivis',s:S.free+' non attribué(s)',nav:'eritems'},{n:S.soon+S.late,l:'examens à faire',s:S.late+' échu(s)',c:S.late?'var(--nok)':S.soon?'var(--warn)':'var(--ok)',nav:'eritems'},{n:S.bad,l:'à remplacer ou HS',s:S.todo+' à vérifier',c:S.bad?'var(--nok)':'var(--ok)',nav:'eritems'},{n:S.orders,l:'commandes en cours',s:state.epiOrders.length+' au total',nav:'erords'}])}
    <button class="btn primary big" data-act="erordnew">${ico('epi',22)}Commander des EPI</button>
-   <div class="row"><button class="btn grow" data-nav="ercat" style="min-height:64px">Catalogue · ${state.epiCat.length}</button><button class="btn grow" data-nav="eritems" style="min-height:64px">EPI suivis · ${S.items}</button><button class="btn grow" data-nav="erords" style="min-height:64px">Commandes · ${state.epiOrders.length}</button></div>
+   <div class="row"><button class="btn grow" data-nav="erstock" style="min-height:64px">Stock · ${(()=>{const K=erStockStats();return erEur(K.value)+(K.low.length?' · '+K.low.length+' sous le seuil':'')})()}</button><button class="btn grow" data-nav="ercat" style="min-height:64px">Catalogue · ${state.epiCat.length}</button><button class="btn grow" data-nav="eritems" style="min-height:64px">EPI suivis · ${S.items}</button><button class="btn grow" data-nav="erords" style="min-height:64px">Commandes · ${state.epiOrders.length}</button></div>
    ${att.length?`<div class="card stack" style="gap:4px"><b>À traiter</b>${att.slice(0,10).map(([i,s])=>`<button class="todo" data-act="eriopen" data-id="${i.id}"><span class="dot ${erTone(s)==='late'?'late':'soon'}"></span><span class="grow">${esc(i.num)} · ${esc(i.nature||'')} ${esc(i.brand||'')} · ${esc(erSiteName(i.site))}${erNext(i)?' · examen '+fmt(erNext(i)):''}</span>${erPill(s)}</button>`).join('')}${att.length>10?`<span class="hint">… et ${att.length-10} autre(s)</span>`:''}</div>`:''}
    <div class="card stack" style="gap:8px"><b>Registre Excel et catalogue</b><span class="hint">Le registre est global, pour toute l’entreprise. L’import fusionne le fichier du serveur : rien n’est supprimé.</span>
     <div class="row" style="flex-wrap:wrap"><button class="btn grow" data-act="erimp">Importer le registre Excel</button><button class="btn grow" data-act="erxl">Exporter le registre Excel</button><button class="btn grow" data-act="ercatpdf">Catalogue PDF (responsables)</button></div>
@@ -3452,7 +3454,8 @@ function vErModel(){const m=state.epiCat.find(x=>x.id===viewArg);if(!m)return go
     <div class="row">${fld('type','Type','Gants, casque, harnais…')}${fld('brand','Marque')}${fld('model','Modèle / référence')}</div>
     <div class="row">${fld('norm','Norme(s) EN','EN 388, EN 397…')}<div class="field"><label>Catégorie UE</label>${erSel('data-erm="cat"',m.cat,['I','II','III'])}</div><div class="field"><label>Suivi individuel</label>${erSel('data-erm="ind"',m.ind,['Oui','Non'])}</div></div>
     ${fld('risks','Risques couverts')}${fld('posts','Postes concernés (fiches EPI)')}${fld('sizes','Tailles disponibles','S, M, L, XL…')}</div>
-   <div class="card stack"><b>Achat</b><div class="row">${fld('supplier','Fournisseur')}${fld('ref','Réf. fournisseur')}${fld('price','Prix unitaire (€ HTVA)','','number')}</div>${fld('life','Durée de vie / remplacement','5 ans, à chaque usure…')}</div>
+   <div class="card stack"><b>Achat</b><div class="row">${fld('supplier','Fournisseur')}${fld('ref','Réf. fournisseur')}</div>${fld('life','Durée de vie / remplacement','5 ans, à chaque usure…')}</div>
+   ${erModelStockHTML(m)}
    <div class="card stack"><b>Dossier (Code du bien-être, livre IX titre 2)</b>
     <div class="row">${fld('cppt','Avis préalable du CPPT (IX.2-11)','','date')}${fld('ms','Rapport avant mise en service (IX.2-13)','','date')}<div class="field"><label>Notice d’instruction (IX.2-23)</label>${erSel('data-erm="notice"',m.notice,['Oui','Non'])}</div></div>
     ${erDossier(m).length?`<span class="hint" style="color:var(--warn)">Manque : ${esc(erDossier(m).join(', '))}</span>`:'<span class="hint" style="color:var(--ok)">Dossier complet</span>'}</div>
@@ -3503,12 +3506,17 @@ function vErItem(){const i=state.epiItems.find(x=>x.id===viewArg);if(!i)return g
 
 /* ---------- commandes ---------- */
 function erDraft(){return state.epiOrders.find(o=>o.id===viewArg)||state.epiOrders.find(o=>o.status==='Brouillon')}
+function erOrdCtl(o,m,done){const sz=erSizes(m);const K=erStockCalc();const L=(o.lines||[]).filter(l=>l.code===m.code);
+  if(done)return L.filter(l=>+l.qty>0).map(l=>`<span>Quantité : <b>${+l.qty}</b>${l.size?' · taille '+esc(l.size):''}${l.rec?' · reçu '+l.rec:''}</span>`).join('')||'<span class="hint">—</span>';
+  const ctl=(s,q)=>`<button class="btn small" data-act="erqm" data-v="${esc(m.code)}" ${s!=null?`data-s="${esc(s)}"`:''}>−</button><b style="min-width:28px;text-align:center">${q}</b><button class="btn small" data-act="erqp" data-v="${esc(m.code)}" ${s!=null?`data-s="${esc(s)}"`:''}>+</button>`;
+  if(sz.length)return `<div class="stack" style="gap:4px">${sz.map(s=>{const l=L.find(x=>(x.size||'')===s)||{};const st=K[erKey(m.code,s)];return `<div class="row" style="gap:6px;align-items:center"><b style="min-width:46px">${esc(s)}</b>${ctl(s,+l.qty||0)}<span class="hint">stock ${st?st.qty:0}</span></div>`}).join('')}</div>`;
+  const l=L[0]||{};const st=K[erKey(m.code,'')];return `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">${ctl(null,+l.qty||0)}<span class="hint">stock ${st?st.qty:0}</span></div>`}
 function vErOrder(){const o=erDraft();if(!o)return go('erords');const done=o.status!=='Brouillon';setHeader(done?'Commande '+o.num:'Commander des EPI',done?fmt(o.date)+' · '+erSiteName(o.site):'Catalogue des EPI autorisés');
   const ok=state.epiCat.filter(erOk);const q=habNorm(sessionFilter.erordq||'');const line=c=>(o.lines||[]).find(l=>l.code===c);const N=(o.lines||[]).filter(l=>+l.qty>0);
   let list='';if(!ok.length)list='<div class="card hint">Aucun modèle n’est « Autorisé à la commande ». Ouvre le catalogue et passe les modèles validés à ce statut.</div>';
   else for(const fam of ER_FAM){const G=ok.filter(m=>m.fam===fam&&(!q||habNorm([m.name,m.brand,m.model,m.code,m.norm].join(' ')).includes(q)));if(!G.length)continue;list+=`<div class="lbl">${esc(fam)}</div>`;
     list+=G.map(m=>{const l=line(m.code)||{};return `<div class="card row" style="gap:10px;align-items:center;padding:10px">${m.photo?`<img data-photo="${m.photo}" alt="" style="width:56px;height:56px;object-fit:contain;flex:none;background:#fff;border-radius:6px">`:''}<div class="grow stack" style="gap:2px"><b>${esc(m.name||'')}</b><span class="hint">${esc([m.code,m.brand,m.model,m.norm].filter(Boolean).join(' · '))}${m.price?' · '+erEur(m.price):''}</span>
-      ${!done?`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="btn small" data-act="erqm" data-v="${esc(m.code)}">−</button><b style="min-width:28px;text-align:center">${+l.qty||0}</b><button class="btn small" data-act="erqp" data-v="${esc(m.code)}">+</button>${m.sizes||l.size?`<input data-ersz="${esc(m.code)}" value="${esc(l.size||'')}" placeholder="Taille${m.sizes?' ('+esc(m.sizes)+')':''}" style="max-width:170px">`:''}</div>`:`<span>Quantité : <b>${+l.qty||0}</b>${l.size?' · taille '+esc(l.size):''}</span>`}</div></div>`}).join('')}
+      ${erOrdCtl(o,m,done)}</div></div>`}).join('')}
   $('#app').innerHTML=`<div class="stack">
    <div class="card stack"><span class="lbl">Site</span><div class="chips">${state.sites.map(x=>`<button type="button" class="chip" data-act="erosite" data-v="${esc(x.id)}" aria-pressed="${o.site===x.id}" ${done?'disabled':''}>${esc(x.name)}</button>`).join('')}</div>
     <div class="row"><div class="field"><label>Demandeur</label><input data-ero="who" value="${esc(o.who||'')}" placeholder="Prénom N." ${done?'disabled':''}></div><div class="field"><label>Date</label><input type="date" data-ero="date" value="${esc(o.date)}" ${done?'disabled':''}></div></div>
@@ -3523,10 +3531,10 @@ function vErOrders(){const f=sessionFilter.erof||'';setHeader('Commandes d’EPI
   $('#app').innerHTML=`<div class="stack">${dr?`<button class="card row" data-act="eroopen" data-id="${dr.id}" style="border-color:var(--brand);text-align:left"><b class="grow">Commande en préparation</b><span class="pill warn">Reprendre</span></button>`:''}
    <button class="btn primary" data-act="erordnew">Nouvelle commande</button>
    <div class="chips"><button class="chip" data-act="erof" data-v="" aria-pressed="${!f}">Toutes</button>${ER_OST.map(s=>`<button class="chip" data-act="erof" data-v="${s}" aria-pressed="${f===s}">${s}</button>`).join('')}</div>
-   ${L.length?L.map(o=>`<div class="act"><div class="m"><b>${esc(o.num)} · ${esc(erSiteName(o.site))} · ${fmt(o.date)}</b><span>${(o.lines||[]).filter(l=>+l.qty>0).map(l=>+l.qty+' × '+esc(l.name)).join(', ')}</span><span class="hint">${esc(o.who||'')}${erOrderTotal(o)?' · '+erEur(erOrderTotal(o))+' HTVA':''}</span>
+   ${L.length?L.map(o=>`<div class="act"><div class="m"><b>${esc(o.num)} · ${esc(erSiteName(o.site))} · ${fmt(o.date)}</b><span>${(o.lines||[]).filter(l=>+l.qty>0).map(l=>+l.qty+' × '+esc(l.name)+(l.size?' '+esc(l.size):'')+(l.rec?' (reçu '+l.rec+')':'')).join(', ')}</span><span class="hint">${esc(o.who||'')}${erOrderTotal(o)?' · '+erEur(erOrderTotal(o))+' HTVA':''}</span>
      <div class="chips">${ER_OST.map(s=>`<button class="chip" data-act="eroset" data-id="${o.id}" data-v="${s}" aria-pressed="${o.status===s}">${s}</button>`).join('')}</div>
      <div class="field"><label>N° bon de commande (IX.2-12)</label><input data-eropo="${o.id}" value="${esc(o.po||'')}"></div></div>
-     <div class="row"><button class="btn small" data-act="eroopen" data-id="${o.id}">Ouvrir</button><button class="btn small" data-act="eropdf" data-id="${o.id}">PDF</button><button class="btn small danger" data-act="erodel" data-id="${o.id}">Supprimer</button></div></div>`).join(''):'<div class="card hint">Aucune commande.</div>'}
+     <div class="row">${(o.status==='Demandée'||o.status==='Commandée')?`<button class="btn small primary" data-act="errec" data-id="${o.id}">Réceptionner</button>`:''}<button class="btn small" data-act="eroopen" data-id="${o.id}">Ouvrir</button><button class="btn small" data-act="eropdf" data-id="${o.id}">PDF</button><button class="btn small danger" data-act="erodel" data-id="${o.id}">Supprimer</button></div></div>`).join(''):'<div class="card hint">Aucune commande.</div>'}
    <div class="hint" id="dl-msg"></div><button class="btn" data-nav="epireg">Retour au registre</button></div>`}
 
 /* ---------- saisies ---------- */
@@ -3547,7 +3555,7 @@ function erChange(t){if(t.id==='erxlin'){const f=t.files[0];t.value='';if(f)erIm
   if(t.dataset&&(t.dataset.erm||t.dataset.eri)&&t.tagName==='SELECT'){if(t.dataset.erm)keepScroll(vErModel);else keepScroll(vErItem);return true}
   if(t.dataset&&(t.dataset.erm==='cppt'||t.dataset.erm==='ms')){keepScroll(vErModel);return true}
   return false}
-function erLine(o,code){o.lines=o.lines||[];let l=o.lines.find(x=>x.code===code);if(!l){const m=erModel(code)||{};l={code,name:m.name||code,brand:m.brand||'',model:m.model||'',norm:m.norm||'',qty:0,size:'',price:m.price===''||m.price==null?'':+m.price};o.lines.push(l)}return l}
+function erLine(o,code,size){o.lines=o.lines||[];let l=o.lines.find(x=>x.code===code&&(size==null||(x.size||'')===(size||'')));if(!l){const m=erModel(code)||{};l={code,name:m.name||code,brand:m.brand||'',model:m.model||'',norm:m.norm||'',qty:0,size:size||'',price:m.price===''||m.price==null?'':+m.price};o.lines.push(l)}return l}
 function erNewItem(){return{id:uid(),num:'',cat:'',fam:'Protection contre les chutes',nature:'Harnais',brand:'',type:'',serial:'',vid:'',year:'',since:'',eol:'',site:sessionFilter.erisite||'',holder:'',holderDate:'',planned:'',retired:'',note:''}}
 async function erClick(act,b){if(!/^(er[a-z])/.test(act)||act==='erase')return false;const m=state.epiCat.find(x=>x.id===viewArg),it=state.epiItems.find(x=>x.id===viewArg);
   switch(act){
@@ -3578,13 +3586,13 @@ async function erClick(act,b){if(!/^(er[a-z])/.test(act)||act==='erase')return f
    case 'erordnew':{let o=state.epiOrders.find(x=>x.status==='Brouillon');if(!o){o={id:uid(),num:'',date:today(),site:'',who:state.settings.erWho||'',note:'',lines:[],status:'Brouillon',po:''};state.epiOrders.push(o);save()}sessionFilter.erordq='';go('erord',o.id);return true}
    case 'eroopen':go('erord',b.dataset.id);return true;
    case 'erosite':{const o=erDraft();if(o&&o.status==='Brouillon'){o.site=b.dataset.v;save();keepScroll(vErOrder)}return true}
-   case 'erqp':case 'erqm':{const o=erDraft();if(!o||o.status!=='Brouillon')return true;const l=erLine(o,b.dataset.v);l.qty=Math.max(0,(+l.qty||0)+(act==='erqp'?1:-1));save();keepScroll(vErOrder);return true}
+   case 'erqp':case 'erqm':{const o=erDraft();if(!o||o.status!=='Brouillon')return true;const l=erLine(o,b.dataset.v,b.dataset.s!=null?b.dataset.s:null);l.qty=Math.max(0,(+l.qty||0)+(act==='erqp'?1:-1));save();keepScroll(vErOrder);return true}
    case 'erodrop':{const o=erDraft();if(o&&o.status==='Brouillon'&&await confirmBox('Abandonner cette commande ?','Abandonner')){state.epiOrders=state.epiOrders.filter(x=>x!==o);save();go('epireg')}return true}
    case 'erosend':{const o=erDraft();if(!o)return true;o.lines=(o.lines||[]).filter(l=>+l.qty>0);if(!o.site){toast('Choisis le site.');return true}if(!o.lines.length){toast('Ajoute au moins un article.');return true}if(!(o.who||'').trim()){toast('Indique le demandeur.');return true}
      const y=(o.date||today()).slice(0,4);const k='erN'+y;const n=(state.settings[k]||0)+1;state.settings[k]=n;o.num=`CDE-${y}-${String(n).padStart(3,'0')}`;o.status='Demandée';save();go('erord',o.id);await erOrderShare(o);return true}
    case 'eropdf':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o)await erOrderShare(o);return true}
    case 'erof':sessionFilter.erof=b.dataset.v;vErOrders();return true;
-   case 'eroset':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o){o.status=b.dataset.v;if(o.status==='Livrée')o.delivered=o.delivered||today();save();keepScroll(vErOrders)}return true}
+   case 'eroset':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o&&b.dataset.v==='Livrée'&&(o.lines||[]).some(l=>+l.qty>0&&(+l.rec||0)<+l.qty)){sessionFilter.errec=null;go('errec',o.id);return true}if(o){o.status=b.dataset.v;if(o.status==='Livrée')o.delivered=o.delivered||today();save();keepScroll(vErOrders)}return true}
    case 'erodel':{const o=state.epiOrders.find(x=>x.id===b.dataset.id);if(o&&await confirmBox(`Supprimer la commande ${o.num} ?`,'Supprimer')){state.epiOrders=state.epiOrders.filter(x=>x!==o);save();keepScroll(vErOrders)}return true}
    case 'erimp':$('#erxlin').click();return true;
    case 'erxl':{try{await saveFile(`${today()}_Registre_Tous sites_EPI.xlsx`,new Blob([buildErWorkbook()],{type:XLSX_T}))}catch(e){console.error(e);toast("L'Excel n'a pas pu être créé.")}return true}
@@ -3650,7 +3658,28 @@ function buildErWorkbook(){xlStyles();const S=erStats();const T=today();const d=
   const O=XS('Commandes',[12,11,11,14,10,34,8,8,11,11,12,14,30,20],FAM.pilot);O.banner('Commandes d’EPI','Une ligne par article · plusieurs lignes peuvent porter le même N° de commande');const h5=O.head(['N° commande','Date','Site','Demandeur','Code catalogue','Désignation','Taille','Quantité','Prix unitaire (€ HTVA)','Total (€ HTVA)','Statut','N° bon de commande','Remarque','Famille'],32);
   for(const o of state.epiOrders.filter(x=>x.status!=='Brouillon').sort((a,b)=>a.date<b.date?-1:1))for(const l of (o.lines||[]).filter(x=>+x.qty>0)){const m=erModel(l.code)||{};const p=l.price!==''&&l.price!=null;O.row([{v:o.num,s:X.bold},d(o.date),{v:erSiteName(o.site),s:X.txt},{v:o.who||'',s:X.txt},{v:l.code,s:X.num},{v:l.name||m.name||'',s:X.txt},{v:l.size||'',s:X.num},{v:+l.qty,s:X.num},p?{v:+l.price,s:X.num}:{v:'',s:X.num},p?{v:Math.round(l.qty*l.price*100)/100,s:X.num}:{v:'',s:X.num},{v:o.status,s:o.status==='Livrée'?X.greenc:o.status==='Annulée'?X.na:X.yellow},{v:o.po||'',s:X.txt},{v:o.note||'',s:X.txt},{v:m.fam||'',s:X.txt}])}
   O.sh.freeze={row:h5+1,col:1};
-  return workbookZip([D.sh,C.sh,I.sh,E.sh,A.sh,O.sh])}
+  const K=erStockStats();const Y=today().slice(0,4);
+  D.tiles([{l:'Valeur du stock (€)',v:Math.round(K.value*100)/100},{l:'Articles sous le seuil',v:K.low.length,tone:K.low.length?'red':''},{l:'Sorties du mois (pièces)',v:erSum(K.outM,x=>x.qty)},{l:'Sorties du mois (€)',v:Math.round(erSum(K.outM,x=>x._v)*100)/100},{l:'Sorties de l’année (€)',v:Math.round(erSum(K.outY,x=>x._v)*100)/100},{l:'Achats de l’année (€)',v:Math.round(K.buyY*100)/100}]);
+  const ST=XS('Stock',[10,34,22,9,10,12,13,9,14],FAM.doc);ST.banner('Stock des EPI',`Stock unique · valeur au prix moyen pondéré · situation au ${fmt(today())}`);
+  const h6=ST.head(['Code','Désignation','Famille','Taille','Quantité','Prix moyen (€)','Valeur (€)','Seuil','Alerte'],32);
+  for(const x of K.L.filter(x=>x.m).sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{numeric:true})||erSizes(a.m).indexOf(a.size)-erSizes(b.m).indexOf(b.size)))
+    ST.row([{v:x.code,s:X.bold},{v:x.m.name||'',s:X.txt},{v:x.m.fam||'',s:X.txt},{v:x.size||'',s:X.num},{v:x.qty,s:x.qty<0?X.red:X.num},{v:Math.round(x.pmp*100)/100,s:X.num},{v:x.qty>0?x.val:0,s:X.num},x.min!=null?{v:x.min,s:X.num}:{v:'',s:X.num},{v:x.low?'Sous le seuil':'',s:x.low?X.red:X.txt}]);
+  ST.row([{v:'Total',s:X.bold},{v:'',s:X.txt},{v:'',s:X.txt},{v:'',s:X.txt},{v:K.L.reduce((s,x)=>s+(x.qty>0?x.qty:0),0),s:X.bold},{v:'',s:X.txt},{v:Math.round(K.value*100)/100,s:X.bold},{v:'',s:X.txt},{v:'',s:X.txt}]);ST.sh.freeze={row:h6+1,col:2};
+  const MV=XS('Mouvements',[11,11,10,32,9,9,12,12,14,16,18,14,16,30],FAM.act);MV.banner('Mouvements de stock','Entrées, sorties, retours, pertes et inventaires · une ligne par mouvement');
+  const h7=MV.head(['Date','Type','Code','Désignation','Taille','Quantité','Prix unitaire (€)','Valeur (€)','Site','Travailleur','Fournisseur','N° commande','N° BL / facture','Remarque'],32);
+  for(const x of state.epiStock.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.seq||0)-(b.seq||0))){const m=erModel(x.code)||{};
+    MV.row([d(x.date),{v:x.type,s:x.type==='Sortie'||x.type==='Perte'?X.yellow:x.type==='Entrée'?X.greenc:X.txt},{v:x.code,s:X.num},{v:m.name||'',s:X.txt},{v:x.size||'',s:X.num},{v:+x.qty||0,s:X.num},{v:Math.round((x.type==='Entrée'?+x.price||0:x._u||0)*100)/100,s:X.num},{v:x.type==='Inventaire'?Math.round((x._diff||0)*(x._u||0)*100)/100:x.type==='Entrée'?Math.round((+x.qty||0)*(+x.price||0)*100)/100:x._v||0,s:X.num},{v:x.site?erSiteName(x.site):'',s:X.txt},{v:x.who||'',s:X.txt},{v:x.supplier||'',s:X.txt},{v:x.order||'',s:X.txt},{v:x.ref||'',s:X.txt},{v:(x.type==='Inventaire'?'Écart '+((x._diff||0)>0?'+':'')+(x._diff||0)+(x.note?' · ':''):'')+(x.note||''),s:X.txt}])}
+  MV.sh.freeze={row:h7+1,col:2};
+  const PR=XS('Prix',[10,34,12,12,18,22],FAM.doc);PR.banner('Historique des prix','Chaque changement de prix d’un article, avec sa date et son origine');const h8=PR.head(['Code','Désignation','Date','Prix (€ HTVA)','Fournisseur','Origine'],32);
+  for(const m of state.epiCat)for(const p of erPrices(m))PR.row([{v:m.code,s:X.bold},{v:m.name||'',s:X.txt},d(p.date),{v:p.price,s:X.num},{v:p.supplier||'',s:X.txt},{v:p.src||'',s:X.txt}]);PR.sh.freeze={row:h8+1,col:2};
+  const MO=['01','02','03','04','05','06','07','08','09','10','11','12'];const CS=XS('Consommation',[16,...MO.map(()=>9),11],FAM.pilot);CS.banner('Consommation d’EPI '+Y,'Valeur des sorties par site et par mois (€, prix moyen pondéré)');
+  CS.head(['Site',...MO.map(m=>MONTH_FULL[+m-1].slice(0,4)+'.'),'Total'],28);const sitesU=[...new Set(K.outY.map(x=>x.site||''))];
+  for(const sid of sitesU){const row=MO.map(m=>Math.round(erSum(K.outY.filter(x=>(x.site||'')===sid&&x.date.slice(5,7)===m),x=>x._v)*100)/100);CS.row([{v:sid?erSiteName(sid):'Sans site',s:X.bold},...row.map(v=>({v,s:X.num})),{v:Math.round(row.reduce((a,b)=>a+b,0)*100)/100,s:X.bold}])}
+  if(sitesU.length){const row=MO.map(m=>Math.round(erSum(K.outY.filter(x=>x.date.slice(5,7)===m),x=>x._v)*100)/100);CS.row([{v:'Total',s:X.bold},...row.map(v=>({v,s:X.bold})),{v:Math.round(row.reduce((a,b)=>a+b,0)*100)/100,s:X.bold}])}
+  const DT=XS('Dotations',[18,12,11,32,9,9,12],FAM.act);DT.banner('Dotations par travailleur','EPI remis à chaque travailleur (sorties nominatives) · prénom + initiale');const h9=DT.head(['Travailleur','Site','Date','Article','Taille','Quantité','Valeur (€)'],32);
+  for(const x of state.epiStock.filter(x=>(x.type==='Sortie'||x.type==='Retour')&&x.who).sort((a,b)=>String(a.who).localeCompare(String(b.who))||(a.date<b.date?-1:1))){const m=erModel(x.code)||{};DT.row([{v:x.who,s:X.bold},{v:x.site?erSiteName(x.site):'',s:X.txt},d(x.date),{v:(x.type==='Retour'?'Retour · ':'')+(m.name||x.code),s:X.txt},{v:x.size||'',s:X.num},{v:(x.type==='Retour'?-1:1)*(+x.qty||0),s:X.num},{v:(x.type==='Retour'?-1:1)*(x._v||0),s:X.num}])}
+  DT.sh.freeze={row:h9+1,col:1};
+  return workbookZip([D.sh,ST.sh,C.sh,I.sh,E.sh,A.sh,O.sh,MV.sh,PR.sh,CS.sh,DT.sh])}
 
 /* ---------- import du registre Excel (fusion, rien n'est supprimé) ---------- */
 async function erImport(file){try{const SH=await habReadSheets(await file.arrayBuffer());const n={cat:0,catu:0,it:0,itu:0,ex:0,mv:0,or:0};
@@ -3671,9 +3700,229 @@ async function erImport(file){try{const SH=await habReadSheets(await file.arrayB
   const O=tbl('Commandes','N° commande');if(O)for(const r of O.rows){const num=s(r[0]),code=s(g(O,r,'Code catalogue'));if(!num||!code)continue;let o=state.epiOrders.find(x=>x.num===num);if(!o){o={id:uid(),num,date:habDate(g(O,r,'Date'))||today(),site:erFindSite(g(O,r,'Site')),who:s(g(O,r,'Demandeur')),note:s(g(O,r,'Remarque')),lines:[],status:s(g(O,r,'Statut'))||'Demandée',po:s(g(O,r,'N° bon de commande'))};state.epiOrders.push(o);n.or++}
     else{const st=s(g(O,r,'Statut'));if(st)o.status=st;const po=s(g(O,r,'N° bon de commande'));if(po)o.po=po}
     const size=s(g(O,r,'Taille'));if(!o.lines.some(l=>l.code===code&&(l.size||'')===size)){const m=erModel(code)||{};const p=g(O,r,'Prix unitaire (€ HTVA)');o.lines.push({code,name:s(g(O,r,'Désignation'))||m.name||code,brand:m.brand||'',model:m.model||'',norm:m.norm||'',qty:+g(O,r,'Quantité')||0,size,price:p!==''&&p!=null&&!isNaN(+p)?+p:''})}}
+  const MVt=tbl('Mouvements','Date');let nmv=0;if(MVt)for(const r of MVt.rows){const dd=habDate(r[0]),type=s(g(MVt,r,'Type')),code=s(g(MVt,r,'Code'));if(!dd||!ER_MVT.includes(type)||!code)continue;
+    const o={date:dd,type,code,size:s(g(MVt,r,'Taille')),qty:+g(MVt,r,'Quantité')||0,price:type==='Entrée'?(+g(MVt,r,'Prix unitaire (€)')||0):'',site:erFindSite(g(MVt,r,'Site')),who:s(g(MVt,r,'Travailleur')),supplier:s(g(MVt,r,'Fournisseur')),order:s(g(MVt,r,'N° commande')),ref:s(g(MVt,r,'N° BL / facture')),note:s(g(MVt,r,'Remarque')).replace(/^Écart [^·]*(· )?/,'')};
+    const k=[o.date,o.type,o.code,o.size,o.qty,o.who,o.site,o.order].join('|');if(state.epiStock.some(x=>[x.date,x.type,x.code,x.size||'',+x.qty,x.who||'',x.site||'',x.order||''].join('|')===k))continue;erMv(o);nmv++}
+  const PRt=tbl('Prix','Code');if(PRt)for(const r of PRt.rows){const m=erModel(s(r[0]));const p=g(PRt,r,'Prix (€ HTVA)');if(!m||p===''||p==null||isNaN(+p))continue;const P=erPrices(m);const dd=habDate(g(PRt,r,'Date'))||'';if(P.some(x=>(x.date||'')===dd&&+x.price===+p))continue;P.push({date:dd,price:+p,supplier:s(g(PRt,r,'Fournisseur')),src:s(g(PRt,r,'Origine'))});P.sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);m.price=P[P.length-1].price}
+  const STt=tbl('Stock','Code');if(STt)for(const r of STt.rows){const m=erModel(s(r[0]));const mn=g(STt,r,'Seuil');if(!m||mn===''||mn==null||isNaN(+mn))continue;m.mins=m.mins||{};m.mins[s(g(STt,r,'Taille'))]=+mn}
+  if(nmv)n.mv2=nmv;
   if(!C&&!I)throw new Error('Onglets « Catalogue » et « EPI suivis » introuvables : ce n’est pas le registre EPI.');
-  save();toast(`Registre importé : ${n.cat} modèle(s) ajouté(s), ${n.catu} mis à jour · ${n.it} EPI ajouté(s), ${n.itu} mis à jour · ${n.ex} examen(s) · ${n.mv} attribution(s)${n.or?' · '+n.or+' commande(s)':''}`);vEpiReg()}
+  save();toast(`Registre importé : ${n.cat} modèle(s) ajouté(s), ${n.catu} mis à jour · ${n.it} EPI ajouté(s), ${n.itu} mis à jour · ${n.ex} examen(s) · ${n.mv} attribution(s)${n.or?' · '+n.or+' commande(s)':''}${n.mv2?' · '+n.mv2+' mouvement(s) de stock':''}`);vEpiReg()}
  catch(e){console.error(e);toast(e.message&&e.message.length<140?e.message:"Le fichier n'a pas pu être lu.")}}
+
+
+/* ===================== REGISTRE EPI · STOCK (stock unique, prix moyen pondéré, historique des prix) ===================== */
+const ER_MVT=['Sortie','Entrée','Retour','Perte','Inventaire'];
+function erSizes(m){return String((m&&m.sizes)||'').split(/[,;\/]/).map(x=>x.trim()).filter(Boolean)}
+function erKey(code,size){return code+'|'+(size||'')}
+function erLabel(code,size){const m=erModel(code);return (m?m.name||code:code)+(size?' · '+size:'')}
+function erPrices(m){if(!m.prices){m.prices=[];if(m.price!==''&&m.price!=null&&!isNaN(+m.price))m.prices.push({date:'',price:+m.price,supplier:m.supplier||'',src:'Catalogue'})}return m.prices}
+function erPriceSet(m,price,date,supplier,src){price=Math.round((+price)*100)/100;if(isNaN(price))return;const P=erPrices(m);const last=P[P.length-1];if(!last||last.price!==price||((supplier||'')&&last.supplier!==supplier))P.push({date:date||today(),price,supplier:supplier||'',src:src||''});m.price=price;if(supplier)m.supplier=m.supplier||supplier}
+function erStockCalc(){const S={};const L=state.epiStock.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.seq||0)-(b.seq||0));
+  for(const m of state.epiCat){if(m.status==='Retiré')continue;const sz=erSizes(m);for(const s of (sz.length?sz:[''])){const k=erKey(m.code,s);S[k]=S[k]||{code:m.code,size:s,qty:0,val:0,lastP:+m.price||0}}}
+  for(const mv of L){const k=erKey(mv.code,mv.size);const x=S[k]=S[k]||{code:mv.code,size:mv.size||'',qty:0,val:0,lastP:0};const q=+mv.qty||0;const u=x.qty>0?x.val/x.qty:x.lastP;
+    if(mv.type==='Entrée'){x.qty+=q;x.val+=q*(+mv.price||0);x.lastP=+mv.price||x.lastP;mv._u=+mv.price||0}
+    else if(mv.type==='Retour'){x.qty+=q;x.val+=q*u;mv._u=u}
+    else if(mv.type==='Sortie'||mv.type==='Perte'){mv._u=u;x.qty-=q;x.val-=q*u}
+    else if(mv.type==='Inventaire'){mv._diff=q-x.qty;mv._u=u;x.val+=mv._diff*u;x.qty=q}
+    if(x.qty<=0)x.val=x.qty<0?x.qty*u:0;mv._v=Math.round(q*(mv._u||0)*100)/100}
+  for(const x of Object.values(S)){x.val=Math.round(x.val*100)/100;x.pmp=x.qty>0?x.val/x.qty:x.lastP;const m=erModel(x.code);x.min=m&&m.mins&&m.mins[x.size]!=null&&m.mins[x.size]!==''?+m.mins[x.size]:null;x.low=x.min!=null&&x.qty<=x.min;x.m=m}
+  return S}
+function erStockStats(){const S=erStockCalc();const L=Object.values(S);const T=today(),M=T.slice(0,7),Y=T.slice(0,4);const out=state.epiStock.filter(x=>x.type==='Sortie');
+  return{S,L,value:L.reduce((s,x)=>s+(x.qty>0?x.val:0),0),low:L.filter(x=>x.low),outM:out.filter(x=>(x.date||'').slice(0,7)===M),outY:out.filter(x=>(x.date||'').slice(0,4)===Y),
+   buyY:state.epiStock.filter(x=>x.type==='Entrée'&&(x.date||'').slice(0,4)===Y).reduce((s,x)=>s+(+x.qty||0)*(+x.price||0),0)}}
+function erSum(L,f){return L.reduce((s,x)=>s+(+f(x)||0),0)}
+function erWorkerNames(){const set=new Set();for(const w of state.workers||[])if(w.first||w.last)set.add([w.first,w.last?w.last[0].toUpperCase()+'.':''].filter(Boolean).join(' '));for(const i of state.epiItems)if(i.holder)set.add(i.holder);for(const x of state.epiStock)if(x.who)set.add(x.who);return [...set].sort()}
+function erWorkerSite(name){const w=(state.workers||[]).find(w=>[w.first,w.last?w.last[0].toUpperCase()+'.':''].filter(Boolean).join(' ')===name);return w?w.site||'':''}
+function erMv(o){state.settings.erSeq=(state.settings.erSeq||0)+1;const mv=Object.assign({id:uid(),seq:state.settings.erSeq,date:today(),type:'Sortie',code:'',size:'',qty:1,price:'',supplier:'',ref:'',site:'',who:'',order:'',note:''},o);state.epiStock.push(mv);return mv}
+
+/* ---------- vue Stock ---------- */
+function vErStock(){const K=erStockStats();setHeader('Stock d’EPI',`Stock unique · valeur au prix moyen pondéré · ${fmt(today())}`);
+  const fam=sessionFilter.erstf||'';const L=K.L.filter(x=>x.m&&(!fam||x.m.fam===fam)).sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{numeric:true})||erSizes(a.m).indexOf(a.size)-erSizes(b.m).indexOf(b.size));
+  const bySite={};for(const x of K.outY){const k=x.site||'';bySite[k]=bySite[k]||{q:0,v:0};bySite[k].q+=+x.qty||0;bySite[k].v+=x._v||0}
+  let list='';for(const f of [...ER_FAM,'']){const G=L.filter(x=>(x.m.fam||'')===f);if(!G.length)continue;list+=`<div class="lbl">${esc(f||'Sans famille')}</div>`;
+    list+=G.map(x=>`<div class="act" style="align-items:center"><div class="m" style="text-align:left;align-items:flex-start"><b>${esc(x.m.name||x.code)}${x.size?' · <span style="color:var(--brand)">'+esc(x.size)+'</span>':''}</b><span class="hint">${esc(x.code)} · PMP ${erEur(x.pmp)}${x.min!=null?' · seuil '+x.min:''}</span></div>
+     <div class="row" style="align-items:center;gap:10px"><div style="text-align:right;min-width:86px"><b style="font-size:20px;color:${x.qty<0||x.low?'var(--nok)':'var(--fg)'}">${x.qty}</b><div class="hint">${erEur(x.qty>0?x.val:0)}</div></div><button class="btn small" data-act="ermvq" data-v="${esc(x.code)}" data-s="${esc(x.size)}" data-t="Sortie">Sortie</button><button class="btn small" data-act="ermvq" data-v="${esc(x.code)}" data-s="${esc(x.size)}" data-t="Entrée">Entrée</button></div></div>`).join('')}
+  $('#app').innerHTML=`<div class="stack">
+   ${erTiles([{n:erEur(K.value),l:'valeur du stock',s:K.L.filter(x=>x.qty>0).length+' ligne(s) en stock'},{n:K.low.length,l:'sous le seuil',s:'à réapprovisionner',c:K.low.length?'var(--nok)':'var(--ok)'},{n:erSum(K.outM,x=>x.qty),l:'sorties du mois',s:erEur(erSum(K.outM,x=>x._v))},{n:erEur(K.buyY),l:'achats de l’année',s:erSum(K.outY,x=>x.qty)+' pièce(s) sorties'}])}
+   <div class="row" style="flex-wrap:wrap"><button class="btn primary grow" data-act="ermvq" data-t="Sortie" style="min-height:56px">Sortie d’EPI</button><button class="btn grow" data-act="ermvq" data-t="Entrée" style="min-height:56px">Entrée hors commande</button><button class="btn grow" data-nav="erinv" style="min-height:56px">Inventaire</button><button class="btn grow" data-nav="ermvs" style="min-height:56px">Mouvements · ${state.epiStock.length}</button></div>
+   ${K.low.length?`<div class="card stack" style="gap:4px;border-color:var(--nok)"><b style="color:var(--nok)">À réapprovisionner</b>${K.low.map(x=>`<span>${esc(erLabel(x.code,x.size))} : ${x.qty} en stock, seuil ${x.min}</span>`).join('')}<button class="btn small" data-act="erlowcde" style="align-self:flex-start">Préparer la commande</button></div>`:''}
+   <div class="chips"><button class="chip" data-act="erstf" data-v="" aria-pressed="${!fam}">Toutes familles</button>${ER_FAM.filter(f=>K.L.some(x=>x.m&&x.m.fam===f)).map(f=>`<button class="chip" data-act="erstf" data-v="${esc(f)}" aria-pressed="${fam===f}">${esc(f.split(' (')[0])}</button>`).join('')}</div>
+   ${list||'<div class="card hint">Aucun article au catalogue.</div>'}
+   ${Object.keys(bySite).length?`<div class="card stack" style="gap:4px"><b>Sorties de l’année par site</b>${Object.entries(bySite).sort((a,b)=>b[1].v-a[1].v).map(([s,o])=>`<div class="row"><span class="grow">${esc(s?erSiteName(s):'Sans site')}</span><span>${o.q} pièce(s)</span><b style="min-width:90px;text-align:right">${erEur(o.v)}</b></div>`).join('')}</div>`:''}
+   <button class="btn" data-nav="epireg">Retour au registre</button></div>`}
+
+/* ---------- saisie d'un mouvement ---------- */
+function erMvDraft(){return sessionFilter.ermvd=sessionFilter.ermvd||{type:'Sortie',code:'',size:'',qty:1,price:'',supplier:'',ref:'',dest:'worker',who:'',site:'',date:today(),note:'',count:0}}
+function vErMv(){const d=erMvDraft();const m=erModel(d.code);const sz=erSizes(m);const K=erStockCalc();const cur=m?K[erKey(d.code,d.size)]:null;const out=d.type==='Sortie'||d.type==='Retour';
+  setHeader(d.type==='Entrée'?'Entrée en stock':d.type==='Retour'?'Retour en stock':d.type==='Perte'?'Perte ou rebut':'Sortie d’EPI',d.count?d.count+' mouvement(s) enregistré(s)':'');
+  const models=state.epiCat.filter(x=>x.status!=='Retiré').sort((a,b)=>String(a.fam).localeCompare(String(b.fam))||String(a.name).localeCompare(String(b.name)));
+  $('#app').innerHTML=`<div class="stack"><div class="chips">${['Sortie','Entrée','Retour','Perte'].map(t=>`<button class="chip" data-act="ermvt" data-v="${t}" aria-pressed="${d.type===t}">${t}</button>`).join('')}</div>
+   <div class="card stack"><div class="field"><label>Article</label><select data-ermv="code"><option value="">— Choisir —</option>${ER_FAM.map(f=>{const G=models.filter(x=>x.fam===f);return G.length?`<optgroup label="${esc(f)}">${G.map(x=>`<option value="${esc(x.code)}" ${x.code===d.code?'selected':''}>${esc((x.name||x.code)+(x.brand?' · '+x.brand:'')+(x.model?' '+x.model:''))}</option>`).join('')}</optgroup>`:''}).join('')}${models.filter(x=>!ER_FAM.includes(x.fam)).map(x=>`<option value="${esc(x.code)}" ${x.code===d.code?'selected':''}>${esc(x.name||x.code)}</option>`).join('')}</select></div>
+    ${sz.length?`<span class="lbl">Taille</span><div class="chips">${sz.map(s=>`<button class="chip" data-act="ermvs" data-v="${esc(s)}" aria-pressed="${d.size===s}">${esc(s)} <small style="opacity:.7">(${(K[erKey(d.code,s)]||{qty:0}).qty})</small></button>`).join('')}</div>`:''}
+    ${cur?`<span class="hint">En stock : <b>${cur.qty}</b> · prix moyen ${erEur(cur.pmp)}${cur.min!=null?' · seuil '+cur.min:''}</span>`:''}
+    <div class="row"><div class="field"><label>Quantité</label><input type="number" min="1" step="1" data-ermv="qty" value="${esc(d.qty)}"></div><div class="field"><label>Date</label><input type="date" data-ermv="date" value="${esc(d.date)}"></div></div>
+    ${d.type==='Entrée'?`<div class="row"><div class="field"><label>Prix unitaire payé (€ HTVA)</label><input type="number" step="0.01" min="0" data-ermv="price" value="${esc(d.price!==''?d.price:(m&&m.price!==''&&m.price!=null?m.price:''))}"></div><div class="field"><label>Fournisseur</label><input data-ermv="supplier" value="${esc(d.supplier||(m&&m.supplier)||'')}"></div></div><div class="field"><label>N° de facture ou de bon de livraison</label><input data-ermv="ref" value="${esc(d.ref)}"></div>`:''}
+    ${out?`<span class="lbl">${d.type==='Retour'?'Rendu par':'Remis à'}</span><div class="chips"><button class="chip" data-act="ermvdest" data-v="worker" aria-pressed="${d.dest==='worker'}">Un travailleur</button><button class="chip" data-act="ermvdest" data-v="site" aria-pressed="${d.dest==='site'}">Un site (sans nom)</button></div>
+     ${d.dest==='worker'?`<div class="field"><label>Travailleur (prénom + initiale)</label><input list="er-wl" data-ermv="who" value="${esc(d.who)}" placeholder="Prénom N."><datalist id="er-wl">${erWorkerNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>`:''}`:''}
+    ${d.type!=='Entrée'?`<span class="lbl">Site</span><div class="chips">${state.sites.map(x=>`<button class="chip" data-act="ermvsite" data-v="${esc(x.id)}" aria-pressed="${d.site===x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
+    <div class="field"><label>Remarque</label><input data-ermv="note" value="${esc(d.note)}"></div></div>
+   <button class="btn primary big" data-act="ermvsave">Enregistrer</button><button class="btn" data-act="ermvsave" data-more="1">Enregistrer et saisir le suivant</button>
+   <button class="btn" data-act="ermvback">Retour au stock</button></div>`}
+
+/* ---------- inventaire ---------- */
+function vErInv(){const K=erStockCalc();const c=sessionFilter.erinvc=sessionFilter.erinvc||{};setHeader('Inventaire du stock','Compte les articles ; laisse vide ce que tu n’as pas compté');
+  const L=Object.values(K).filter(x=>x.m).sort((a,b)=>String(a.m.fam).localeCompare(String(b.m.fam))||String(a.code).localeCompare(String(b.code),'fr',{numeric:true}));let h='',f0=null;
+  for(const x of L){if(x.m.fam!==f0){f0=x.m.fam;h+=`<div class="lbl">${esc(f0||'Sans famille')}</div>`}const k=erKey(x.code,x.size);const v=c[k];const diff=v!==undefined&&v!==''?(+v)-x.qty:null;
+    h+=`<div class="act" style="align-items:center"><div class="m"><b>${esc(x.m.name||x.code)}${x.size?' · '+esc(x.size):''}</b><span class="hint">${esc(x.code)} · théorique ${x.qty}${diff?` · <b style="color:${diff<0?'var(--nok)':'var(--ok)'}">écart ${diff>0?'+':''}${diff}</b>`:''}</span></div><input type="number" min="0" step="1" data-erinv="${esc(k)}" value="${esc(v==null?'':v)}" style="max-width:110px;text-align:center;font-size:18px"></div>`}
+  const n=Object.values(c).filter(v=>v!==''&&v!=null).length;
+  $('#app').innerHTML=`<div class="stack">${h||'<div class="card hint">Aucun article.</div>'}<div class="field"><label>Date de l’inventaire</label><input type="date" id="erinvdate" value="${esc(sessionFilter.erinvd||today())}"></div>
+   <button class="btn primary big" data-act="erinvok">Valider l’inventaire${n?' ('+n+' ligne(s) comptée(s))':''}</button><button class="btn" data-nav="erstock">Retour au stock</button></div>`}
+
+/* ---------- liste des mouvements ---------- */
+function vErMvs(){const t=sessionFilter.ermvt||'',mo=sessionFilter.ermvm||'';erStockCalc();setHeader('Mouvements de stock',state.epiStock.length+' mouvement(s)');
+  const months=[...new Set(state.epiStock.map(x=>(x.date||'').slice(0,7)))].filter(Boolean).sort().reverse();
+  const L=state.epiStock.filter(x=>(!t||x.type===t)&&(!mo||(x.date||'').slice(0,7)===mo)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.seq||0)-(a.seq||0));
+  $('#app').innerHTML=`<div class="stack"><div class="chips"><button class="chip" data-act="ermvtf" data-v="" aria-pressed="${!t}">Tous</button>${ER_MVT.map(x=>`<button class="chip" data-act="ermvtf" data-v="${x}" aria-pressed="${t===x}">${x}</button>`).join('')}</div>
+   ${months.length?`<div class="chips"><button class="chip" data-act="ermvmf" data-v="" aria-pressed="${!mo}">Tous les mois</button>${months.slice(0,12).map(m=>`<button class="chip" data-act="ermvmf" data-v="${m}" aria-pressed="${mo===m}">${monthLabel(m)}</button>`).join('')}</div>`:''}
+   ${L.length?L.map(x=>`<div class="act"><div class="m"><b>${fmt(x.date)} · ${esc(x.type)} · ${x.type==='Inventaire'?'compté '+x.qty+(x._diff?' (écart '+(x._diff>0?'+':'')+x._diff+')':''):(x.type==='Entrée'||x.type==='Retour'?'+':'−')+x.qty}</b><span>${esc(erLabel(x.code,x.size))}</span>
+     <span class="hint">${[x.who,x.site?erSiteName(x.site):'',x.supplier,x.order?'commande '+x.order:'',x.ref,x.note].filter(Boolean).map(esc).join(' · ')}${x._u?' · '+erEur(x._u)+' / pièce':''}</span></div><div class="row"><button class="btn small danger" data-act="ermvdel" data-id="${x.id}">Supprimer</button></div></div>`).join(''):'<div class="card hint">Aucun mouvement.</div>'}
+   <button class="btn" data-nav="erstock">Retour au stock</button></div>`}
+
+/* ---------- réception d'une commande ---------- */
+function vErRec(){const o=state.epiOrders.find(x=>x.id===viewArg);if(!o)return go('erords');const r=sessionFilter.errec=sessionFilter.errec&&sessionFilter.errec.id===o.id?sessionFilter.errec:{id:o.id,date:today(),ref:'',supplier:'',q:{},p:{}};
+  setHeader('Réception · '+o.num,erSiteName(o.site)+' · commandée le '+fmt(o.date));const lines=(o.lines||[]).filter(l=>+l.qty>0);
+  $('#app').innerHTML=`<div class="stack"><div class="card stack"><div class="row"><div class="field"><label>Date de réception</label><input type="date" data-errec="date" value="${esc(r.date)}"></div><div class="field"><label>N° bon de livraison / facture</label><input data-errec="ref" value="${esc(r.ref)}"></div></div><div class="field"><label>Fournisseur</label><input data-errec="supplier" value="${esc(r.supplier||(erModel((lines[0]||{}).code)||{}).supplier||'')}"></div></div>
+   ${lines.map((l,i)=>{const rest=Math.max(0,(+l.qty)-(+l.rec||0));const q=r.q[i]!=null?r.q[i]:rest;const m=erModel(l.code)||{};const p=r.p[i]!=null?r.p[i]:(l.price!==''&&l.price!=null?l.price:(m.price!=null?m.price:''));
+     return `<div class="card stack" style="gap:6px"><b>${esc(l.name)}${l.size?' · '+esc(l.size):''}</b><span class="hint">${esc(l.code)} · commandé ${l.qty} · déjà reçu ${+l.rec||0}</span><div class="row"><div class="field"><label>Quantité reçue</label><input type="number" min="0" step="1" data-errecq="${i}" value="${esc(q)}"></div><div class="field"><label>Prix unitaire payé (€ HTVA)</label><input type="number" min="0" step="0.01" data-errecp="${i}" value="${esc(p)}"></div></div>${p!==''&&m.price!=null&&m.price!==''&&+p!==+m.price?`<span class="hint" style="color:var(--warn)">Prix différent du catalogue (${erEur(m.price)}) : le nouveau prix sera enregistré dans l’historique.</span>`:''}</div>`}).join('')}
+   <button class="btn primary big" data-act="errecok">Enregistrer la réception</button><button class="btn" data-nav="erords">Retour aux commandes</button></div>`}
+
+/* ---------- saisies et actions ---------- */
+function er2Input(t){const d=t.dataset;
+  if(d.ermv){const x=erMvDraft();x[d.ermv]=t.value;if(d.ermv==='who'&&!x.site){const s=erWorkerSite(t.value);if(s){x.site=s;keepScroll(vErMv)}}return true}
+  if(d.erinv!=null&&d.erinv!==undefined&&t.matches('[data-erinv]')){const c=sessionFilter.erinvc=sessionFilter.erinvc||{};c[d.erinv]=t.value;return true}
+  if(t.id==='erinvdate'){sessionFilter.erinvd=t.value;return true}
+  if(d.errec){sessionFilter.errec[d.errec]=t.value;return true}
+  if(d.errecq!=null&&t.matches('[data-errecq]')){sessionFilter.errec.q[d.errecq]=t.value;return true}
+  if(d.errecp!=null&&t.matches('[data-errecp]')){sessionFilter.errec.p[d.errecp]=t.value;return true}
+  if(d.ermin!=null&&t.matches('[data-ermin]')){const m=state.epiCat.find(x=>x.id===viewArg);if(m){m.mins=m.mins||{};m.mins[d.ermin]=t.value===''?'':+t.value;save()}return true}
+  if(d.erpr){const p=sessionFilter.erpr=sessionFilter.erpr||{date:today(),price:'',supplier:''};p[d.erpr]=t.value;return true}
+  return false}
+function er2Change(t){if(t.dataset&&t.dataset.ermv==='code'){const x=erMvDraft();x.size='';x.price='';x.supplier='';keepScroll(vErMv);return true}
+  return false}
+async function er2Click(act,b){switch(act){
+   case 'ermvq':{const d=sessionFilter.ermvd={type:b.dataset.t||'Sortie',code:b.dataset.v||'',size:b.dataset.s||'',qty:1,price:'',supplier:'',ref:'',dest:'worker',who:'',site:'',date:today(),note:'',count:0};go('ermv');return true}
+   case 'ermvt':erMvDraft().type=b.dataset.v;keepScroll(vErMv);return true;
+   case 'ermvs':erMvDraft().size=b.dataset.v;keepScroll(vErMv);return true;
+   case 'ermvdest':erMvDraft().dest=b.dataset.v;if(b.dataset.v==='site')erMvDraft().who='';keepScroll(vErMv);return true;
+   case 'ermvsite':{const d=erMvDraft();d.site=d.site===b.dataset.v?'':b.dataset.v;keepScroll(vErMv);return true}
+   case 'ermvback':sessionFilter.ermvd=null;go('erstock');return true;
+   case 'ermvsave':{const d=erMvDraft();const m=erModel(d.code);const q=Math.round(+d.qty);
+     if(!m){toast('Choisis l’article.');return true}if(erSizes(m).length&&!d.size){toast('Choisis la taille.');return true}if(!(q>0)){toast('Indique une quantité.');return true}if(!d.date){toast('Indique la date.');return true}
+     const out=d.type==='Sortie'||d.type==='Retour';if(out&&d.dest==='worker'&&!(d.who||'').trim()){toast('Indique le travailleur (prénom + initiale).');return true}
+     if(d.type!=='Entrée'&&!d.site){toast('Choisis le site.');return true}
+     if(d.type==='Entrée'){const p=d.price!==''?+d.price:(m.price!=null&&m.price!==''?+m.price:NaN);if(isNaN(p)){toast('Indique le prix unitaire payé.');return true}d.price=p;erPriceSet(m,p,d.date,d.supplier||m.supplier||'','Entrée hors commande')}
+     if(d.type==='Sortie'||d.type==='Perte'){const cur=erStockCalc()[erKey(m.code,d.size)];if(!cur||cur.qty<q){if(!await confirmBox(`Stock insuffisant : ${cur?cur.qty:0} en stock pour ${q} demandé(s). Enregistrer quand même ?`,'Enregistrer',false))return true}}
+     erMv({date:d.date,type:d.type,code:m.code,size:d.size,qty:q,price:d.type==='Entrée'?d.price:'',supplier:d.type==='Entrée'?(d.supplier||m.supplier||''):'',ref:d.ref||'',site:d.site||'',who:out&&d.dest==='worker'?d.who.trim():'',note:d.note||''});save();
+     toast(`${d.type} enregistrée : ${q} × ${erLabel(m.code,d.size)}`);
+     if(b.dataset.more){const keep={type:d.type,dest:d.dest,who:d.who,site:d.site,date:d.date,supplier:d.supplier,ref:d.ref};sessionFilter.ermvd=Object.assign({code:'',size:'',qty:1,price:'',note:'',count:(d.count||0)+1},keep);keepScroll(vErMv)}else{sessionFilter.ermvd=null;go('erstock')}return true}
+   case 'erstf':sessionFilter.erstf=b.dataset.v;vErStock();return true;
+   case 'erinvok':{const c=sessionFilter.erinvc||{};const K=erStockCalc();const dt=($('#erinvdate')||{}).value||today();const E=Object.entries(c).filter(([k,v])=>v!==''&&v!=null&&!isNaN(+v));
+     if(!E.length){toast('Aucune ligne comptée.');return true}let n=0;for(const [k,v] of E){const [code,size]=k.split('|');const x=K[k];if(x&&+v===x.qty)continue;erMv({date:dt,type:'Inventaire',code,size:size||'',qty:Math.round(+v),note:'Inventaire'});n++}
+     sessionFilter.erinvc={};save();toast(n?`Inventaire enregistré : ${n} écart(s) corrigé(s)`:'Inventaire conforme : aucun écart');go('erstock');return true}
+   case 'ermvtf':sessionFilter.ermvt=b.dataset.v;vErMvs();return true;
+   case 'ermvmf':sessionFilter.ermvm=b.dataset.v;vErMvs();return true;
+   case 'ermvdel':{const x=state.epiStock.find(z=>z.id===b.dataset.id);if(x&&await confirmBox(`Supprimer ce mouvement (${x.type}, ${x.qty} × ${erLabel(x.code,x.size)}) ?`,'Supprimer')){
+     if(x.type==='Entrée'&&x.order){const o=state.epiOrders.find(z=>z.num===x.order);const l=o&&(o.lines||[]).find(z=>z.code===x.code&&(z.size||'')===(x.size||''));if(l){l.rec=Math.max(0,(+l.rec||0)-(+x.qty||0));if(o.status==='Livrée')o.status='Commandée'}}
+     state.epiStock=state.epiStock.filter(z=>z!==x);save();keepScroll(vErMvs)}return true}
+   case 'errec':sessionFilter.errec=null;go('errec',b.dataset.id);return true;
+   case 'errecok':{const o=state.epiOrders.find(x=>x.id===viewArg);const r=sessionFilter.errec;if(!o||!r)return true;const lines=(o.lines||[]).filter(l=>+l.qty>0);let n=0;
+     for(let i=0;i<lines.length;i++){const l=lines[i];const rest=Math.max(0,(+l.qty)-(+l.rec||0));const q=Math.round(+(r.q[i]!=null?r.q[i]:rest));if(!(q>0))continue;const m=erModel(l.code)||{};
+       const p=+(r.p[i]!=null&&r.p[i]!==''?r.p[i]:(l.price!==''&&l.price!=null?l.price:(m.price||0)));const sup=r.supplier||m.supplier||'';
+       erMv({date:r.date||today(),type:'Entrée',code:l.code,size:l.size||'',qty:q,price:p,supplier:sup,ref:r.ref||'',order:o.num,note:'Réception de la commande '+o.num});if(m.code)erPriceSet(m,p,r.date||today(),sup,'Commande '+o.num);l.rec=(+l.rec||0)+q;n++}
+     if(!n){toast('Aucune quantité reçue.');return true}const all=lines.every(l=>(+l.rec||0)>=+l.qty);o.status=all?'Livrée':'Commandée';if(all)o.delivered=r.date||today();o.partial=!all;sessionFilter.errec=null;save();
+     toast(all?`Commande ${o.num} réceptionnée : le stock est à jour`:`Réception partielle enregistrée : il reste des articles à recevoir`);go('erords');return true}
+   case 'erlowcde':{const K=erStockStats();let o=state.epiOrders.find(x=>x.status==='Brouillon');if(!o){o={id:uid(),num:'',date:today(),site:'',who:state.settings.erWho||'',note:'Réapprovisionnement du stock',lines:[],status:'Brouillon',po:''};state.epiOrders.push(o)}
+     for(const x of K.low){const l=erLine(o,x.code,x.size);l.qty=Math.max(+l.qty||0,Math.max(1,(x.min||0)*2-x.qty))}
+     save();toast('Commande préparée : vérifie les quantités, le site et le demandeur.');go('erord',o.id);return true}
+   case 'erprok':{const m=state.epiCat.find(x=>x.id===viewArg);const p=sessionFilter.erpr||{};if(!m)return true;if(p.price===''||p.price==null||isNaN(+p.price)){toast('Indique le nouveau prix.');return true}erPriceSet(m,+p.price,p.date||today(),p.supplier||m.supplier||'','Saisie manuelle');sessionFilter.erpr=null;save();toast('Nouveau prix enregistré');keepScroll(vErModel);return true}
+  }return false}
+/* bloc « prix et stock » de la fiche modèle */
+function erModelStockHTML(m){const K=erStockCalc();const sz=erSizes(m);const P=erPrices(m);const pr=sessionFilter.erpr||{date:today(),price:'',supplier:''};
+  const rows=(sz.length?sz:['']).map(s=>{const x=K[erKey(m.code,s)]||{qty:0,val:0,pmp:+m.price||0};return `<div class="row" style="align-items:center"><b class="grow">${s?esc(s):'Stock'}</b><span>${x.qty} en stock · ${erEur(x.qty>0?x.val:0)}</span><div class="field" style="max-width:120px"><label>Seuil min.</label><input type="number" min="0" step="1" data-ermin="${esc(s)}" value="${esc(m.mins&&m.mins[s]!=null?m.mins[s]:'')}"></div></div>`}).join('');
+  return `<div class="card stack"><b>Stock et seuils${sz.length?' (une ligne par taille)':''}</b>${rows}<span class="hint">Sous le seuil, l’article apparaît dans « À faire » et dans « À réapprovisionner ». Les tailles viennent du champ « Tailles disponibles », séparées par des virgules.</span></div>
+   <div class="card stack"><b>Prix</b><span>Prix actuel : <b>${m.price!==''&&m.price!=null?erEur(m.price):'—'}</b></span>
+    ${P.length?`<div class="stack" style="gap:2px">${P.slice().reverse().map(x=>`<span class="hint">${x.date?fmt(x.date):'Prix d’origine'} · ${erEur(x.price)}${x.supplier?' · '+esc(x.supplier):''}${x.src?' · '+esc(x.src):''}</span>`).join('')}</div>`:''}
+    <div class="row"><div class="field"><label>Date</label><input type="date" data-erpr="date" value="${esc(pr.date)}"></div><div class="field"><label>Nouveau prix (€ HTVA)</label><input type="number" step="0.01" min="0" data-erpr="price" value="${esc(pr.price)}"></div><div class="field"><label>Fournisseur</label><input data-erpr="supplier" value="${esc(pr.supplier)}"></div></div>
+    <button class="btn" data-act="erprok">Enregistrer le nouveau prix</button><span class="hint">Le stock garde la valeur des achats déjà faits : chaque entrée est valorisée à son prix réel, puis au prix moyen pondéré.</span></div>`}
+
+
+/* ===================== VISITES · REPRISE DE LA VISITE PRÉCÉDENTE ===================== */
+function vrPrev(siteId,exceptId){return state.visits.filter(v=>v.site===siteId&&v.status==='done'&&v.id!==exceptId).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0]||null}
+function vrAct(id){return id?state.actions.find(x=>x.id===id):null}
+function vrOpen(ac){return ac&&ac.status!=='Clôturée'}
+function vrActPill(ac){if(!ac)return '<span class="pill na">Sans action</span>';const late=vrOpen(ac)&&ac.due&&ac.due<today();return `<span class="pill ${!vrOpen(ac)?'closed':late?'late':'open'}">N° ${ac.num} · ${!vrOpen(ac)?'clôturée':late?'en retard':'ouverte'}</span>`}
+/* action ouverte déjà liée à ce point (même site, même point de la check-list) */
+function vrOpenFor(v,it){const a=v.answers[it.key]||{};const p=a.prev&&vrAct(a.prev.actionId);if(vrOpen(p))return p;return state.actions.find(x=>x.site===v.site&&x.itemKey===it.key&&x.status!=='Clôturée'&&x.visitId!==v.id)||null}
+function vrChoose(prev){return new Promise(res=>{const n=itemsOf(prev).filter(i=>prev.answers[i.key]?.v==='NOK').length;
+  const m=modal(`<b>Nouvelle visite à ${esc(site(prev.site).name)}</b><span class="hint">La visite précédente date du ${fmt(prev.date)}. Elle ne sera pas modifiée : une nouvelle visite est créée à la date du jour.</span>
+   <button class="btn primary block" data-c="prev" style="min-height:60px">Reprendre la visite du ${fmt(prev.date)}<br><small style="font-weight:400">${n} remarque(s) NOK à revoir · points OK pré-remplis à confirmer</small></button>
+   <button class="btn block" data-c="blank" style="min-height:52px">Formulaire vierge</button><button class="btn block" data-c="">Annuler</button>`);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){m.remove();res(b.dataset.c||null)}})})}
+function vrClone(prev,nv){nv.fromId=prev.id;nv.fromDate=prev.date;nv.objet=prev.objet||nv.objet;nv.diffusion=prev.diffusion||nv.diffusion;nv.extras=(prev.extras||[]).map(x=>Object.assign({},x));
+  for(const it of itemsOf(prev)){const a=prev.answers[it.key];if(!a||!a.v)continue;
+    if(a.v==='NOK')nv.answers[it.key]={prev:{c:a.c||'',ph:(a.ph||[]).slice(),actionId:a.actionId||null,date:prev.date}};
+    else nv.answers[it.key]={v:a.v,rep:true}}
+  return nv}
+async function vrCopyPhoto(id){const d=await kvGet('photo:'+id);if(!d)return null;const n=uid();await kvSet('photo:'+n,d);return n}
+/* rendu : enveloppe autour de la fonction d'origine */
+function vrItemHTML(v,it){const a=v.answers[it.key]||{};
+  if(a.prev&&!a.v){const ac=vrAct(a.prev.actionId);
+    return `<div class="item vrprev" id="it-${cssId(it.key)}"><div class="q">${esc(it.label)}</div>
+     <div class="card stack" style="gap:6px;border-color:var(--nok);background:#FFF7F7;margin-top:8px"><div class="row" style="align-items:center;flex-wrap:wrap;gap:6px"><b class="grow" style="color:var(--nok)">NOK à la visite du ${fmt(a.prev.date)}</b>${vrActPill(ac)}</div>
+      ${a.prev.c?`<span>${esc(a.prev.c)}</span>`:''}${ac?`<span class="hint">Action : ${esc(ac.text)}${ac.resp?' · '+esc(ac.resp):''}${ac.due?' · échéance '+fmt(ac.due):''}</span>`:''}
+      ${(a.prev.ph||[]).length?`<div class="thumbs">${a.prev.ph.map(id=>`<div class="thumb"><img data-photo="${id}" alt="Photo de la visite précédente"></div>`).join('')}</div>`:''}
+      <div class="row" style="flex-wrap:wrap"><button class="btn grow" data-act="vrstill" data-key="${esc(it.key)}" style="border-color:var(--nok);color:var(--nok);min-height:52px"><b>Toujours NOK</b></button><button class="btn grow" data-act="vrfixed" data-key="${esc(it.key)}" style="border-color:var(--ok);color:var(--ok);min-height:52px"><b>Corrigé</b></button><button class="btn grow" data-act="vrskip" data-key="${esc(it.key)}" style="min-height:52px">Pas vérifié</button></div></div></div>`}
+  let h=itemHTML0(v,it);
+  if(a.rep)h=h.replace('<div class="item" id=','<div class="item vrrep" id=').replace('<div class="seg"',`<span class="hint" style="display:block;margin:4px 0 2px;color:#8A8A8A">Repris de la visite du ${fmt(v.fromDate||'')} · touche ${a.v==='NO'?'N/O':a.v} pour confirmer</span><div class="seg"`);
+  if(a.prev&&a.v){const ac=vrAct(a.prev.actionId);const tag=a.v==='OK'?(a.fixed?'Corrigé depuis la visite du ':'OK, NOK le '):a.v==='NOK'?'Toujours NOK depuis la visite du ':'Pas vérifié · NOK le ';
+    h=h.replace('<div class="seg"',`<div class="row" style="gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><span class="hint" style="color:${a.v==='OK'?'var(--ok)':a.v==='NOK'?'var(--nok)':'#8A8A8A'}"><b>${tag}${fmt(a.prev.date)}</b></span>${vrActPill(ac)}</div>${a.v==='OK'&&vrOpen(ac)?`<label class="toggle"><input type="checkbox" data-act="vrclose" data-key="${esc(it.key)}" ${a.closeAct?'checked':''}> Clôturer l’action n° ${ac.num} à la date de la visite</label>`:''}<div class="seg"`)}
+  if(a.v==='NOK'){const ac=vrOpenFor(v,it);
+    if(ac){const linked=a.link===ac.id;const box=`<div class="card stack" style="gap:6px;border-color:var(--warn);background:#FFFBF2"><b>Action déjà ouverte : n° ${ac.num}</b><span class="hint">Créée le ${fmt(ac.created)}${ac.origin?' · '+esc(ac.origin):''}${ac.due?' · échéance '+fmt(ac.due):''}</span><span>${esc(ac.text)}</span>
+       <label class="toggle"><input type="checkbox" data-act="vrlink" data-key="${esc(it.key)}" data-id="${ac.id}" ${linked?'checked':''}> Lier à cette action (pas de nouvelle action, « constaté à nouveau »)</label></div>`;
+      h=h.replace('<div class="nokbox">','<div class="nokbox">'+box);
+      if(linked)h=h.replace(/<label class="toggle"><input type="checkbox" data-act="acton"[^]*?<\/label>/,'')}
+    if(a.prev&&(a.prev.ph||[]).length){const keep=a.prev.ph.filter(id=>!(a.kept||[]).includes(id));if(keep.length)h=h.replace('<div class="thumbs">',`<div class="hint" style="margin-top:6px">Photos de la visite du ${fmt(a.prev.date)} : touche pour la reprendre dans ce rapport</div><div class="thumbs">${keep.map(id=>`<button type="button" class="thumb" data-act="vrkeep" data-key="${esc(it.key)}" data-ph="${id}" style="opacity:.6;border:2px dashed var(--line);padding:0"><img data-photo="${id}" alt="Reprendre cette photo"></button>`).join('')}</div><div class="thumbs">`)}}
+  return h}
+async function vrClick(act,b){if(!/^vr/.test(act))return false;const v=cur();if(!v)return true;const k=b.dataset.key;const a=v.answers[k];
+  switch(act){
+   case 'vrstill':{a.v='NOK';a.c=a.c||a.prev.c||'';const ac=vrAct(a.prev.actionId);if(vrOpen(ac)){a.link=ac.id;a.act=Object.assign(a.act||{},{on:false})}save();refreshItem(k);return true}
+   case 'vrfixed':{a.v='OK';a.fixed=true;const ac=vrAct(a.prev.actionId);a.closeAct=vrOpen(ac);save();refreshItem(k);return true}
+   case 'vrskip':{a.v='NO';a.prevSkip=true;save();refreshItem(k);return true}
+   case 'vrclose':a.closeAct=b.checked;save();return true;
+   case 'vrlink':{if(b.checked){a.link=b.dataset.id;a.act=Object.assign(a.act||{},{on:false})}else a.link=null;save();refreshItem(k);return true}
+   case 'vrkeep':{const n=await vrCopyPhoto(b.dataset.ph);if(n){a.ph=(a.ph||[]).concat(n);a.kept=(a.kept||[]).concat(b.dataset.ph);save();refreshItem(k)}else toast("Cette photo n'est plus disponible.");return true}
+  }return false}
+/* après un clic OK / NOK / N/O sur un point repris */
+function vrAfterAns(v,key,a){if(a.prev){a.fixed=a.v==='OK';a.prevSkip=a.v==='NO';if(a.v==='OK'&&a.closeAct==null)a.closeAct=vrOpen(vrAct(a.prev.actionId))}
+  if(a.v==='NOK'&&a.link===undefined){const it=itemsOf(v).find(i=>i.key===key);const ac=it&&vrOpenFor(v,it);if(ac){a.link=ac.id;a.act=Object.assign(a.act||{},{on:false})}}}
+function vrPending(v){const L=itemsOf(v);return{rep:L.filter(i=>v.answers[i.key]?.rep).length,prev:L.filter(i=>{const a=v.answers[i.key];return a&&a.prev&&!a.v}).length}}
+/* à la clôture de la visite : actions liées et actions levées */
+function vrFinalize(v){v.linkedIds=[];v.closedIds=[];
+  for(const it of itemsOf(v)){const a=v.answers[it.key];if(!a)continue;
+    if(a.v==='NOK'&&a.link){const ac=vrAct(a.link);if(vrOpen(ac)){ac.seen=(ac.seen||[]).filter(x=>x.visitId!==v.id).concat({date:v.date,visitId:v.id});a.actionId=ac.id;if(a.act)a.act.on=false;v.linkedIds.push(ac.id)}}
+    if(a.v==='OK'&&a.prev&&a.closeAct){const ac=vrAct(a.prev.actionId);if(vrOpen(ac)){ac.status='Clôturée';ac.closed=v.date;ac.closeNote='Levée constatée lors de la visite du '+fmt(v.date);v.closedIds.push(ac.id)}}}
+  const p=vrPending(v);v.repUnconfirmed=p.rep;
+  for(const it of itemsOf(v)){const a=v.answers[it.key];if(a&&a.prev&&!a.v){a.v='NO';a.prevSkip=true}}}
+/* bloc PDF « Suivi des remarques de la visite précédente » */
+function vrReportBlock(v,pdf,ctx){if(!v.fromId)return;const {M,CW,heading,ensure}=ctx;const items=itemsOf(v);const P=items.filter(i=>v.answers[i.key]?.prev);
+  const fixed=P.filter(i=>v.answers[i.key].v==='OK'),still=P.filter(i=>v.answers[i.key].v==='NOK'),skip=P.filter(i=>v.answers[i.key].v==='NO');
+  ctx.set(ctx.y()+8);heading(`Suivi des remarques de la visite du ${fmt(v.fromDate)} (${P.length})`);let y=ctx.y();
+  const line=(col,lab,L)=>{if(!L.length)return;ensure(30);y=ctx.y();pdf.rect(M,y-8,4,12,col);pdf.text(`${lab} : ${L.length}`,M+12,y+1,{size:9.5,bold:true,color:col});y+=16;ctx.set(y);
+    for(const i of L){const a=v.answers[i.key];const ac=vrAct(a.prev.actionId)||vrAct(a.actionId);const t=i.sec.name+' · '+i.label+(ac?'  (action n° '+ac.num+(v.closedIds&&v.closedIds.includes(ac.id)?', clôturée':'')+')':'');
+      const ls=pdf.wrap(t,8.8,false,CW-24);ensure(ls.length*11+3);y=ctx.y();ls.forEach((l,j)=>pdf.text(l,M+14,y+j*11,{size:8.8}));y+=ls.length*11+3;ctx.set(y)}y+=4;ctx.set(y)};
+  line(C.ok,'Remarques levées depuis la visite précédente',fixed);line(C.nok,'Remarques toujours présentes',still);line(C.muted,'Remarques non vérifiées',skip);
+  if(v.repUnconfirmed){ensure(16);y=ctx.y();pdf.text(`${v.repUnconfirmed} point(s) repris de la visite précédente sans nouvelle vérification.`,M,y,{size:8.8,color:C.muted});ctx.set(y+16)}}
 
 
 /* ===================== IMPORT ===================== */
@@ -3788,7 +4037,7 @@ async function buildReport(v){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;co
   newPage(true);heading(`Écarts constatés et plan d'actions (${noks.length})`);
   if(!noks.length){pdf.text('Aucun écart constaté lors de cette visite.',M,y,{size:10,color:C.muted});y+=20}
   const photoW=150,photoH=112;
-  for(const it of noks){const a=v.answers[it.key];const ac=acts.find(x=>x.id===a.actionId);
+  for(const it of noks){const a=v.answers[it.key];const ac=acts.find(x=>x.id===a.actionId)||state.actions.find(x=>x.id===a.actionId);
     const ph=[];for(const id of (a.ph||[]).slice(0,2)){const d=await kvGet('photo:'+id);if(d)try{ph.push(await dataUrlToJpeg(d,700))}catch(e){}}
     const tx=M+52,tW=CW-52-(ph.length?photoW+12:0);
     const l1=pdf.wrap(it.sec.name+' · '+it.label,9,true,tW),l2=pdf.wrap(a.c||'',9.5,false,tW),l3=ac?pdf.wrap(ac.text,10,true,tW):[];
@@ -3799,12 +4048,13 @@ async function buildReport(v){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;co
     else{pdf.rrect(M,top+8,42,18,4,C.soft);pdf.text('Constat',M+21,top+20,{size:7.5,bold:true,color:C.muted,align:'center'})}
     let ty=top+20;l1.forEach(l=>{pdf.text(l,tx,ty,{size:9,bold:true,color:C.muted});ty+=12});
     if(l2.length){ty+=2;l2.forEach(l=>{pdf.text(l,tx,ty,{size:9.5});ty+=12.5});ty+=2}
-    if(ac){ty+=6;l3.forEach(l=>{pdf.text(l,tx,ty,{size:10,bold:true,color:C.navy});ty+=13});pdf.text('Pilote : '+(ac.resp||'—')+'    Échéance : '+fmt(ac.due),tx,ty+2,{size:9,color:C.ink});}
+    if(ac){ty+=6;l3.forEach(l=>{pdf.text(l,tx,ty,{size:10,bold:true,color:C.navy});ty+=13});pdf.text('Pilote : '+(ac.resp||'—')+'    Échéance : '+fmt(ac.due)+(ac.visitId!==v.id?'    · action existante du '+fmt(ac.created)+', constatée à nouveau':''),tx,ty+2,{size:9,color:C.ink});}
     else pdf.text('Sans action',tx,ty+4,{size:9,color:C.muted});
     let py=top+8;for(const im of ph){const id=pdf.addJpeg(im.bytes,im.w,im.h);const r=Math.min(photoW/im.w,photoH/im.h);const w=im.w*r,h=im.h*r;pdf.image(id,M+CW-photoW+(photoW-w)/2,py,w,h);py+=photoH+6}
     y=top+rowH+10}
+  vrReportBlock(v,pdf,{M,CW,heading,ensure,y:()=>y,set:n=>{y=n}});
   /* --- actions précédentes ouvertes --- */
-  const prevOpen=state.actions.filter(a=>a.site===v.site&&a.visitId!==v.id&&a.status!=='Clôturée').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+  const prevOpen=state.actions.filter(a=>a.site===v.site&&a.visitId!==v.id&&a.status!=='Clôturée'&&!(v.linkedIds||[]).includes(a.id)).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
   y+=8;heading(`Actions précédentes encore ouvertes (${prevOpen.length})`);
   if(!prevOpen.length){pdf.text('Aucune action en attente sur ce site.',M,y,{size:10,color:C.muted});y+=16}
   else{const cols=[[M,'N°',30],[M+34,'Créée',52],[M+90,'Action',CW-90-205],[M+CW-205,'Pilote',80],[M+CW-120,'Échéance',58],[M+CW-58,'Situation',58]];
