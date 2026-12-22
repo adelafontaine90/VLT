@@ -3558,7 +3558,7 @@ async function efSilJpeg(items){const svg=efSilSvg(items);const img=new Image();
   const c=document.createElement('canvas');c.width=920;c.height=1720;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.9)}
 async function buildEpiPdf2(s){const pdf=new PDF();const W=pdf.W,H=pdf.H,M=36,CW=W-2*M;const items=efItems(s).filter(i=>i.m);const ob=items.filter(i=>i.req==='O'),op=items.filter(i=>i.req==='F');
   const addD=async(d,max)=>{if(!d)return null;try{const im=await dataUrlToJpeg(d,max);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){return null}};
-  const photoOf=async it=>it.m&&it.m.photo?addD(await kvGet('photo:'+it.m.photo),500):null;
+  const PC={};const photoOf=async it=>{if(it.code in PC)return PC[it.code];return PC[it.code]=it.m&&it.m.photo?await addD(await kvGet('photo:'+it.m.photo),500):null};
   const nm=it=>erName(it.m);const det=it=>erArt(it.m);const ic=it=>it.m.ic||it.m.code;
   pdf.page();pdf.rect(0,0,W,8,C.navy);
   const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);const lg=L?await addD(L,600):null;
@@ -3568,23 +3568,23 @@ async function buildEpiPdf2(s){const pdf=new PDF();const W=pdf.W,H=pdf.H,M=36,CW
   pdf.text(`Version V${String(s.ver||1).padStart(2,'0')} du ${fmt(s.verDate||today())} · équipements du catalogue EPI interne`,W-M,y,{size:9,color:C.muted,align:'right'});
   y+=10;pdf.rect(M,y,CW,2.5,C.brand);y+=24;
   const sec=(n,t)=>{pdf.rrect(M,y-14,22,20,4,C.brand);pdf.text(String(n),M+11,y,{size:11,bold:true,color:'#FFFFFF',align:'center'});pdf.text(t.toUpperCase(),M+32,y,{size:11.5,bold:true,color:C.navy,spacing:0.8});y+=16};
-  sec(1,'Équipements obligatoires');
+  const show=ob.length?ob:op;sec(1,ob.length?'Équipements obligatoires':'Équipements optionnels (aucun EPI obligatoire)');
   const top=y,AH=392,SW=200;const sil=await addD(await efSilJpeg(items),900);if(sil){const k=Math.min(SW/sil.w,AH/sil.h),sw=sil.w*k,sh=sil.h*k,sx=M+(SW-sw)/2;pdf.image(sil.id,sx,top,sw,sh);
     const zn={};for(const it of ob)if(it.zone)(zn[it.zone]=zn[it.zone]||[]).push(it.n);
     for(const z in zn){const p=EF_PIN[z];if(!p)continue;const px=sx+p[0]/460*sw,py=top+p[1]/860*sh,t=zn[z].join(' · '),bw=12+t.length*5.2,bx=p[2]<0?Math.max(M,px-bw-14):Math.min(M+SW-bw,px+14);
       pdf.line(px,py,p[2]<0?bx+bw:bx,py,C.navy,0.8);pdf.rrect(px-2,py-2,4,4,2,C.navy);pdf.rrect(bx,py-7,bw,14,7,C.navy);pdf.text(t,bx+bw/2,py+3.2,{size:8.5,bold:true,color:'#FFFFFF',align:'center'})}}
-  const gx=M+SW+14,gw=CW-SW-14,cols=ob.length>2?2:1,rows=Math.ceil(ob.length/cols)||1,g=8,cw=(gw-(cols-1)*g)/cols,ch=Math.min(190,(AH-(rows-1)*g)/rows);
-  for(const [i,it] of ob.entries()){const cx=gx+(i%cols)*(cw+g),cy=top+Math.floor(i/cols)*(ch+g);pdf.rrect(cx,cy,cw,ch,6,C.soft);
-    pdf.rrect(cx+8,cy+8,20,20,10,C.brand);pdf.text(String(it.n),cx+18,cy+22,{size:10,bold:true,color:'#FFFFFF',align:'center'});
+  const gx=M+SW+14,gw=CW-SW-14,cols=show.length>2?2:1,rows=Math.ceil(show.length/cols)||1,g=8,cw=(gw-(cols-1)*g)/cols,ch=Math.min(190,(AH-(rows-1)*g)/rows);
+  for(const [i,it] of show.entries()){const cx=gx+(i%cols)*(cw+g),cy=top+Math.floor(i/cols)*(ch+g);pdf.rrect(cx,cy,cw,ch,6,C.soft);
+    pdf.rrect(cx+8,cy+8,20,20,10,it.n?C.brand:'#8A8A8A');pdf.text(String(it.n||i+1),cx+18,cy+22,{size:10,bold:true,color:'#FFFFFF',align:'center'});
     const capH=46;const im=await photoOf(it);if(im){const k=Math.min((cw-24)/im.w,(ch-capH-38)/im.h);pdf.image(im.id,cx+(cw-im.w*k)/2,cy+32+(ch-capH-38-im.h*k)/2,im.w*k,im.h*k)}
     else pdf.text('photo à ajouter',cx+cw/2,cy+(ch-capH)/2+4,{size:8,color:C.muted,align:'center'});
     pdf.wrap(nm(it).toUpperCase(),8.5,true,cw-12).slice(0,1).forEach(l=>pdf.text(l,cx+cw/2,cy+ch-capH+10,{size:8.5,bold:true,color:C.navy,align:'center'}));
     pdf.wrap(det(it),7.5,false,cw-12).slice(0,2).forEach((l,k)=>pdf.text(l,cx+cw/2,cy+ch-capH+20+k*8.5,{size:7.5,color:C.ink,align:'center'}));
     pdf.text('Code interne '+ic(it),cx+cw/2,cy+ch-4,{size:7.2,bold:true,color:C.brand,align:'center'})}
   y=top+AH+20;
-  sec(2,'Obligatoire et optionnel');
+  for(const it of items)await photoOf(it);sec(2,'Obligatoire et optionnel');
   const half=CW/2;pdf.rect(M,y,half-4,18,C.navy);pdf.rect(M+half+4,y,half-4,18,'#7F7F7F');pdf.text('OBLIGATOIRE',M+(half-4)/2,y+12.5,{size:9.5,bold:true,color:'#FFFFFF',align:'center'});pdf.text('OPTIONNEL',M+half+4+(half-4)/2,y+12.5,{size:9.5,bold:true,color:'#FFFFFF',align:'center'});y+=18;
-  const cell=(it,x,w)=>{const l1=`${it.n?it.n+'. ':''}${nm(it)}  ·  ${ic(it)}`,l2=det(it)+(it.cond?' · '+it.cond:'');const L2=pdf.wrap(l2,7.5,false,w-16);return{h:Math.max(25,8+L2.length*9+9),draw:(yy)=>{pdf.text(l1,x+8,yy+11,{size:9,bold:true,color:C.ink});L2.forEach((l,k)=>pdf.text(l,x+8,yy+20.5+k*9,{size:7.5,color:C.muted}))}}};
+  const cell=(it,x,w)=>{const P=PC[it.code],T=22,o=P?T+8:0;const l1=`${it.n?it.n+'. ':''}${nm(it)}  ·  ${ic(it)}`,l2=det(it)+(it.cond?' · '+it.cond:'');const L1=pdf.wrap(l1,9,true,w-16-o),L2=pdf.wrap(l2,7.5,false,w-16-o);const hh=Math.max(P?T+8:25,8+L1.length*10+L2.length*9+1);return{h:hh,draw:(yy)=>{if(P){const k=Math.min(T/P.w,T/P.h),pw=P.w*k,ph=P.h*k;pdf.rect(x+6,yy+(hh-T)/2,T,T,'#FFFFFF');pdf.image(P.id,x+6+(T-pw)/2,yy+(hh-T)/2+(T-ph)/2,pw,ph)}L1.forEach((l,k)=>pdf.text(l,x+8+o,yy+11+k*10,{size:9,bold:true,color:C.ink}));L2.forEach((l,k)=>pdf.text(l,x+8+o,yy+10.5+L1.length*10+k*9,{size:7.5,color:C.muted}))}}};
   const n=Math.max(ob.length,op.length);for(let i=0;i<n;i++){const a=ob[i]?cell(ob[i],M,half-4):null,b=op[i]?cell(op[i],M+half+4,half-4):null;const h=Math.max(a?a.h:0,b?b.h:0);
     if(i%2){pdf.rect(M,y,half-4,h,'#F7F7F7');pdf.rect(M+half+4,y,half-4,h,'#F7F7F7')}if(a)a.draw(y);if(b)b.draw(y);pdf.line(M,y+h,M+half-4,y+h,C.line,0.5);pdf.line(M+half+4,y+h,M+CW,y+h,C.line,0.5);y+=h}
   if(!op.length)pdf.text('—',M+half+4+(half-4)/2,y-10,{size:9,color:C.muted,align:'center'});
@@ -3629,7 +3629,7 @@ async function efClick(act,b){switch(act){
   case 'efcancel':{sessionFilter.efd=null;const s=state.epiSheets.find(x=>x.id===b.dataset.id);if(s&&s.fresh&&!s.sel){state.epiSheets=state.epiSheets.filter(x=>x!==s);save();toast('Fiche non créée');go('epilist');return true}go('epi',b.dataset.id);return true}
   case 'efsave':{const s=state.epiSheets.find(x=>x.id===b.dataset.id);if(!s)return true;const d=efDraft(s);const ord=c=>{const m=erModel(c);return m?(+m.ic||9999):9999};d.sel.sort((p,q)=>ord(p.code)-ord(q.code));
     const first=!s.sel;const diff=efDiff(s.sel||[],d.sel);if(!first&&!diff.length&&!(s.check||[]).length){sessionFilter.efd=null;go('epi',s.id);return true}
-    if(!d.sel.some(x=>x.req==='O')){toast('Choisis au moins un EPI obligatoire.');return true}
+    if(!d.sel.length&&!await confirmBox('Aucun EPI choisi. Enregistrer quand même la fiche ?','Enregistrer',false))return true;
     s.ver=first?(s.ver||1):(s.ver||1)+1;s.verDate=today();s.hist=s.hist||[];s.hist.push({date:today(),ver:s.ver,txt:first?(s.fresh?'Création de la fiche':'Création au format catalogue interne'):diff.join(' · ')});delete s.fresh;
     s.sel=d.sel;s.check=[];s.oblig=s.sel.filter(x=>x.req==='O').map(x=>erName(erModel(x.code)));s.option=s.sel.filter(x=>x.req==='F').map(x=>erName(erModel(x.code)));sessionFilter.efd=null;save();toast(`Fiche ${s.code} enregistrée · V${String(s.ver).padStart(2,'0')}`);go('epi',s.id);return true}
   case 'efall':{const L=state.epiSheets.filter(s=>s.sel&&s.sel.length);if(!L.length){toast('Aucune fiche au nouveau format.');return true}const m=$('#dl-msg');if(m)m.textContent=`Génération de ${L.length} fiche(s)…`;
@@ -4183,7 +4183,7 @@ async function doImport(file){try{let obj;const buf=await file.arrayBuffer();con
     else if(k==='epiCatFull'){let a=0,u=0;const codes=new Set(v.map(x=>x.code));const KEEP=['id','mins','prices','cppt','ms','note'];
       for(const x of v){let m=state.epiCat.find(z=>z.code===x.code);
         if(m&&x.ciNew&&m.ic&&m.ic!==x.ic)m=null;
-        if(!m&&x.ref)m=state.epiCat.find(z=>z.ref===x.ref&&(z.supplier||'')===(x.supplier||'')&&!codes.has(z.code)&&z.code!==x.code);
+        if(!m&&x.ref&&!x.ciNew)m=state.epiCat.find(z=>z.ref===x.ref&&(z.supplier||'')===(x.supplier||'')&&!codes.has(z.code)&&z.code!==x.code);
         if(!m&&x.ic)m=state.epiCat.find(z=>z.ic===x.ic&&!z.variantOf&&!codes.has(z.code));
         if(!m){const c=state.epiCat.some(z=>z.code===x.code)?erCode():x.code;state.epiCat.push(Object.assign({id:uid(),mins:{},prices:[]},x,{code:c}));a++;continue}
         u++;const k0={};KEEP.forEach(kk=>k0[kk]=m[kk]);const oldCode=m.code;
