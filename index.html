@@ -3697,7 +3697,7 @@ function erCatListHTML(){const L=erCatFilter();if(!L.length)return '<div class="
   for(const fam of [...EZ,'Hors EPI']){const G=L.filter(m=>fam==='Hors EPI'?m.notEpi:!m.notEpi&&erZone(m)===fam).sort(erIcCmp);if(!G.length)continue;h+=`<div class="lbl">${esc(fam)} · ${G.length}</div>`;
     h+=G.map(m=>`<button class="site" data-act="ermopen" data-id="${m.id}" style="align-items:center">${m.photo?`<img data-photo="${m.photo}" alt="" style="width:52px;height:52px;object-fit:contain;flex:none;background:#fff;border-radius:6px">`:`<span class="hub-ic" style="width:52px;height:52px;flex:none">${ico('epi',26)}</span>`}<div class="grow"><div class="meta" style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><b>${m.ic?`<span style="color:var(--brand)">${esc(m.ic)}</span> · `:''}${esc(erName(m)||'Sans désignation')}</b><span>${esc(erArt(m))}${m.norm?' · '+esc(m.norm):''}</span>${m.use?`<span style="color:var(--brand)">${esc(m.use)}</span>`:''}</div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${erCstPill(m.status)}${m.parent?`<span class="pill na">Consommable de ${esc(m.parent)}</span>`:''}${m.ic||m.notEpi?'':'<span class="pill warn">sans code interne</span>'}${m.cat?`<span class="pill na">Cat. ${esc(m.cat)}</span>`:''}${m.notEpi?'<span class="pill na">Pas un EPI</span>':''}${m.price!==''&&m.price!=null?`<span class="pill na">${erEur(m.price)}</span>`:''}${erDossier(m).length&&m.status!=='Retiré'?`<span class="pill warn">Manque : ${esc(erDossier(m).join(', '))}</span>`:''}</div></div></button>`).join('')}
   return h}
-function vErCat(){setHeader('Catalogue EPI',`${state.epiCat.filter(erOk).length} autorisé(s) à la commande · ${state.epiCat.length} modèle(s)`);const fa=sessionFilter.erfam||'',st=sessionFilter.erst||'';
+function vErCat(){{const n0=state.epiCat.length;state.epiCat=state.epiCat.filter(m=>!(m.fresh&&!(m.label||m.name||'').trim()));if(state.epiCat.length!==n0)save()}setHeader('Catalogue EPI',`${state.epiCat.filter(erOk).length} autorisé(s) à la commande · ${state.epiCat.length} modèle(s)`);const fa=sessionFilter.erfam||'',st=sessionFilter.erst||'';
   $('#app').innerHTML=`<div class="stack">${ciBanner()}<div class="field"><label>Rechercher</label><input id="erq" data-erq="1" value="${esc(sessionFilter.erq||'')}" placeholder="Désignation, marque, norme, poste…"></div>
    <div class="chips"><button class="chip" data-act="erfam" data-v="" aria-pressed="${!fa}">Toutes les zones</button>${EZ.map(f=>`<button class="chip" data-act="erfam" data-v="${esc(f)}" aria-pressed="${fa===f}">${esc(f.split(' (')[0])}</button>`).join('')}</div>
    <div class="chips">${[['','Tous'],['ok','Autorisés'],['todo','À valider'],['Retiré','Retirés']].map(([v,l])=>`<button class="chip" data-act="erst" data-v="${v}" aria-pressed="${st===v}">${l}</button>`).join('')}</div>
@@ -3725,7 +3725,10 @@ function vErModel(){const m=state.epiCat.find(x=>x.id===viewArg);if(!m)return go
     ${erDossier(m).length?`<span class="hint" style="color:var(--warn)">Manque : ${esc(erDossier(m).join(', '))}</span>`:'<span class="hint" style="color:var(--ok)">Dossier complet</span>'}</div>
    <div class="card stack" style="gap:8px"><b>Statut</b><div class="chips">${ER_CST.map(s=>`<button class="chip" data-act="ermst" data-v="${esc(s)}" aria-pressed="${(m.status||'À compléter')===s}">${esc(s)}</button>`).join('')}</div><span class="hint">Seuls les modèles « Autorisé à la commande » sont proposés à la commande et dans le catalogue PDF.</span>${fld('note','Source / remarque')}</div>
    ${used?`<span class="hint">${used} EPI suivi(s) de ce modèle.</span>`:''}
-   <button class="btn danger" data-act="ermdel">Supprimer ce modèle</button><button class="btn" data-nav="ercat">Retour au catalogue</button></div>`;loadThumbs()}
+   <span class="hint" id="erm-err" aria-live="polite"></span>
+   <button class="btn primary big" data-act="ermok">${m.fresh?'Valider et ajouter au catalogue':'Valider et revenir au catalogue'}</button>
+   ${m.fresh?`<button class="btn" data-act="ermcancel">Annuler</button>`:`<button class="btn danger" data-act="ermdel">Supprimer ce modèle</button>`}
+   <span class="hint">Les champs sont enregistrés au fur et à mesure.</span></div>`;loadThumbs()}
 
 /* ---------- EPI suivis ---------- */
 function erItemsFilter(){const s=sessionFilter.erisite||'',f=sessionFilter.eriflt||'act',q=habNorm(sessionFilter.eriq||'');
@@ -3824,12 +3827,15 @@ function erNewItem(){return{id:uid(),num:'',cat:'',fam:'Protection contre les ch
 async function erClick(act,b){if(!/^(er[a-z])/.test(act)||act==='erase')return false;const m=state.epiCat.find(x=>x.id===viewArg),it=state.epiItems.find(x=>x.id===viewArg);
   switch(act){
    case 'ermopen':go('erm',b.dataset.id);return true;
-   case 'ermnew':{const z=sessionFilter.erfam||'';const n={id:uid(),code:erCode(),zone:z,ic:z?erIcNext(z):'',label:'',use:'',parent:'',fam:'',type:'',name:'',brand:'',model:'',norm:'',cat:'',risks:'',posts:'',sizes:'',supplier:'',ref:'',price:'',life:'',ind:'Non',cppt:'',ms:'',notice:'Non',status:'À compléter',note:'',photo:''};state.epiCat.push(n);save();go('erm',n.id);return true}
+   case 'ermnew':{const z=sessionFilter.erfam||'';const n={id:uid(),code:erCode(),zone:z,ic:z?erIcNext(z):'',label:'',use:'',parent:'',fam:'',type:'',name:'',brand:'',model:'',norm:'',cat:'',risks:'',posts:'',sizes:'',supplier:'',ref:'',price:'',life:'',ind:'Non',cppt:'',ms:'',notice:'Non',status:'À compléter',note:'',photo:'',fresh:true};state.epiCat.push(n);save();go('erm',n.id);return true}
    case 'erfam':sessionFilter.erfam=b.dataset.v;vErCat();return true;
    case 'erst':sessionFilter.erst=b.dataset.v;vErCat();return true;
    case 'ermst':if(m){m.status=b.dataset.v;save();keepScroll(vErModel)}return true;
    case 'ermph':$('#erphin').click();return true;
    case 'ermphdel':if(m&&m.photo){await kvDel('photo:'+m.photo);m.photo='';save();keepScroll(vErModel)}return true;
+   case 'ermok':{if(!m)return true;if(!(m.label||m.name||'').trim()){const e=document.getElementById('erm-err');if(e){e.textContent='Indique au moins la désignation (ou le nom de l’article) avant de valider.';e.style.color='var(--nok)'}return true}
+     const was=m.fresh;delete m.fresh;save();toast(was?`${m.ic||m.code} ${erName(m)} ajouté au catalogue`:'Modèle enregistré');go('ercat');return true}
+   case 'ermcancel':{if(!m)return true;if(m.photo)await kvDel('photo:'+m.photo);state.epiCat=state.epiCat.filter(x=>x!==m);save();toast('EPI non ajouté');go('ercat');return true}
    case 'ermdel':{if(!m)return true;const used=state.epiItems.filter(i=>i.cat===m.code).length;if(await confirmBox(`Supprimer le modèle ${m.code} ?${used?' '+used+' EPI suivi(s) perdront le lien vers ce modèle.':''} Passe-le plutôt au statut « Retiré » pour garder l’historique.`,'Supprimer')){if(m.photo)await kvDel('photo:'+m.photo);for(const i of state.epiItems)if(i.cat===m.code)i.cat='';state.epiCat=state.epiCat.filter(x=>x!==m);save();go('ercat')}return true}
    case 'eriopen':sessionFilter.erx=null;go('eri',b.dataset.id);return true;
    case 'erinew':{const n=erNewItem();n.num='EPI-'+String(state.epiItems.length+1).padStart(3,'0');while(state.epiItems.some(x=>x.num===n.num))n.num+='b';state.epiItems.push(n);save();sessionFilter.erx=null;go('eri',n.id);return true}
