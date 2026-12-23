@@ -110,18 +110,15 @@ textarea{min-height:70px;resize:vertical}
 @media (max-width:560px){.hero-s{font-size:24px;max-width:100%}.hero:after{width:120px;height:120px;border-width:18px}}
 body.pres #app .searchbar,body.pres #app .quick,body.pres #app .todo-card,body.pres #app .bk-card,body.pres #app .lbl-mods,body.pres nav.bottom .plus,body.pres #app .btn.danger,body.pres #app [data-act$="del"]{display:none!important}
 body.ui2 header.top{transition:background .25s}body.ui2 header.top.famc{border-bottom-color:rgba(0,0,0,.25)}
-#app.vin{animation:vin .22s ease-out both}@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app.vin{animation:vin .15s ease-out both}@keyframes vin{from{opacity:.4}to{opacity:1}}
 .ui2 .fam-mods .mod{background:var(--fam);border:0;color:#fff;position:relative;overflow:hidden;min-height:124px;transition:transform .15s}.ui2 .fam-mods .mod:active{transform:scale(.97)}
 .ui2 .fam-mods .mod-ic{background:rgba(255,255,255,.2)}.ui2 .fam-mods .mod-t{color:#fff}.ui2 .fam-mods .mod-s{color:rgba(255,255,255,.9)}
 @media (prefers-reduced-motion:reduce){#app.vin{animation:none}}
 .fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ft{position:relative;overflow:hidden;border:0;border-radius:16px;padding:13px 15px;min-height:140px;color:#fff;background:var(--fc);display:flex;flex-direction:column;align-items:stretch;text-align:left;font:inherit;cursor:pointer;transition:transform .15s}
-.ft:active{transform:scale(.97)}@media (hover:hover){.ft:hover{transform:translateY(-2px) scale(1.02)}}
+.ft{position:relative;overflow:hidden;border:0;border-radius:16px;padding:13px 15px;min-height:140px;color:#fff;background:var(--fc);display:flex;flex-direction:column;align-items:stretch;text-align:left;font:inherit;cursor:pointer;transition:transform .08s ease-out,filter .15s}
+.ft:active{transform:scale(.97)}@media (hover:hover){.ft:hover{filter:brightness(1.06)}}
 .ft.w2{grid-column:span 2}.ft.rg .ft-wm{top:auto;bottom:-14px;right:auto;left:55%}
 .ft-wm svg *{stroke-dasharray:1;stroke-dashoffset:0}
-.ft.drw .ft-wm{animation:ftw .9s ease-out both;animation-delay:var(--dl,0s)}.ft.drw .ft-wm svg *{animation:ftd .75s cubic-bezier(.4,0,.2,1) both;animation-delay:var(--dl,0s)}
-.ft.tap .ft-wm{animation:ftw .4s ease-out both}.ft.tap .ft-wm svg *{animation:ftd .32s cubic-bezier(.4,0,.2,1) both}
-@keyframes ftd{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes ftw{0%{opacity:.5}100%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){.ft .ft-wm,.ft .ft-wm svg *{animation:none!important}}.ft-wm{position:absolute;right:-12px;top:-8px;opacity:.2;pointer-events:none}.ft-wm svg{width:84px;height:84px}
 .ft-l{font-size:14px;font-weight:700;margin:0;position:relative}.ft-k{font-family:var(--f-display);font-size:34px;font-weight:700;line-height:1;margin:8px 0 3px;position:relative}.ft-k.sm{font-size:26px}
 .ft-u{font-size:12px;opacity:.92;margin:0 0 9px;position:relative}.ft-f{margin-top:auto;position:relative}
@@ -2692,6 +2689,17 @@ async function buildEpiPdf(s){const pdf=new PDF();const W=pdf.W,M=40,CW=W-2*M;le
   pdf.text((state.settings.company||'')+' · Fiche EPI '+s.code,M,pdf.H-18,{size:7,color:'#7F7F7F'});return pdf.output()}
 async function epiClick(act,b){if(await efClick(act,b))return true;switch(act){
   case 'epiopen':go('epi',b.dataset.id);return true;
+  case 'efmeta':{const s=state.epiSheets.find(x=>x.id===b.dataset.id);if(!s)return true;const m=modal(`<b>Fiche EPI : numéro et poste</b><div class="field"><label for="efm-c">Code de la fiche</label><input type="text" id="efm-c" value="${esc(s.code)}"></div><div class="field"><label for="efm-t">Poste</label><input type="text" id="efm-t" value="${esc(s.title)}"></div><span class="hint" id="efm-e" aria-live="polite"></span><div class="row"><button class="btn grow" data-efm="0">Annuler</button><button class="btn primary grow" data-efm="1">Enregistrer</button></div>`);
+    m.addEventListener('click',e=>{const k=e.target.closest('[data-efm]');if(!k)return;if(k.dataset.efm==='0'){m.remove();return}const c=m.querySelector('#efm-c').value.trim(),t=m.querySelector('#efm-t').value.trim(),er=m.querySelector('#efm-e');
+      if(!c||!t){er.textContent='Indique le code et le poste.';er.style.color='var(--nok)';return}
+      if(state.epiSheets.some(x=>x!==s&&x.code===c&&x.title.toLowerCase()===t.toLowerCase())){er.textContent='Une autre fiche porte déjà ce numéro et ce poste.';er.style.color='var(--nok)';return}
+      if(c===s.code&&t===s.title){m.remove();return}
+      const txt=[c!==s.code?`Numéro ${s.code} → ${c}`:'',t!==s.title?`Poste « ${s.title} » → « ${t} »`:''].filter(Boolean).join(' · ');
+      s.code=c;s.title=t;if(s.sel){s.ver=(s.ver||1)+1;(s.hist=s.hist||[]).push({date:today(),ver:s.ver,txt})}
+      state.epiSheets.sort((a,b)=>String(a.code).localeCompare(String(b.code),'fr',{numeric:true}));save();m.remove();toast('Fiche mise à jour');render()});return true}
+  case 'efdel':{const s=state.epiSheets.find(x=>x.id===b.dataset.id);if(!s)return true;
+    if(!await confirmBox(`Supprimer la fiche EPI ${s.code} – ${s.title} ? Elle disparaît de l’appli (les PDF déjà enregistrés ne sont pas touchés).`,'Supprimer',true))return true;
+    state.epiSheets=state.epiSheets.filter(x=>x!==s);sessionFilter.efd=null;save();toast('Fiche supprimée');go('epilist');return true}
   case 'efnew':{const m=modal(`<b>Nouvelle fiche EPI</b><div class="field"><label for="efn-c">Code de la fiche</label><input type="text" id="efn-c" placeholder="ex. 110"></div><div class="field"><label for="efn-t">Poste</label><input type="text" id="efn-t" placeholder="ex. Opérateur presse cisaille"></div><span class="hint" id="efn-e" aria-live="polite"></span><div class="row"><button class="btn grow" data-efn="0">Annuler</button><button class="btn primary grow" data-efn="1">Créer et choisir les EPI</button></div>`);setTimeout(()=>m.querySelector('#efn-c').focus(),50);
     m.addEventListener('click',e=>{const k=e.target.closest('[data-efn]');if(!k)return;if(k.dataset.efn==='0'){m.remove();return}const c=m.querySelector('#efn-c').value.trim(),t=m.querySelector('#efn-t').value.trim();const er=m.querySelector('#efn-e');
       if(!c||!t){er.textContent='Indique le code et le poste.';er.style.color='var(--nok)';return}
@@ -2718,7 +2726,7 @@ function homeTiles(){const m=ym(today());const defs=ctlDefs();const tot=defs.red
   const late=state.actions.filter(a=>situation(a)==='En retard').length,open=state.actions.filter(a=>a.status!=='Clôturée').length;const dl=ctlDeadlines();const past=dl.filter(x=>x.st!=='soon').length;
   return [{n:late,l:'actions en retard',s:open+' ouvertes',c:late?'var(--nok)':'var(--ok)',nav:'actions'},{n:`${done}/${tot}`,l:'contrôles du mois',s:monthLabel(m),c:done===tot?'var(--ok)':'var(--warn)',nav:'controls'},
    {n:state.requests.filter(rqOpen).length,l:'demandes en attente',s:state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length+' urgente(s)',c:'var(--fg)',nav:'reqs'},{n:dl.length,l:'échéances',s:past+' dépassée(s)',c:past?'var(--nok)':dl.length?'var(--warn)':'var(--ok)',nav:'controls'}]}
-function vHub(){setHeader('Prévention 360',fmt(today()));const FD=UI2()?famDefs():null;setTimeout(()=>{if(UI2()&&UI_CHG)ftCount()},0);const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);const todo=todoList();
+function vHub(){setHeader('Prévention 360',fmt(today()));const FD=UI2()?famDefs():null;const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);const todo=todoList();
   const mod=(nav,ic,t,sub,col)=>`<button class="mod" data-nav="${nav}" style="--mc:${col}"><span class="mod-ic">${ico(ic,24)}</span><span class="mod-t">${t}</span><span class="mod-s">${sub}</span></button>`;
   const Y=today().slice(0,4);
   $('#app').innerHTML=`<div class="stack">
@@ -2765,8 +2773,6 @@ function famDefs(){const T=today(),Y=T.slice(0,4),m=ym(T);const open=state.actio
    {nav:'fam:pers',ic:'badge',t:'Personnes & autorisations',col:'#993556',k:`${tbF1(ts.avg)}/${G}`,sm:1,u:'toolbox par ouvrier (moyenne)',f:bar(100*ts.avg/G)},
    {nav:'fam:doc',ic:'fds',t:'Documentation',col:'#534AB7',w:1,k:state.epiSheets.length,u:`fiche(s) EPI · ${ARS.length} analyse(s) · ${state.fds.length} FDS`,f:iss?`<span class="ft-tag">${iss} fiche(s) à mettre à jour</span>`:`<span class="ft-tag">Catalogue EPI à jour</span>`},
    {nav:'fam:pil',ic:'kpi',t:'Pilotage & conformité',col:'#0F6E56',w:1,k:cmp,u:`à présenter au comité · ${au} audit(s) en cours`,f:`<span class="ft-tag">${td?td+' point(s) échu(s)':'Rien d’échu'}</span>`}]}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.ft');if(!t||t.dataset.go)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  e.preventDefault();e.stopImmediatePropagation();t.classList.remove('drw','tap');void t.offsetWidth;t.classList.add('tap');setTimeout(()=>{t.dataset.go='1';t.click()},300)},true);
 function famDefsV67(){const Y=today().slice(0,4);const open=state.actions.filter(a=>a.status!=='Clôturée'),late=open.filter(a=>situation(a)==='En retard');
   const lvX=levData()?levSites().reduce((a,[,x])=>a+x.X,0):null,thO=thData()?thSites().reduce((t,[,x])=>t+thCnt(x).open,0):null;
   return[
@@ -2794,7 +2800,7 @@ function heroHtml(FD){const S=state.settings;const pres=!!S.pres;let d=today();t
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.uiact2==='pres'){state.settings.pres=e.target.checked;save();uiApply()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-uiact="prestog"]');if(!b)return;e.preventDefault();e.stopPropagation();state.settings.pres=!state.settings.pres;save();UI_LAST='';render();toast(state.settings.pres?'Mode présentation : les boutons de saisie sont masqués':'Mode présentation désactivé')},true);
 function famTile(f){const body=`<p class="ft-l">${f.t}</p><p class="ft-k${f.sm?' sm':''}"${typeof f.k==='number'?` data-n="${f.k}"`:/^\d+\/\d+$/.test(String(f.k))?` data-n="${String(f.k).split('/')[0]}" data-d="/${String(f.k).split('/')[1]}"`:''}>${esc(String(f.k))}</p><p class="ft-u">${esc(f.u)}</p>`;
-  return `<button class="ft${UI_CHG?' drw':''}${f.w?' w2':''}${f.ring?' rg':''}" data-nav="${f.nav}" style="--fc:${f.col};--dl:${(f.i||0)*0.07}s" aria-label="${esc(f.t+' : '+f.k+' '+f.u)}"><span class="ft-wm" aria-hidden="true">${ico(f.ic,84).replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g,'<$1 pathLength="1"')}</span>${f.ring?`<div class="ft-row"><div>${body}</div>${f.ring}</div>`:body}<div class="ft-f">${f.f}</div></button>`}
+  return `<button class="ft${f.w?' w2':''}${f.ring?' rg':''}" data-nav="${f.nav}" style="--fc:${f.col};--dl:${(f.i||0)*0.07}s" aria-label="${esc(f.t+' : '+f.k+' '+f.u)}"><span class="ft-wm" aria-hidden="true">${ico(f.ic,84).replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g,'<$1 pathLength="1"')}</span>${f.ring?`<div class="ft-row"><div>${body}</div>${f.ring}</div>`:body}<div class="ft-f">${f.f}</div></button>`}
 function vFam(){const k=viewArg;const T=FAM_T[k];if(!T)return go('hub');setHeader(T[0],T[1]);const M=famMods()[k];
   $('#app').innerHTML=`<div class="stack"><div class="mods fam-mods" style="--fam:${FAMCOL[k]||'#262626'}">${M.join('')}</div>${k==='ext'?'<div class="card hint">Chaque thème contrôlé par un organisme externe a son suivi Excel (KPI) et son plan de remise en conformité par site. Ces remarques ne vont pas dans le plan d’actions VLT : leur levée est confirmée au contrôle suivant. D’autres thèmes (basse tension, haute tension…) s’ajouteront ici.</div>':k==='terrain'?'<div class="card hint">Les écarts des visites, des demandes et des signalements alimentent le plan d’actions VLT, comme les contrôles internes.</div>':''}</div>`}
 
@@ -3607,6 +3613,7 @@ function vEpi2(s){setHeader('Fiche EPI '+s.code,'V'+String(s.ver||1).padStart(2,
    ${(s.hist||[]).length?`<div class="card stack" style="gap:2px"><span class="lbl">Historique</span>${s.hist.slice().reverse().map(h=>`<div class="hint">${fmt(h.date)} · V${String(h.ver).padStart(2,'0')} · ${esc(h.txt)}</div>`).join('')}</div>`:''}
    <button class="btn big" data-act="efedit" data-id="${s.id}">Modifier les EPI</button>
    <button class="btn primary big" data-act="epipdf" data-id="${s.id}">Fiche EPI (PDF)</button><div class="hint" id="dl-msg"></div>
+   <div class="row" style="gap:8px"><button class="btn grow" data-act="efmeta" data-id="${s.id}">Modifier le numéro ou le poste</button><button class="btn danger grow" data-act="efdel" data-id="${s.id}">Supprimer la fiche</button></div>
    <button class="btn" data-nav="epilist">Toutes les fiches EPI</button></div>`;loadThumbs()}
 /* ---------- éditeur : cocher les EPI du catalogue ---------- */
 function efDraft(s){if(!sessionFilter.efd||sessionFilter.efd.id!==s.id)sessionFilter.efd={id:s.id,sel:JSON.parse(JSON.stringify(s.sel||[]))};return sessionFilter.efd}
