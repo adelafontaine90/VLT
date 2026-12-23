@@ -137,6 +137,27 @@ body.ui2 header.top h1{font-family:var(--fun);font-weight:600;letter-spacing:0}
 .pt .k{font-family:var(--fun);font-weight:600;font-size:36px;line-height:1}.pt .k.alert{color:#C41E24}.pt .u{font-size:12.5px;opacity:.85;margin-top:3px}
 @media (max-width:560px){.fx2{grid-template-columns:repeat(2,minmax(0,1fr))}.pt{height:112px}.pt .k{font-size:30px}.hello .h{font-size:26px}}
 .ui2 .fam-mods .mod{background:var(--fpb);color:var(--fpc)}.ui2 .fam-mods .mod-t{color:var(--fpc);font-family:var(--fun);font-weight:500}.ui2 .fam-mods .mod-s{color:var(--fpc);opacity:.8}.ui2 .fam-mods .mod-ic{background:rgba(255,255,255,.65);color:var(--fpc)}
+
+body.home-wide .wrap{max-width:1500px;padding-top:0}
+.bn78{margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));background:#262626;color:#fff;border-bottom:5px solid #C41E24;display:flex;align-items:center;gap:18px;padding:16px max(20px,env(safe-area-inset-left,0px))}
+.bn78 .lg{background:#fff;border-radius:10px;padding:6px 10px;display:flex;flex:none}.bn78 .lg img{height:40px;width:auto;display:block}
+.bn78 .h{font-family:var(--fun);font-weight:600;font-size:28px;line-height:1.1;margin:0}.bn78 .d{font-size:13px;opacity:.8;text-transform:capitalize}
+.bn78 .sl{margin-left:auto;font-family:var(--fun);font-weight:500;font-size:17px;color:#fff;text-align:right;border-left:3px solid #C41E24;padding-left:14px;max-width:38%}
+.td78{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.td78 .tt{font-family:var(--fun);font-weight:600;font-size:18px;margin-right:4px}
+.td78 .ch{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;background:var(--cb);color:var(--cc)}
+.td78 .ch b{font-family:var(--fun);font-weight:600;font-size:20px}
+.td78 .all{margin-left:auto;background:none;border:0;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+.fx3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;grid-auto-rows:1fr}
+.t3{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 16px 12px;display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:150px;transition:transform .08s ease-out}
+.t3:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--c)}.t3:active{transform:scale(.98)}
+.t3 .n{display:flex;justify-content:space-between;gap:8px;font-family:var(--fun);font-weight:500;font-size:18px;line-height:1.15}.t3 .n svg{width:26px;height:26px;color:var(--c);flex:none}
+.t3 .m{display:flex;align-items:flex-end;gap:10px;margin-top:8px}.t3 .k{font-family:var(--fun);font-weight:600;font-size:40px;line-height:1}.t3 .k.alert{color:#C41E24}.t3 .u{font-size:13px;color:var(--muted);padding-bottom:5px}
+.t3 .br{height:7px;border-radius:4px;background:#EDEDED;overflow:hidden;margin-top:9px}.t3 .br i{display:block;height:100%;background:var(--c);border-radius:4px}
+.t3 .dt{display:flex;gap:5px;margin-top:9px}.t3 .dt span{width:12px;height:12px;border-radius:50%;background:#E5E5E5}.t3 .dt .on{background:var(--c)}.t3 .dt .wa{background:#EF9F27}.t3 .dt .la{background:#C41E24}
+.t3 .ln{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:13.5px}.t3 .ln div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.t3 .ln span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t3 .ln span:last-child{color:var(--muted);flex:none;font-weight:600}
+.t3 .sp{margin-top:auto;width:100%;height:56px}
+@media (max-width:600px){.td78{gap:6px;padding:10px}.td78 .tt{width:100%;font-size:16px}.td78 .ch{font-size:12px;padding:5px 9px;gap:5px}.td78 .ch b{font-size:15px}.td78 .all{font-size:12px}.fx3{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}.t3{min-height:170px;padding:18px 12px 10px}.t3 .k{font-size:30px}.t3 .n{font-size:15px}.t3 .ln{font-size:12px}.bn78 .sl{display:none}.bn78 .h{font-size:22px}.bn78 .lg img{height:30px}}
 .fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ft{position:relative;overflow:hidden;border:0;border-radius:16px;padding:13px 15px;min-height:140px;color:#fff;background:var(--fc);display:flex;flex-direction:column;align-items:stretch;text-align:left;font:inherit;cursor:pointer;transition:transform .08s ease-out,filter .15s}
 .ft:active{transform:scale(.97)}@media (hover:hover){.ft:hover{filter:brightness(1.06)}}
@@ -407,7 +428,7 @@ try{history.replaceState({d:0},'')}catch(e){}
 document.addEventListener('click',e=>{if(e.target.closest('#backBtn')){e.stopPropagation();navBack()}},true);
 
 function setHeader(t,sub){$('#title').textContent=t;$('#subtitle').textContent=sub||''}
-function render(){document.body.classList.remove('kpi-wide');try{uiApply()}catch(e){}document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',epiedit:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',fam:'hub',lev:'hub',levsite:'hub',th:'hub',thsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub',epireg:'hub',ercat:'hub',erm:'hub',eritems:'hub',eri:'hub',erord:'hub',erords:'hub',erstock:'hub',ermv:'hub',erinv:'hub',ermvs:'hub',errec:'hub'}[view]||view)?'page':'false'));
+function render(){document.body.classList.remove('kpi-wide','home-wide');try{uiApply()}catch(e){}document.querySelectorAll('nav.bottom button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===({setup:'home',visit:'home',finish:'home',done:'home',controls:'hub',boxes:'hub',bxcheck:'hub',bxdone:'hub',fire:'hub',fxcheck:'hub',fxdone:'hub',belts:'hub',tpcheck:'hub',tpdone:'hub',spectro:'hub',spcheck:'hub',reqs:'hub',req:'hub',sigs:'hub',sig:'hub',soon:'hub',fdslist:'hub',fds:'hub',fdsedit:'hub',permits:'hub',permit:'hub',fvlist:'hub',fvd:'hub',fvs:'hub',welcomes:'hub',welcome:'hub',recur:'hub',worker:'hub',wquiz:'hub',wres:'hub',epilist:'hub',epi:'hub',epiedit:'hub',site360:'sites',search:'hub',cppt:'hub',cmt:'hub',cmtedit:'hub',cmmeet:'hub',fam:'hub',lev:'hub',levsite:'hub',th:'hub',thsite:'hub',settings:'hub',fdsinv:'hub',todo:'hub',kpi:'hub',audits:'hub',audit:'hub',autpl:'hub',habs:'hub',habw:'hub',habcat:'hub',ars:'hub',ar:'hub',arcarto:'hub',tb:'hub',tbdo:'hub',tbcat:'hub',tbitem:'hub',tbkpi:'hub',epireg:'hub',ercat:'hub',erm:'hub',eritems:'hub',eri:'hub',erord:'hub',erords:'hub',erstock:'hub',ermv:'hub',erinv:'hub',ermvs:'hub',errec:'hub'}[view]||view)?'page':'false'));
   try{({hub:vHub,controls:vControls,boxes:vBoxes,bxcheck:vBoxCheck,bxdone:vBoxDone,fire:vFire,fxcheck:vFireCheck,fxdone:vFireDone,belts:vBelts,tpcheck:vBeltCheck,tpdone:vBeltDone,reqs:vReqs,req:vReq,sigs:vSigs,sig:vSig,soon:vSoon,fdslist:vFdsList,fds:vFds,fdsedit:vFdsEdit,epilist:vEpiList,epi:vEpi,epiedit:vEpiEdit,sites:vSites,site360:vSite360,search:vSearch,cppt:vCppt,cmt:vCmt,cmtedit:vCmtEdit,cmmeet:vCmMeet,fam:vFam,lev:vLev,levsite:vLevSite,th:vTh,thsite:vThSite,permits:vPermits,permit:vPermit,fvlist:vFvList,fvd:vFvD,fvs:vFvS,welcomes:vWelcomes,welcome:vWelcome,recur:vRecur,worker:vWorker,wquiz:vWQuiz,wres:vWRes,fdsinv:vFdsInv,spectro:vSpectro,spcheck:vSpCheck,epireg:vEpiReg,ercat:vErCat,erm:vErModel,eritems:vErItems,eri:vErItem,erord:vErOrder,erords:vErOrders,erstock:vErStock,ermv:vErMv,erinv:vErInv,ermvs:vErMvs,errec:vErRec,todo:vTodo,kpi:vKpi,audits:vAudits,audit:vAudit,autpl:vAuTpl,habs:vHabs,habw:vHabW,habcat:vHabCat,ars:vArs,ar:vAr,arcarto:vArCarto,tb:vTb,tbdo:vTbDo,tbcat:vTbCat,tbitem:vTbItem,tbkpi:vTbKpi,home:vHome,setup:vSetup,visit:vVisit,finish:vFinish,done:vDone,actions:vActions,export:vExport,settings:vSettings})[view]()}catch(e){console.error(e);$('#app').innerHTML=`<div class="card stack" style="border-left:4px solid var(--nok)"><b>Cette page n’a pas pu s’afficher.</b><span class="hint">Envoie une capture de ce message à Claude : ${esc(view)} · ${esc(String(e&&e.message||e))}</span><button class="btn primary" data-nav="hub">Revenir à l’accueil</button></div>`}}
 
 function vHubOld(){setHeader('Prévention 360',fmt(today()));
@@ -2749,12 +2770,12 @@ function homeTiles(){const m=ym(today());const defs=ctlDefs();const tot=defs.red
   const late=state.actions.filter(a=>situation(a)==='En retard').length,open=state.actions.filter(a=>a.status!=='Clôturée').length;const dl=ctlDeadlines();const past=dl.filter(x=>x.st!=='soon').length;
   return [{n:late,l:'actions en retard',s:open+' ouvertes',c:late?'var(--nok)':'var(--ok)',nav:'actions'},{n:`${done}/${tot}`,l:'contrôles du mois',s:monthLabel(m),c:done===tot?'var(--ok)':'var(--warn)',nav:'controls'},
    {n:state.requests.filter(rqOpen).length,l:'demandes en attente',s:state.requests.filter(r=>rqOpen(r)&&r.urg==='Urgente').length+' urgente(s)',c:'var(--fg)',nav:'reqs'},{n:dl.length,l:'échéances',s:past+' dépassée(s)',c:past?'var(--nok)':dl.length?'var(--warn)':'var(--ok)',nav:'controls'}]}
-function vHub(){setHeader('Prévention 360',fmt(today()));const FD=UI2()?famDefs():null;const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);const todo=todoList();
+function vHub(){setHeader('Prévention 360',fmt(today()));const FD=UI2()?famDefs():null;document.body.classList.toggle('home-wide',UI2());setTimeout(fit78,0);const draft=state.draftId&&state.visits.find(v=>v.id===state.draftId);const todo=todoList();
   const mod=(nav,ic,t,sub,col)=>`<button class="mod" data-nav="${nav}" style="--mc:${col}"><span class="mod-ic">${ico(ic,24)}</span><span class="mod-t">${t}</span><span class="mod-s">${sub}</span></button>`;
   const Y=today().slice(0,4);
   $('#app').innerHTML=`<div class="stack">
    ${!state.actions.length&&!state.visits.length?`<div class="card stack"><b>Première utilisation</b><span class="hint">Importe le fichier de reprise ou ta dernière sauvegarde.</span><button class="btn primary" data-act="import">Importer des données</button></div>`:''}
-   ${UI2()?home3(FD,todo):backupBanner()+`<button class="searchbar" data-nav="search">${ico('search',18)}<span>Rechercher une action, un équipement, une FDS…</span></button>`+`<div class="tiles">${homeTiles().map(t=>`<button class="tile" data-nav="${t.nav}"><b style="color:${t.c}">${t.n}</b><span>${t.l}</span><small>${esc(t.s)}</small></button>`).join('')}</div>`}
+   ${UI2()?home78(FD,todo):backupBanner()+`<button class="searchbar" data-nav="search">${ico('search',18)}<span>Rechercher une action, un équipement, une FDS…</span></button>`+`<div class="tiles">${homeTiles().map(t=>`<button class="tile" data-nav="${t.nav}"><b style="color:${t.c}">${t.n}</b><span>${t.l}</span><small>${esc(t.s)}</small></button>`).join('')}</div>`}
    ${draft?`<button class="card row" data-act="resume" style="border-color:var(--brand);text-align:left"><b class="grow">Visite en cours : ${esc(site(draft.site).name)}</b><span class="pill warn">Reprendre</span></button>`:''}
    ${state.fireDraftId||state.ctlDraftId||state.beltDraftId?`<button class="card row" data-nav="controls" style="border-color:var(--brand);text-align:left"><b class="grow">Contrôle interne en cours</b><span class="pill warn">Reprendre</span></button>`:''}
    ${UI2()?'':`<div class="quick"><button class="btn primary" data-act="rqnew">${ico('req')}Nouvelle demande</button><button class="btn primary" data-act="sgnew" style="background:var(--brand);border-color:var(--brand)">${ico('sig')}Signaler</button></div>
@@ -2817,6 +2838,47 @@ function ftCount(){if(UI_RM())return;document.querySelectorAll('.ft-k[data-n]').
   const step=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(n*e)+d;if(p<1)requestAnimationFrame(step)};el.textContent='0'+d;requestAnimationFrame(step)})}
 const PAST={'fam:terrain':['#EFEDE9','#262626','Terrain'],'actions':['#FCEBEB','#791F1F','Plan d’actions'],'controls':['#FAECE7','#712B13','Contrôles internes'],'fam:ext':['#FAEEDA','#633806','Contrôles externes'],'fam:pers':['#FBEAF0','#72243E','Personnes'],'fam:doc':['#EEEDFE','#3C3489','Documentation'],'fam:pil':['#E1F5EE','#085041','Pilotage'],'kpi':['#E6F1FB','#0C447C','Tableau de bord']};
 const FAMPAST={terrain:'fam:terrain',ext:'fam:ext',pers:'fam:pers',doc:'fam:doc',pil:'fam:pil'};
+function home78(FD,todo){const S=state.settings,T=today(),m=ym(T),Y=T.slice(0,4);let dl=T;try{dl=parse(T).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  const first=(S.author||'').trim().split(/\s+/)[0];const by=n=>FD.find(f=>f.nav===n);const sd=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+  const vis=state.visits.filter(v=>v.status==='done').sort((a,b)=>b.date.localeCompare(a.date));const lim=addDays(T,-30);
+  const open=state.actions.filter(a=>a.status!=='Clôturée'),late=open.filter(a=>situation(a)==='En retard').sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+  const defs=ctlDefs();const cst=defs.map(D=>{let t=0,d=0;for(const s0 of ctlSitesIn(D,m)){t++;if(['ok','inc'].includes(D.status(s0.id,m).state))d++}return [D.name,d,t]}).filter(x=>x[2]);
+  const cT=cst.reduce((a,x)=>a+x[2],0),cD=cst.reduce((a,x)=>a+x[1],0);
+  const ED=EXT_DEFS.filter(d=>d.sites());const ext=ED.map(d=>{const L=Object.values(d.sites()).map(x=>d.due(x)).filter(Boolean).sort();const st=L.map(extState);return [d.name,L[0]||'',st.filter(x=>x==='late').length]});const extLate=ext.reduce((a,x)=>a+x[2],0);
+  let hab=0;for(const w of state.workers){try{const h=hwStats(w);hab+=h.past+h.soon}catch(e){}}
+  const wel=state.welcomes.filter(w=>(w.date||'').slice(0,7)===m).length;
+  const cat=state.epiCat.filter(z=>z.ic&&!z.variantOf&&!z.notEpi&&z.status!=='Retiré').length;
+  const soon=todo.filter(z=>z.t==='soon').length;
+  const chips=[late.length?['actions',`<b>${late.length}</b> action(s) en retard`,'#FCEBEB','#791F1F']:null,
+    cT?['controls',`<b>${cD}/${cT}</b> contrôles internes ce mois`,cD<cT?'#FAECE7':'#E1F5EE',cD<cT?'#712B13':'#085041']:null,
+    extLate?['fam:ext',`<b>${extLate}</b> contrôle(s) externe(s) en retard`,'#FCEBEB','#791F1F']:null,
+    hab?['fam:pers',`<b>${hab}</b> habilitation(s) à renouveler`,'#FBEAF0','#72243E']:null,
+    soon?['todo',`<b>${soon}</b> à prévoir`,'#FAEEDA','#633806']:null].filter(Boolean);
+  const bar=p=>`<div class="br"><i style="width:${Math.max(0,Math.min(100,Math.round(p)))}%"></i></div>`;
+  const dots=a=>`<div class="dt">${a.map(c=>`<span class="${c}"></span>`).join('')}</div>`;const Ss=state.sites;
+  const ln=L=>`<div class="ln">${L.filter(Boolean).slice(0,2).map(([a,b])=>`<div><span>${esc(a)}</span><span>${esc(String(b))}</span></div>`).join('')}</div>`;
+  const t=by('fam:terrain'),a=by('actions'),c=by('controls'),x=by('fam:ext'),p=by('fam:pers'),dc=by('fam:doc'),pl=by('fam:pil');
+  const G=TB_GOAL(),ts=tbStats(Y);const mk=[];{const d0=parse(T);for(let k=7;k>=0;k--){const z=new Date(d0.getFullYear(),d0.getMonth()-k,1);mk.push(iso(z).slice(0,7))}}const mv=mk.map(k=>vis.filter(v=>v.date.slice(0,7)===k).length),mx=Math.max(1,...mv);
+  const tiles=[
+   ['fam:terrain','#262626','Terrain',t.ic,vis.filter(v=>v.date.slice(0,4)===Y).length,'visites en '+Y,false,dots(Ss.map(s0=>vis.some(v=>v.site===s0.id&&v.date>=lim)?'on':'')),[vis[0]?['Dernière : '+site(vis[0].site).name,sd(vis[0].date)]:null,['Sans visite depuis 30 j',Ss.filter(s0=>!vis.some(v=>v.site===s0.id&&v.date>=lim)).length+' site(s)']]],
+   ['actions','#C41E24','Plan d’actions',a.ic,late.length,`en retard / ${open.length}`,late.length>0,open.length?bar(100*late.length/open.length):'',[late[0]?['Plus ancienne : '+site(late[0].site).name,sd(late[0].due)]:null,['Clôturées ce mois',state.actions.filter(z=>(z.closed||'').slice(0,7)===m).length]]],
+   ['controls','#D85A30','Contrôles internes',c.ic,cT?`${cD}/${cT}`:'—','ce mois',false,cT?bar(100*cD/cT):'',cst.slice(0,2).map(([n,d,tt])=>[n,`${d}/${tt}`])],
+   ['fam:ext','#BA7517','Contrôles externes',x.ic,x.k,x.k==='—'?'à importer':'sites à jour',extLate>0,(x.f||'').replace(/ft-dt/,'dt'),ext.map(([n,d])=>[n+' · prochain',d?fmt(d):'—'])],
+   ['fam:pers','#993556','Personnes',p.ic,`${tbF1(ts.avg)}/${G}`,'toolbox / ouvrier',false,bar(100*ts.avg/G),[['Habilitations à renouveler',hab],['Accueils ce mois',wel]]],
+   ['fam:doc','#534AB7','Documentation',dc.ic,state.epiSheets.length,'fiches EPI',false,'',[['FDS',state.fds.length],['EPI au catalogue',cat]]],
+   ['fam:pil','#0F6E56','Pilotage',pl.ic,pl.k,'au comité',false,'',[['Audits en cours',state.audits.filter(z=>z.status!=='done').length],['Points échus',todoCount()]]],
+   ['kpi','#185FA5','Tableau de bord','kpi','KPI','visites, 8 derniers mois',false,'',null]];
+  const spark=`<svg class="sp" viewBox="0 0 140 56" preserveAspectRatio="none" aria-hidden="true"><polyline points="${mv.map((v,k)=>`${k*20},${(50-42*v/mx).toFixed(1)}`).join(' ')}" fill="none" stroke="#185FA5" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<div class="bn78"><span class="lg"><img src="${S.logo||DEFAULT_LOGO}" alt="Derichebourg Belgium"></span><div><div class="d">${esc(dl)}</div><p class="h">Bonjour${first?' '+esc(first):''} 👋</p></div><div class="sl">${esc(S.slogan||'La sécurité, l’affaire de tous')}</div></div>
+   ${S.pres?`<button class="btn" data-uiact="prestog">Quitter la présentation</button>`:''}
+   <div class="td78"><span class="tt">Aujourd’hui</span>${chips.length?chips.map(([nv,h,b,cc])=>`<button class="ch" data-nav="${nv}" style="--cb:${b};--cc:${cc}">${h}</button>`).join(''):'<span class="hint">Rien en attente. Tout est à jour 👍</span>'}<button class="all" data-nav="todo">Tout voir (${todo.length}) ›</button></div>
+   <div class="fx3" id="fx3">${tiles.map(([nav,col,nm,ic,k,u,al,ind,L])=>`<button class="t3" data-nav="${nav}" style="--c:${col}" aria-label="${esc(nm+' : '+k+' '+u)}"><span class="n">${nm}${ico(ic,26)}</span><span class="m"><span class="k${al?' alert':''}">${esc(String(k))}</span><span class="u">${esc(u)}</span></span>${ind||''}${nav==='kpi'?spark:ln(L||[])}</button>`).join('')}</div>
+   ${backupBanner()}`}
+function fit78(){const g=document.getElementById('fx3');if(!g)return;const W=innerWidth,H=innerHeight;g.style.height='';g.style.gridTemplateRows='';if(W<=600)return;
+  const port=H>W,rows=port?4:2,cols=port?2:4;g.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  const nav=document.querySelector('nav.bottom');const top=g.getBoundingClientRect().top+scrollY;const avail=H-top-(nav?nav.offsetHeight:0)-14;
+  const h=Math.max(avail,rows*150+(rows-1)*12);g.style.height=h+'px';g.style.gridTemplateRows=`repeat(${rows},1fr)`}
+addEventListener('resize',()=>{if(view==='hub')fit78()});
 function home3(FD,todo){const S=state.settings;let d=today();try{d=parse(today()).toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})}catch(e){}
   const first=(S.author||'').trim().split(/\s+/)[0];const by=n=>FD.find(f=>f.nav===n);
   const a=by('actions'),c=by('controls'),x=by('fam:ext'),t=by('fam:terrain'),p=by('fam:pers'),dc=by('fam:doc'),pl=by('fam:pil');
