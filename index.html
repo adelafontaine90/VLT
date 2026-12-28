@@ -2992,6 +2992,7 @@ function monthStats(m){const d0=parse(addMonths(m+'-01',1));d0.setDate(0);const 
 function vCppt(){setHeader('Rapport CPPT','PDF mensuel');const months=[];let m=ym(today());for(let i=0;i<12;i++){months.push(m);m=addMonths(m+'-01',-1).slice(0,7)}const sel=sessionFilter.cppt||months[0];const st=monthStats(sel);
   $('#app').innerHTML=`<div class="stack"><div class="field"><label for="cm">Mois</label><select id="cm" data-cpptm="1">${months.map(x=>`<option value="${x}" ${x===sel?'selected':''}>${monthLabel(x)}</option>`).join('')}</select></div>
    <div class="tiles"><div class="tile"><b>${st.nVisits}</b><span>visite(s)</span></div><div class="tile"><b>${st.created.length}</b><span>actions créées</span></div><div class="tile"><b style="color:var(--ok)">${st.closed.length}</b><span>actions clôturées</span></div><div class="tile"><b style="color:${st.lateEnd.length?'var(--nok)':'var(--ok)'}">${st.lateEnd.length}</b><span>en retard fin de mois</span></div></div>
+   ${cpptManual(sel)}
    ${cmCount(sel)}<div class="card hint">Le rapport (PDF ou Word) reprend les chiffres du mois (visites, actions, contrôles internes, demandes, signalements, accueils, permis feu), les points soumis à l’avis du comité, toutes les actions ouvertes en fin de mois, les actions clôturées dans le mois et les échéances à venir. Le Word se complète avant la réunion (section Divers). Enregistre-le chaque mois sur le serveur pour le suivi CPPT.</div>
    <button class="btn primary big" data-act="cpptpdf">Rapport CPPT de ${monthLabel(sel)} (PDF)</button><button class="btn big" data-act="cpptdocx">Rapport CPPT de ${monthLabel(sel)} (Word modifiable)</button><div class="hint" id="dl-msg"></div></div>`}
 async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M;let y;const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);let logo=null;if(L){try{const im=await dataUrlToJpeg(L,600);logo={id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){}}
@@ -3002,6 +3003,8 @@ async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const 
   const card=(row,items)=>{const cw=(CW-8*(items.length-1))/items.length;items.forEach(([n,l,col],i)=>{const x=M+i*(cw+8);pdf.rrect(x,row,cw,58,6,C.soft);pdf.text(String(n),x+cw/2,row+32,{size:20,bold:true,color:col||C.navy,align:'center'});pdf.wrap(l.charAt(0).toUpperCase()+l.slice(1),7.8,false,cw-8).slice(0,2).forEach((t,k)=>pdf.text(t,x+cw/2,row+45+k*8.5,{size:7.8,color:C.muted,align:'center'}))})};
   card(y,[[st.nVisits,'visite(s) sécurité'],[st.score==null?'—':st.score+' %','score moyen',st.score==null?C.navy:st.score>=90?C.ok:st.score>=75?C.warn:C.nok],[st.created.length,'actions créées'],[st.closed.length,'actions clôturées',C.ok],[st.lateEnd.length,'en retard en fin de mois',st.lateEnd.length?C.nok:C.ok]]);y+=66;
   card(y,[[st.openEnd.length,'actions ouvertes en fin de mois'],[st.reqIn.length,'demandes reçues'],[st.reqDone.length,'demandes traitées',C.ok],[st.sigs.length,'signalements',st.sigs.length?C.warn:C.navy],[st.sigs.filter(s=>s.kind==='Presque-accident').length,'presque-accidents',st.sigs.some(s=>s.kind==='Presque-accident')?C.nok:C.ok]]);y+=80;
+  const TX=cpptTx(m);const para=t=>{for(const pp of String(t).split(/\n+/).filter(x=>x.trim())){const ls=pdf.wrap(pp.trim(),9,false,CW-10);for(const l of ls){if(y>pdf.H-50)page();pdf.text(l,M+4,y,{size:9,color:C.ink});y+=12}y+=3}};
+  if(TX.info.trim()){head('Informations du mois');para(TX.info);y+=6}
   if(y>pdf.H-380)page();head('Tableau de bord (situation actuelle)');y=cpptCharts(pdf,M,CW,y,C);
   const cm=cmMonth(m);if(cm.agenda.length||cm.given.length){head('Points soumis à l’avis du comité');const sub=t=>{if(y>pdf.H-95)page();pdf.text(t,M,y,{size:8.6,bold:true,color:C.ink});y+=13};
     const cmAll=[...cm.agenda,...cm.given];for(const [ty,lab] of [['3 feux verts','Dossiers 3 feux verts'],['Nouvel EPI','Nouveaux EPI'],['Analyse de risques','Analyses de risques nouvelles ou révisées'],[null,'Autres points']]){const L=cmAll.filter(x=>ty?x.type===ty:!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type));if(!L.length)continue;sub(`${lab} (${L.length})`);
@@ -3020,6 +3023,7 @@ async function buildCpptPdf(m){const st=monthStats(m);const pdf=new PDF();const 
   if(st.permits.length){head(`Permis feu (${st.permits.length})`);for(const p of st.permits)line(`${pfLabel(p)} · ${p.site?site(p.site).name:''} · ${getP(p,'int.company')||''} · ${pfTypes(p)}`,pfStatus(p),pfStatus(p)==='Clôturé'?C.ok:C.warn);y+=6}
   const dl=ctlDeadlines();if(dl.length){head('Échéances à surveiller (situation actuelle)');for(const x of dl.slice(0,12))line(`${x.site} · ${x.ctl} · ${x.obj}`,x.st==='soon'?'avant '+x.disp:x.st==='enc'?'à encoder':'échue '+x.disp,x.st==='soon'?C.warn:C.nok)}
   const n=pdf.pages.length;pdf.pages.forEach((cc,i)=>{pdf.c=cc;pdf.line(M,pdf.H-34,M+CW,pdf.H-34,C.line,0.5);pdf.text(`${state.settings.company||''} · Rapport mensuel prévention · ${(t=>t.charAt(0).toUpperCase()+t.slice(1))(monthLabel(m))}`,M,pdf.H-22,{size:8,color:C.muted});pdf.text('Page '+(i+1)+' / '+n,W-M,pdf.H-22,{size:8,color:C.muted,align:'right'})});
+  if(TX.div.trim()){head('Divers');para(TX.div)}
   return pdf.output()}
 function buildMonthlySheet(){const S=XS('Suivi mensuel',[16,10,10,11,11,12,12,11,11,13,11,10,10,...ctlDefs().map(()=>10)],FAM.pilot);S.banner('Suivi mensuel','Une ligne par mois : les chiffres du rapport CPPT, pour suivre l’évolution');
   S.row([{v:'Retour',s:X.linkLbl},{v:'Tableau de bord',s:X.link,span:2,link:SHEET.dash}],22);S.skip();
@@ -3044,7 +3048,7 @@ async function p360bClick(act,b){if(await cmClick(act,b))return true;if(await le
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Rapport CPPT '+monthLabel(mm)});return true}catch(e){if(e&&e.name==='AbortError')return true}}download(file.name,file);if(m)m.textContent='PDF téléchargé.'}catch(e){console.error(e);toast("Le rapport n'a pas pu être créé.")}return true}
   case 'fullbackup':fullBackup();return true;
  }return false}
-function p360bInput(t){if(cmInput(t)||xpInput(t)||wProfInput(t))return true;if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}return false}
+function p360bInput(t){if(cmInput(t)||xpInput(t)||wProfInput(t))return true;if(t.dataset.gsearch){sessionFilter.gq=t.value;gSearch(t.value);return true}if(t.dataset.cpptm){sessionFilter.cppt=t.value;vCppt();return true}if(t.dataset.cpptx){cpptTx(sessionFilter.cppt||ym(today()))[t.dataset.cpptx]=t.value;save();return true}if(t.dataset.cpfv){state.settings.fvAuto=t.checked;save();keepScroll(vCppt);toast(t.checked?'Les dossiers 3FV de l’appli seront repris':'Seuls tes points encodés iront dans le rapport');return true}return false}
 
 IC.search='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
 /* Banque de questions · tirée uniquement du livret d'accueil sécurité GRH-02-F-05 V01. La 1re réponse est la bonne (mélangée à l'affichage). */
@@ -4677,6 +4681,8 @@ function vCmtEdit(){const x=cmCur();if(!x)return go('cmt');setHeader(cmLabel(x),
    <button class="btn danger" data-act="cmdel" data-id="${x.id}">Supprimer ce point</button></div>`}
 async function cmClick(act,b){switch(act){
   case 'cpptdocx':await cpptDocxClick();return true;
+  case 'cpedit':go('cmtedit',b.dataset.id);return true;
+  case 'cpadd':{const mm=sessionFilter.cppt||ym(today());const x={id:uid(),num:state.settings.nextCm||1,type:'',ref:'',title:'',ver:'',date:mm===ym(today())?today():mm+'-01',obj:'',meet:'',avis:'',rem:'',hand:true};state.settings.nextCm=x.num+1;state.committee.push(x);save();go('cmtedit',x.id);return true}
   case 'cmnew':{const x={id:uid(),num:state.settings.nextCm||1,type:'',ref:'',title:'',ver:'',date:today(),obj:'',meet:'',avis:'',rem:''};state.settings.nextCm=x.num+1;state.committee.push(x);save();go('cmtedit',x.id);return true}
   case 'cmopen':go('cmtedit',b.dataset.id);return true;
   case 'cmflt':sessionFilter.cmf=b.dataset.v;vCmt();return true;
@@ -4726,6 +4732,7 @@ async function buildCpptDocx(m){const A=cpptActs(m),st=A.st,cm=cmMonth(m);const 
     [st.openEnd.length,'actions ouvertes en fin de mois'],[st.reqIn.length,'demandes reçues'],[st.reqDone.length,'demandes traitées',OK],[st.sigs.length,'signalements',st.sigs.length?WARN:DARK],[st.sigs.filter(s=>s.kind==='Presque-accident').length,'presque-accidents',st.sigs.some(s=>s.kind==='Presque-accident')?NOK:OK]];
   const tcell=([n,l,col],w)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F1F4F7"/><w:vAlign w:val="center"/></w:tcPr>${P(run(n,{b:true,sz:36,color:col||DARK}),{align:'center',after:0,before:60,keep:true})}${P(run(cap(l),{sz:16,color:MUT}),{align:'center',after:60})}</w:tc>`;
   body.push(`<w:tbl><w:tblPr><w:tblW w:w="${kc[0]*5}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="18" w:space="0" w:color="FFFFFF"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${kc.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${[tiles.slice(0,5),tiles.slice(5)].map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((t,i)=>tcell(t,kc[i])).join('')}</w:tr>`).join('')}</w:tbl>`);body.push(P('',{after:120}));
+  {const TX=cpptTx(m);if(TX.info.trim()){H('Informations du mois');for(const pp of TX.info.split(/\n+/).filter(x=>x.trim()))body.push(P(run(pp.trim()),{after:80}))}}
   // 2. comité : 3 tableaux de 5 lignes minimum (lignes vides à compléter)
   H('Points soumis à l’avis du comité');const cmAll=[...cm.agenda,...cm.given];
   const cmRows=(L,n)=>{const r=L.map(x=>[x.ref||cmLabel(x),x.title||'',x.ver||'',{t:cmPending(x)?(x.avis==='Reporté'?'Reporté':'À présenter'):x.avis,b:true,color:cmPending(x)?WARN:x.avis==='Favorable'?OK:x.avis==='Défavorable'?NOK:WARN},(x.meet?fmt(x.meet)+(x.rem?' · ':''):'')+(x.rem||x.obj||'')]);while(r.length<n)r.push(['','','','','']);return r};
@@ -4751,7 +4758,7 @@ async function buildCpptDocx(m){const A=cpptActs(m),st=A.st,cm=cmMonth(m);const 
   if(st.welcomes.length){H(`Accueils sécurité (${st.welcomes.length})`);table([1000,1300,1500,1700,2406,2000],['N°','Date','Site','Statut','Poste','Résultat'],st.welcomes.slice().sort((a,b)=>a.date<b.date?-1:1).map(w=>[wLabel(w),fmt(w.date),w.site?site(w.site).name:'',w.status||'',w.job||'',{t:wCppt(w),color:wPassed(w)?OK:wStopped(w)?NOK:WARN}]))}
   if(st.permits.length){H(`Permis feu (${st.permits.length})`);table([1100,1500,2600,3006,1700],['N°','Site','Entreprise','Travaux','Statut'],st.permits.map(p=>[pfLabel(p),p.site?site(p.site).name:'',getP(p,'int.company')||'',pfTypes(p),{t:pfStatus(p),color:pfStatus(p)==='Clôturé'?OK:WARN}]))}
   const dl=ctlDeadlines();if(dl.length){H('Échéances à surveiller (situation actuelle)');table([1500,2500,4106,1800],['Site','Contrôle','Objet','Échéance'],dl.map(x=>[x.site,x.ctl,x.obj,{t:x.st==='soon'?'Avant '+x.disp:x.st==='enc'?'À encoder':'Échue '+x.disp,color:x.st==='soon'?WARN:NOK,b:true}]))}
-  H('Divers');body.push(P(run('Points complémentaires à présenter au comité :',{color:MUT}),{after:80,keep:true}));for(let i=0;i<3;i++)body.push(P(run('…',{color:MUT}),{after:80,keep:i<2}));
+  H('Divers');{const dv=cpptTx(m).div.trim();if(dv){for(const pp of dv.split(/\n+/).filter(x=>x.trim()))body.push(P(run(pp.trim()),{after:80}))}else{body.push(P(run('Points complémentaires à présenter au comité :',{color:MUT}),{after:80,keep:true}));for(let i=0;i<3;i++)body.push(P(run('…',{color:MUT}),{after:80,keep:i<2}))}}
   const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const fld=c=>`<w:r><w:rPr><w:color w:val="${MUT}"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="${MUT}"/><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> ${c} </w:instrText></w:r><w:r><w:rPr><w:color w:val="${MUT}"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="${MUT}"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="${MUT}"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`;
@@ -5263,7 +5270,7 @@ async function fv3Click(act,b){const d=fvCur();switch(act){
 
 /* ---------- inscription automatique au comité ---------- */
 function cmWant(){const W=[];
-  for(const d of state.fv)for(const s of [1,3]){const o=d['fv'+s]||{};if(!['fav','rem'].includes(o.avis))continue;if(s===1&&!(o.cp===true||(['EPI','INC'].includes(d.type)&&o.cp!==false&&!o.office)))continue;
+  if(state.settings.fvAuto)for(const d of state.fv)for(const s of [1,3]){const o=d['fv'+s]||{};if(!['fav','rem'].includes(o.avis))continue;if(s===1&&!(o.cp===true||(['EPI','INC'].includes(d.type)&&o.cp!==false&&!o.office)))continue;
     const n=(o.adapt||[]).length;const nr=o.nr==='O'?'nouveaux risques : '+([...FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1].toLowerCase()),o.nrTxt].filter(Boolean).join(', ')||'oui'):'';
     W.push({src:`fv${s}:${d.id}`,key:'FV'+s,type:d.type==='EPI'?'Nouvel EPI':'3 feux verts',ref:fvLabel(d),title:[d.designation,d.marque].filter(Boolean).join(' '),ver:'FV'+s,date:o.date||today(),
       obj:[d.sites||(d.site?site(d.site).name:''),s===1?'avis avant achat':o.office?'mise en service':o.avis==='rem'?`mise en service moyennant ${n||'des'} adaptation${n===1?'':'s'}`:'peut être mis en service',nr,o.arRef].filter(Boolean).join(' · ')})}
@@ -5301,6 +5308,16 @@ async function cm2Click(act,b){switch(act){
  }return false}
 function cm2Input(t){if(t.dataset.cmd){if(!t.value)return true;const o=sessionFilter.cmd;sessionFilter.cmd=t.value;state.committee.forEach(x=>{if((sessionFilter.cmSeen||[]).includes(x.id)&&x.avis&&x.meet===o)x.meet=t.value});cmSync();save();return true}
   if(t.dataset.cmr){const x=state.committee.find(y=>y.id===t.dataset.cmr);if(x){x.rem=t.value;save()}return true}return false}
+function cpptTx(m){const T=state.settings.cpptTx=state.settings.cpptTx||{};return T[m]=T[m]||{info:'',div:''}}
+function cpptManual(m){const c=cmMonth(m),A=[...c.agenda,...c.given],t=cpptTx(m);
+  return `<div class="card stack"><b style="font-size:16px">Encodé par toi pour ce rapport</b>
+   <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-cpfv="1" ${state.settings.fvAuto?'checked':''} style="margin-top:3px"><span>Reprendre automatiquement les dossiers 3 feux verts de l’appli<br><span class="hint">Laisse décoché tant que la référence est ton suivi 3FV du serveur : seuls les points ci-dessous iront dans le rapport.</span></span></label>
+   <div class="lbl" style="margin-top:4px">Points au comité (${A.length})</div>
+   ${A.length?A.map(x=>`<button class="site" data-act="cpedit" data-id="${x.id}" style="text-align:left"><div class="grow"><div class="meta"><b>${esc(x.type||'Autre point')}</b>${x.ref?` · ${esc(x.ref)}`:''}</div><div>${esc(x.title||'(sans intitulé)')}</div></div><span class="pill ${cmPending(x)?'warn':x.avis==='Favorable'?'closed':'late'}">${cmPending(x)?(x.avis==='Reporté'?'Reporté':'À présenter'):esc(x.avis)}</span></button>`).join(''):'<span class="hint">Aucun point pour ce mois.</span>'}
+   <button class="btn" data-act="cpadd">+ Ajouter un point au comité (3FV, EPI, analyse de risques, autre)</button>
+   <div class="field"><label for="cp-info">Informations du mois (reprises en début de rapport)</label><textarea id="cp-info" rows="4" data-cpptx="info" placeholder="Ex. : 3 dossiers 3FV ouverts, 2 FV3 réalisés (suivi serveur) ; faits marquants…">${esc(t.info)}</textarea></div>
+   <div class="field"><label for="cp-div">Divers (points complémentaires pour le comité)</label><textarea id="cp-div" rows="3" data-cpptx="div">${esc(t.div)}</textarea></div>
+   <span class="hint">Enregistré automatiquement, mois par mois.</span></div>`}
 function cmCount(m){const c=cmMonth(m),A=[...c.agenda,...c.given],n=t=>A.filter(x=>x.type===t).length;const o=A.filter(x=>!['3 feux verts','Nouvel EPI','Analyse de risques'].includes(x.type)).length;
   return `<button class="act" data-nav="cmt"><div class="m"><b>Points pour le comité dans ce rapport</b></div><div class="t">${A.length?[[n('3 feux verts'),'3 feux verts'],[n('Nouvel EPI'),'nouvel EPI'],[n('Analyse de risques'),'analyse de risques'],[o,'autre']].filter(z=>z[0]).map(z=>`${z[0]} × ${z[1]}`).join(' · '):'Aucun'}</div></button>`}
 
