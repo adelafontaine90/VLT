@@ -3717,6 +3717,7 @@ async function buildEpiPdf2(s){const pdf=new PDF();const W=pdf.W,H=pdf.H,M=36,CW
   pdf.line(M,H-34,M+CW,H-34,C.line,0.5);pdf.text(`${state.settings.company||'Derichebourg Belgium'} · Fiche EPI ${s.code} · ${s.title}`,M,H-22,{size:7.5,color:C.muted});pdf.text('Éditée le '+fmt(today()),M+CW,H-22,{size:7.5,color:C.muted,align:'right'});
   return pdf.output()}
 function efFileName(s){return `Fiche EPI ${s.code} ${safeName(s.title)} V${String(s.ver||1).padStart(2,'0')}.pdf`}
+let efZip=null;
 async function efFile(s){return new File([s.sel?await buildEpiPdf2(s):await buildEpiPdf(s)],s.sel?efFileName(s):`Fiche EPI ${s.code} ${safeName(s.title)}.pdf`,{type:'application/pdf'})}
 /* ---------- vue d'une fiche (nouveau format) ---------- */
 function efCard(it){const m=it.m;return `<div class="row" style="align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff;color:#1A1A1A">${m&&m.photo?`<img data-photo="${m.photo}" alt="" style="width:56px;height:56px;object-fit:contain;flex:none">`:`<span class="hub-ic" style="width:56px;height:56px;flex:none">${ico('epi',24)}</span>`}<div class="grow" style="min-width:0">${it.n?`<span class="pill late" style="margin-right:4px">${it.n}</span>`:''}<b>${esc(m?erName(m):it.code)}</b> <span style="color:var(--brand);font-weight:700">${esc(m?(m.ic||m.code):'')}</span><div style="font-size:12px;color:#555">${esc(m?erArt(m):'')}${it.cond?' · '+esc(it.cond):''}</div>${it.retired?'<span class="pill late">retiré du catalogue</span>':''}</div></div>`}
@@ -3757,8 +3758,15 @@ async function efClick(act,b){switch(act){
     if(!d.sel.length&&!await confirmBox('Aucun EPI choisi. Enregistrer quand même la fiche ?','Enregistrer',false))return true;
     s.ver=first?(s.ver||1):(s.ver||1)+1;s.verDate=today();s.hist=s.hist||[];s.hist.push({date:today(),ver:s.ver,txt:first?(s.fresh?'Création de la fiche':'Création au format catalogue interne'):diff.join(' · ')});delete s.fresh;
     s.sel=d.sel;s.check=[];s.oblig=s.sel.filter(x=>x.req==='O').map(x=>erName(erModel(x.code)));s.option=s.sel.filter(x=>x.req==='F').map(x=>erName(erModel(x.code)));sessionFilter.efd=null;save();toast(`Fiche ${s.code} enregistrée · V${String(s.ver).padStart(2,'0')}`);go('epi',s.id);return true}
-  case 'efall':{const L=state.epiSheets.filter(s=>s.sel&&s.sel.length);if(!L.length){toast('Aucune fiche au nouveau format.');return true}const m=$('#dl-msg');if(m)m.textContent=`Génération de ${L.length} fiche(s)…`;
-    try{const files=[];for(const s of L)files.push(await efFile(s));await xpShare(files)}catch(e){console.error(e);toast('Les fiches n’ont pas pu être générées.')}return true}
+  case 'efall':{const L=state.epiSheets.filter(s=>(s.sel&&s.sel.length)||(!s.sel&&!s.fresh));if(!L.length){toast('Aucune fiche à générer.');return true}const m=$('#dl-msg');b.disabled=true;
+    try{const parts=[],used={},fails=[];for(const [i,s] of L.entries()){if(m)m.textContent=`Génération ${i+1} / ${L.length} : ${s.code} ${s.title}`;
+        try{const f=await efFile(s);let n=f.name;if(used[n]){const k=++used[n];n=n.replace(/\.pdf$/i,` (${k}).pdf`)}else used[n]=1;parts.push([n,new Uint8Array(await f.arrayBuffer())])}catch(e){console.error(e);fails.push(s.code)}}
+      if(!parts.length)throw new Error('vide');
+      const zf=new File([zip(parts)],`Fiches EPI - ${parts.length} fiches - ${fmt(today()).replace(/\//g,'-')}.zip`,{type:'application/zip'});efZip=zf;
+      if(m)m.innerHTML=`<b>${parts.length} fiche(s) prête(s)</b>${fails.length?` · non générée(s) : ${esc(fails.join(', '))}`:''}<div class="row" style="margin-top:8px"><button class="btn primary" data-act="efzipdl">Télécharger (ZIP)</button>${navigator.canShare&&navigator.canShare({files:[zf]})?'<button class="btn" data-act="efzipsh">Partager</button>':''}</div>`}
+    catch(e){console.error(e);toast('Les fiches n’ont pas pu être générées.');if(m)m.textContent=''}b.disabled=false;return true}
+  case 'efzipdl':{if(efZip){download(efZip.name,efZip);toast('Fichier téléchargé')}return true}
+  case 'efzipsh':{if(efZip)try{await navigator.share({files:[efZip],title:efZip.name})}catch(e){if(!(e&&e.name==='AbortError')){download(efZip.name,efZip);toast('Partage indisponible : fichier téléchargé')}}return true}
  }return false}
 function efInput(t){if(t.dataset.efq!=null){sessionFilter.efq=t.value;const s=state.epiSheets.find(x=>x.id===viewArg);if(s){const pos=t.selectionStart;vEpiEdit();const n=$('[data-efq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}return true}
   if(t.dataset.efcond!=null){const s=state.epiSheets.find(x=>x.id===viewArg);if(!s)return true;const x=efDraft(s).sel.find(z=>z.code===t.dataset.efcond);if(x)x.cond=t.value;return true}return false}
