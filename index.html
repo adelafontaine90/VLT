@@ -3666,16 +3666,23 @@ function efSilSvg(items){const zr={},zn={},sh={};for(const it of items){if(it.re
   ${zr.antichute?`<g stroke="${f('antichute')}" stroke-width="9" fill="none" stroke-linecap="round"><path d="M186 254 L214 470"/><path d="M274 254 L246 470"/><path d="M164 410 L296 410"/><path d="M200 470 Q230 500 260 470"/></g>`:''}
   ${sh.tablier?`<g stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"><path d="M182 262 L278 262 L282 330 L300 340 L298 650 L162 650 L160 340 L178 330 Z" fill="#8B5A2B"/><path d="M182 262 L196 230 M278 262 L264 230" stroke="#6B4421" stroke-width="5"/></g>`:''}
   ${sh.manteau?`<g stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"><path d="M154 252 Q230 226 306 252 L340 470 L352 560 L328 566 L316 500 L318 650 L142 650 L144 500 L132 566 L108 560 L120 470 Z" fill="#C3C9D0"/><path d="M230 236 L230 650" stroke="#9AA3AD" stroke-width="3"/><path d="M190 270 L178 630 M270 270 L282 630" stroke="#E9ECEF" stroke-width="6" stroke-linecap="round"/></g>`:''}
-  ${sh.guetres?`<g stroke="#FFFFFF" stroke-width="4"><path d="M166 690 L220 690 L222 762 L162 762 Z" fill="#C8963E"/><path d="M240 690 L294 690 L298 762 L238 762 Z" fill="#C8963E"/></g>`:''}
+  ${sh.guetres?`<g stroke="#FFFFFF" stroke-width="4"><path d="M${sh.manteau?166:168} ${sh.manteau?646:600} L${sh.manteau?220:218} ${sh.manteau?646:600} L222 762 L162 762 Z" fill="#C8963E"/><path d="M${sh.manteau?240:242} ${sh.manteau?646:600} L${sh.manteau?294:292} ${sh.manteau?646:600} L298 762 L238 762 Z" fill="#C8963E"/></g>`:''}
   ${sh.va?`<g stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"><path d="M166 190 Q162 66 230 60 Q298 66 294 190 L304 240 Q230 260 156 240 Z" fill="#3A3A3A"/><rect x="186" y="120" width="88" height="50" rx="8" fill="#2E5E8C"/></g>
    <path d="M290 206 C330 260 330 400 318 450" stroke="#5A5A5A" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="292" y="446" width="58" height="40" rx="7" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="3"/><circle cx="321" cy="466" r="7" fill="#C41E24"/>`:''}
  </svg>`}
-const EF_PIN={tete:[230,92,-1],yeux:[272,151,1],oreilles:[176,168,-1],resp:[256,194,1],corps:[300,370,1],antichute:[196,330,-1],mains:[114,592,-1],pieds:[300,784,1]};
+const EF_PIN={s_va:[272,145,1],s_manteau:[318,600,1],s_tablier:[292,450,1],s_guetres:[294,700,1],tete:[230,92,-1],yeux:[272,151,1],oreilles:[176,168,-1],resp:[256,194,1],corps:[300,370,1],antichute:[196,330,-1],mains:[114,592,-1],pieds:[300,784,1]};
+async function efTrim(d){if(!d)return d;try{const img=new Image();img.src=d;await img.decode();const W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)return d;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,0,0);const px=g.getImageData(0,0,W,H).data;
+  const bg=(x,y)=>{const i=(y*W+x)*4;return px[i]>238&&px[i+1]>238&&px[i+2]>238};let t=0,b=H-1,l=0,r=W-1;
+  const rowBg=y=>{for(let x=0;x<W;x+=2)if(!bg(x,y))return false;return true},colBg=x=>{for(let y=t;y<=b;y+=2)if(!bg(x,y))return false;return true};
+  while(t<b&&rowBg(t))t++;while(b>t&&rowBg(b))b--;while(l<r&&colBg(l))l++;while(r>l&&colBg(r))r--;
+  const m=Math.round(Math.max(r-l,b-t)*0.03);l=Math.max(0,l-m);t=Math.max(0,t-m);r=Math.min(W-1,r+m);b=Math.min(H-1,b+m);
+  if(r-l<10||b-t<10||(r-l>W*0.97&&b-t>H*0.97))return d;const o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;o.getContext('2d').drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);return o.toDataURL('image/jpeg',0.92)}catch(e){return d}}
 async function efSilJpeg(items){const svg=efSilSvg(items);const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
   const c=document.createElement('canvas');c.width=920;c.height=1720;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.9)}
 async function buildEpiPdf2(s){const pdf=new PDF();const W=pdf.W,H=pdf.H,M=36,CW=W-2*M;const items=efItems(s).filter(i=>i.m);const ob=items.filter(i=>i.req==='O'),op=items.filter(i=>i.req==='F');
   const addD=async(d,max)=>{if(!d)return null;try{const im=await dataUrlToJpeg(d,max);return{id:pdf.addJpeg(im.bytes,im.w,im.h),w:im.w,h:im.h}}catch(e){return null}};
-  const PC={};const photoOf=async it=>{if(it.code in PC)return PC[it.code];return PC[it.code]=it.m&&it.m.photo?await addD(await kvGet('photo:'+it.m.photo),500):null};
+  const PC={};const photoOf=async it=>{if(it.code in PC)return PC[it.code];return PC[it.code]=it.m&&it.m.photo?await addD(await efTrim(await kvGet('photo:'+it.m.photo)),700):null};
   const nm=it=>erName(it.m);const det=it=>erArt(it.m);const ic=it=>it.m.ic||it.m.code;
   pdf.page();pdf.rect(0,0,W,8,C.navy);
   const L=state.settings.logo||(typeof DEFAULT_LOGO!=='undefined'?DEFAULT_LOGO:null);const lg=L?await addD(L,600):null;
@@ -3687,14 +3694,14 @@ async function buildEpiPdf2(s){const pdf=new PDF();const W=pdf.W,H=pdf.H,M=36,CW
   const sec=(n,t)=>{pdf.rrect(M,y-14,22,20,4,C.brand);pdf.text(String(n),M+11,y,{size:11,bold:true,color:'#FFFFFF',align:'center'});pdf.text(t.toUpperCase(),M+32,y,{size:11.5,bold:true,color:C.navy,spacing:0.8});y+=16};
   const show=ob.length?ob:op;sec(1,ob.length?'Équipements obligatoires':'Équipements optionnels (aucun EPI obligatoire)');
   const top=y,AH=392,SW=200;const sil=await addD(await efSilJpeg(items),900);if(sil){const k=Math.min(SW/sil.w,AH/sil.h),sw=sil.w*k,sh=sil.h*k,sx=M+(SW-sw)/2;pdf.image(sil.id,sx,top,sw,sh);
-    const zn={};for(const it of ob)if(it.zone)(zn[it.zone]=zn[it.zone]||[]).push(it.n);
+    const zn={};for(const it of ob){const k=it.shape?'s_'+it.shape:it.zone;if(k)(zn[k]=zn[k]||[]).push(it.n)};
     for(const z in zn){const p=EF_PIN[z];if(!p)continue;const px=sx+p[0]/460*sw,py=top+p[1]/860*sh,t=zn[z].join(' · '),bw=12+t.length*5.2,bx=p[2]<0?Math.max(M,px-bw-14):Math.min(M+SW-bw,px+14);
       pdf.line(px,py,p[2]<0?bx+bw:bx,py,C.navy,0.8);pdf.rrect(px-2,py-2,4,4,2,C.navy);pdf.rrect(bx,py-7,bw,14,7,C.navy);pdf.text(t,bx+bw/2,py+3.2,{size:8.5,bold:true,color:'#FFFFFF',align:'center'})}}
   const gx=M+SW+14,gw=CW-SW-14,cols=show.length>2?2:1,rows=Math.ceil(show.length/cols)||1,g=8,cw=(gw-(cols-1)*g)/cols,ch=Math.min(190,(AH-(rows-1)*g)/rows);
   for(const [i,it] of show.entries()){const cx=gx+(i%cols)*(cw+g),cy=top+Math.floor(i/cols)*(ch+g);pdf.rrect(cx,cy,cw,ch,6,C.soft);
-    pdf.rrect(cx+8,cy+8,20,20,10,it.n?C.brand:'#8A8A8A');pdf.text(String(it.n||i+1),cx+18,cy+22,{size:10,bold:true,color:'#FFFFFF',align:'center'});
-    const capH=46;const im=await photoOf(it);if(im){const k=Math.min((cw-24)/im.w,(ch-capH-38)/im.h);pdf.image(im.id,cx+(cw-im.w*k)/2,cy+32+(ch-capH-38-im.h*k)/2,im.w*k,im.h*k)}
+    const capH=44;const im=await photoOf(it);if(im){const aw=cw-16,ah=ch-capH-10,k=Math.min(aw/im.w,ah/im.h);pdf.image(im.id,cx+(cw-im.w*k)/2,cy+6+(ah-im.h*k)/2,im.w*k,im.h*k)}
     else pdf.text('photo à ajouter',cx+cw/2,cy+(ch-capH)/2+4,{size:8,color:C.muted,align:'center'});
+    pdf.rrect(cx+8,cy+8,20,20,10,it.n?C.brand:'#8A8A8A');pdf.text(String(it.n||i+1),cx+18,cy+22,{size:10,bold:true,color:'#FFFFFF',align:'center'});
     pdf.wrap(nm(it).toUpperCase(),8.5,true,cw-12).slice(0,1).forEach(l=>pdf.text(l,cx+cw/2,cy+ch-capH+10,{size:8.5,bold:true,color:C.navy,align:'center'}));
     pdf.wrap(det(it),7.5,false,cw-12).slice(0,2).forEach((l,k)=>pdf.text(l,cx+cw/2,cy+ch-capH+20+k*8.5,{size:7.5,color:C.ink,align:'center'}));
     pdf.text('Code interne '+ic(it),cx+cw/2,cy+ch-4,{size:7.2,bold:true,color:C.brand,align:'center'})}
