@@ -3640,6 +3640,8 @@ async function fvClick(act,b){const d=fvCur()||state.fv.find(x=>x.id===b.dataset
    case 'fvnew':{const y=+today().slice(0,4);const n=fvNext(y);
      const o={id:uid(),year:y,num:n,type:'',site:'',designation:'',created:today(),fv1:{date:today(),checks:{},rem:{}}};state.fv.push(o);save();go('fvd',o.id);return true}
    case 'fvopen':cmSync();sessionFilter.fvid=null;go('fvd',b.dataset.id);return true;
+   case 'fvaradd':{const D=state.fv.find(x=>x.id===b.dataset.id);if(!D)return true;const sel=document.querySelector(`[data-fvarsel="${D.id}"]`),tx=document.querySelector(`[data-fvartxt="${D.id}"]`);const v=((tx&&tx.value.trim())||(sel&&sel.value)||'').toUpperCase().replace(/\s+/g,'');if(!v){toast('Choisis une AR ou tape sa référence.');return true}D.ars=fvArs(D);if(!D.ars.includes(v))D.ars.push(v);save();keepScroll(render);return true}
+   case 'fvardel':{const D=state.fv.find(x=>x.id===b.dataset.id);if(!D)return true;D.ars=fvArs(D).filter(x=>x!==b.dataset.v);save();keepScroll(render);return true}
    case 'fvsite':{let L=[...fvSiteIds(d)];const v=b.dataset.v;const wasAll=d.allSites||(L.length&&L.length===state.sites.length);
      if(v==='*'){if(wasAll){L=[];d.allSites=false}else{L=state.sites.map(x=>x.id);d.allSites=true}}else{if(wasAll){L=[];d.allSites=false}const i=L.indexOf(v);if(i>=0)L.splice(i,1);else L.push(v);d.allSites=L.length===state.sites.length}
      d.siteIds=L;d.site=L[0]||'';d.sites=L.length>1?fvSiteTxt(d):'';cmSync();save();if(view==='fvs')sessionFilter.fvid=d.id;keepScroll(view==='fvs'?vFvS:vFvD);return true}
@@ -3686,18 +3688,18 @@ async function buildFvPdf(d,s){const pdf=new PDF();const W=pdf.W,M=36,CW=W-2*M,I
   const objectif={1:'Avant de commander, le conseiller en prévention valide l’achat et fixe les exigences de sécurité à imposer au fournisseur. Ces exigences sont reprises dans le bon de commande, que le conseiller en prévention vise.',2:'À la livraison, on vérifie que ce qui arrive correspond au bon de commande et que le fournisseur a remis les documents exigés au 1er feu vert.',3:'Avant la première utilisation, le conseiller en prévention vérifie l’installation, l’organisation et la formation, puis donne son avis.'}[s];
   {const ls=pdf.wrap(objectif,8.5,false,CW-24);pdf.rect(M,y,CW,ls.length*11+22,'#F2F2F2');pdf.rect(M,y,4,ls.length*11+22,RED);pdf.text('À QUOI SERT CE DOCUMENT',M+14,y+12,{size:6.5,bold:true,color:RED,spacing:1});ls.forEach((l,i)=>pdf.text(l,M+14,y+24+i*11,{size:8.5,color:INK}));y+=ls.length*11+34}
   const CP=state.settings.author||'Arnaud Delafontaine';const st=site(d.site);const siteName=fvSiteTxt(d);const typ=(fvType(d)||[,''])[1];
-  if(s===1){sec('Informations générales');kv([['Site',siteName],['Date de la demande',o.date?fmt(o.date):''],['Demandeur',d.demandeur],['Fournisseur',d.fournisseur],['Type d’achat',typ],['Désignation',d.designation]]);
+  if(s===1){sec('Informations générales');kv([['Site',siteName],['Date de la demande',o.date?fmt(o.date):''],['Demandeur',d.demandeur],['Fournisseur',d.fournisseur],['Type d’achat',typ],['Désignation',d.designation],...(fvArs(d).length?[['AR associée(s)',fvArs(d).join(' · ')]]:[])]);
     sec('Description et utilisation');para('Description',o.desc);kv([['Poste(s) et utilisateurs',o.users],['Lieu d’utilisation',o.lieu],['Quantité',o.qte],['Motif',o.motif]]);
     
     sec('Risques à anticiper');choices([...FV1_RISK.map(([k,l])=>[l,(o.risk||{})[k]]),['Analyse des risques jointe',o.ar],['Avis du conseiller-médecin demandé',o.med],['À présenter au comité avant l’achat',['EPI','INC'].includes(d.type)?o.cp!==false:!!o.cp]]);para('Autre risque',o.riskAutre);
     sec('Exigences à imposer au fournisseur');table([[null,FV1_EXIG.filter(e=>fvFor(e[3],d))]]);para('Autre exigence',o.exAutre);
     sec('Avis du conseiller en prévention');avis();para('Remarques / motif',o.remarques);choices([[`Bon de commande visé${o.bdcNum?' · n° '+o.bdcNum:''}`,o.bdcVise]]);
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Conseiller-médecin du travail'],['Demandeur',d.demandeur]])}
-  if(s===2){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série / code',d.serie],['Année de fabrication',o.annee],['Fournisseur',d.fournisseur],['N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum],['Date de livraison',o.date?fmt(o.date):''],['Type d’achat',typ]]);
+  if(s===2){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série / code',d.serie],['Année de fabrication',o.annee],['Fournisseur',d.fournisseur],['N° de bon de commande',o.bdc||(d.fv1||{}).bdcNum],['Date de livraison',o.date?fmt(o.date):''],['Type d’achat',typ],...(fvArs(d).length?[['AR associée(s)',fvArs(d).join(' · ')]]:[])]);
     sec('Contrôle de la livraison');table(FV2_CHK.map(([g,it])=>[g,it.filter(e=>fvFor(e[3],d))]));
     sec('Conclusion');avis();para('Réserves / documents manquants',o.reserves);
     sec('Validation');await signs([['Conseiller en prévention',CP,o.avis?o.date:'',o.sig],['Réceptionnaire (site)',o.recep]])}
-  if(s===3){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série',d.serie],['Emplacement',o.empl],['Fournisseur',d.fournisseur],['Mise en service prévue',o.prevue?fmt(o.prevue):''],['Date de la visite',o.date?fmt(o.date):'']]);
+  if(s===3){sec('Identification');kv([['Site',siteName],['Désignation',d.designation],['Marque / modèle',d.marque],['N° de série',d.serie],['Emplacement',o.empl],['Fournisseur',d.fournisseur],['Mise en service prévue',o.prevue?fmt(o.prevue):''],['Date de la visite',o.date?fmt(o.date):''],...(fvArs(d).length?[['AR associée(s)',fvArs(d).join(' · ')]]:[])]);
     sec('Points de contrôle');table(FV3_CHK[F]);
     sec('Nouveaux risques');choices([['Non',o.nr==='N'],['Oui',o.nr==='O']]);if(o.nr==='O'){para('Risques',FV_NEWRISK.filter(([k])=>(o.nrk||{})[k]).map(x=>x[1]).join(', '));para('Précisions',o.nrTxt)}
     sec('Analyse des risques');choices([['Analyse des risques réalisée et jointe'+(o.arRef?' · '+o.arRef:''),o.ar],...(F!=='EPI'&&F!=='SD'?[['Fiche de poste / fiche machine mise à jour',o.fiche]]:[]),[`Présenté au CPPT${o.cppt?' le '+fmt(o.cppt):''}`,!!o.cppt]]);
@@ -5461,6 +5463,7 @@ function vAr(){const a=ARS.find(x=>x.id===viewArg);if(!a)return go('ars');setHea
    <div id="ar-risks" class="stack">${arRisksHTML(a)}</div>
    <div class="row" style="gap:6px">${AR_LEV.slice().reverse().map(l=>`<span class="pill" style="background:${l[2]};color:${l[3]}">${l[1]}</span>`).join('')}</div>
    ${a.notes?`<div class="card stack" style="gap:4px"><span class="lbl">Précisions</span><div>${esc(a.notes)}</div></div>`:''}
+   ${(()=>{const F=state.fv.filter(x=>a.ref&&fvArs(x).includes(a.ref));return F.length?`<div class="card stack" style="gap:6px"><span class="lbl">Dossiers 3 feux verts liés (${F.length})</span>${F.map(x=>`<button class="todo" data-act="fvopen" data-id="${x.id}"><span class="grow"><b>${esc(fvLabel(x))}</b> · ${esc(x.designation||'(sans nom)')}<br><small class="hint">${esc(fvStatus(x)[0])}${x.site?' · '+esc(fvSiteTxt(x)):''}</small></span></button>`).join('')}</div>`:''})()}
    <button class="btn" data-nav="ars">Toutes les analyses</button><button class="btn danger" data-act="ardel" data-id="${esc(a.id)}">Retirer de l’appli</button>
    <span class="hint">Consultation seule, importée le ${fmt(a.imported)}. L’original reste l’Excel du serveur.</span></div>`}
 async function arClick(act,b){if(act==='kpizoom'&&b.dataset.id==='ar'){go('arcarto');return true}switch(act){
@@ -5495,7 +5498,16 @@ function fvSiteTxt(d){const L=fvSiteIds(d);if(d.allSites||(L.length&&L.length===
 function fvIdentHTML(d){const L=fvSiteIds(d),all=d.allSites||(L.length&&L.length===state.sites.length);return `<div class="field"><span class="lbl">Site(s) <span class="hint">· plusieurs choix possibles</span></span><div class="chips"><button type="button" class="chip" data-act="fvsite" data-id="${d.id}" data-v="*" aria-pressed="${!!all}"><b>Tous les sites</b></button>${state.sites.map(x=>`<button type="button" class="chip" data-act="fvsite" data-id="${d.id}" data-v="${esc(x.id)}" aria-pressed="${!all&&L.includes(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>
    ${fvIn('designation','Désignation',d.designation,'text','ex. Presse à paquets, gants anti-coupure…')}
    <div class="row">${fvIn('marque','Marque / modèle',d.marque)}${fvIn('serie','N° de série / code produit',d.serie)}</div>
-   <div class="row">${fvIn('fournisseur','Fournisseur',d.fournisseur)}${fvIn('num',`N° de dossier (3FV-${d.year}-…)`,String(d.num).padStart(3,'0'))}</div>`}
+   <div class="row">${fvIn('fournisseur','Fournisseur',d.fournisseur)}${fvIn('num',`N° de dossier (3FV-${d.year}-…)`,String(d.num).padStart(3,'0'))}</div>
+   ${fvArHTML(d)}`}
+function fvArs(d){return Array.isArray(d.ars)?d.ars:[]}
+function fvArTxt(d){return fvArs(d).map(r=>{const a=ARS.find(x=>x.ref===r);return a?r+' '+a.title:r}).join(' · ')}
+function fvArHTML(d){const L=fvArs(d);const avail=ARS.filter(a=>a.ref&&!L.includes(a.ref)).sort((a,b)=>a.ref.localeCompare(b.ref));
+  return `<div class="field"><span class="lbl">Analyse(s) des risques associée(s) <span class="hint">· facultatif</span></span>
+   ${L.length?`<div class="chips">${L.map(r=>{const a=ARS.find(x=>x.ref===r);return `<button type="button" class="chip" aria-pressed="true" data-act="fvardel" data-id="${d.id}" data-v="${esc(r)}" title="Retirer">${esc(r)}${a?' · '+esc(a.title):''} ✕</button>`}).join('')}</div>`:''}
+   <div class="row" style="gap:8px;align-items:flex-end">${avail.length?`<select data-fvarsel="${d.id}" style="flex:2;min-width:200px"><option value="">Choisir une AR importée…</option>${avail.map(a=>`<option value="${esc(a.ref)}">${esc(a.ref)} · ${esc(a.title)}</option>`).join('')}</select>`:''}
+    <input type="text" data-fvartxt="${d.id}" placeholder="ou taper une réf. (ex. AR-EQP-012)" style="flex:1;min-width:150px"><button type="button" class="btn small" data-act="fvaradd" data-id="${d.id}">Ajouter</button></div>
+   <span class="hint">L’AR de l’équipement (ou de l’activité) à créer ou à mettre à jour avec ce dossier. Reprise sur les PDF des 3 feux verts et dans l’AR (consultation).</span></div>`}
 /* le type, choisi une seule fois, n'est plus redemandé : il est rappelé en tête du formulaire */
 function fv3Head(d){const miss=!d.type||!d.site||!d.designation;const open=miss||sessionFilter.fvid===d.id;if(miss)sessionFilter.fvid=d.id;
   return `<details class="cfg" ${open?'open':''}><summary>${esc(d.designation||'Identification')} <span class="hint">· ${esc((fvType(d)||[,'type à choisir'])[1])} · ${esc(fvSiteTxt(d)||'site à choisir')}</span></summary><div class="in stack">${fvTypeHTML(d)}${fvIdentHTML(d)}</div></details>`}
